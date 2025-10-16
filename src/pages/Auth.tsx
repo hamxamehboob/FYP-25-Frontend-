@@ -1,9 +1,20 @@
 // src/pages/Auth.tsx
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
+import { useAuth } from '../context/AuthContext';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 const Auth: React.FC = () => {
   const [isLogin, setIsLogin] = useState(true);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [name, setName] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const { login } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const from = (location.state as any)?.from?.pathname || '/dashboard';
 
   return (
     <div className="relative min-h-screen flex items-center justify-center bg-gradient-to-tr from-purple-600 to-pink-600 overflow-hidden">
@@ -31,11 +42,29 @@ const Auth: React.FC = () => {
           {isLogin ? 'Login to Your Account' : 'Create a New Account'}
         </h2>
 
-        <form className="space-y-4">
+        <form
+          className="space-y-4"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            setLoading(true);
+            setError('');
+
+            try {
+              await login(email, password, isLogin ? undefined : name);
+              navigate(from, { replace: true });
+            } catch (err: any) {
+              setError(err.message || 'Authentication failed');
+            } finally {
+              setLoading(false);
+            }
+          }}
+        >
           {!isLogin && (
             <input
               type="text"
               placeholder="Full Name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
               className="w-full px-4 py-2 rounded-lg bg-white bg-opacity-20 text-white placeholder-white/70 outline-none focus:ring-2 focus:ring-white"
             />
           )}
@@ -43,20 +72,31 @@ const Auth: React.FC = () => {
           <input
             type="email"
             placeholder="Email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
             className="w-full px-4 py-2 rounded-lg bg-white bg-opacity-20 text-white placeholder-white/70 outline-none focus:ring-2 focus:ring-white"
           />
 
           <input
             type="password"
             placeholder="Password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
             className="w-full px-4 py-2 rounded-lg bg-white bg-opacity-20 text-white placeholder-white/70 outline-none focus:ring-2 focus:ring-white"
           />
 
+          {error && (
+            <div className="text-red-300 text-sm text-center">
+              {error}
+            </div>
+          )}
+
           <button
             type="submit"
-            className="w-full bg-white text-purple-700 font-semibold py-2 rounded-lg shadow-md hover:bg-purple-100 transition"
+            disabled={loading || !email || !password || (!isLogin && !name)}
+            className="w-full bg-white text-purple-700 font-semibold py-2 rounded-lg shadow-md hover:bg-purple-100 transition disabled:opacity-60 disabled:cursor-not-allowed"
           >
-            {isLogin ? 'Login' : 'Signup'}
+            {loading ? 'Please wait...' : isLogin ? 'Login' : 'Signup'}
           </button>
         </form>
 

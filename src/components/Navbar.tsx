@@ -1,13 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { ChevronDown, Menu, X, Sparkles } from 'lucide-react';
 import Logo from '../components/logo';
+import { useAuth } from '../context/AuthContext';
 
 const Navbar: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [toolsOpen, setToolsOpen] = useState(false);
+  const { isAuthenticated, logout } = useAuth();
+  const navigate = useNavigate();
 
   const tools = [
     { id: 'ppt-generator', name: 'PPT Generator' },
@@ -134,19 +137,39 @@ const Navbar: React.FC = () => {
           
           <NavLink href="/#contact" text="Contact" isScrolled={isScrolled} />
           
-          {/* Enhanced Dashboard Button */}
-          <motion.div
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-          >
-            <Link 
-              to="/dashboard"
-              className="relative px-6 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden group"
-            >
-              <span className="relative z-10">Dashboard</span>
-              <div className="absolute inset-0 bg-gradient-to-r from-indigo-700 via-purple-700 to-pink-700 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-            </Link>
-          </motion.div>
+          {/* Auth Buttons */}
+          {isAuthenticated ? (
+            <div className="flex items-center gap-3">
+              <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+                <Link
+                  to="/dashboard"
+                  className="relative px-6 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden group"
+                >
+                  <span className="relative z-10">Dashboard</span>
+                  <div className="absolute inset-0 bg-gradient-to-r from-indigo-700 via-purple-700 to-pink-700 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                </Link>
+              </motion.div>
+              <button
+                onClick={() => {
+                  logout();
+                  navigate('/auth');
+                }}
+                className="px-4 py-2 rounded-xl border border-gray-300 text-gray-700 hover:bg-gray-50"
+              >
+                Logout
+              </button>
+            </div>
+          ) : (
+            <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+              <Link
+                to="/auth"
+                className="relative px-6 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden group"
+              >
+                <span className="relative z-10">Login / Signup</span>
+                <div className="absolute inset-0 bg-gradient-to-r from-indigo-700 via-purple-700 to-pink-700 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+              </Link>
+            </motion.div>
+          )}
         </div>
 
         {/* Enhanced Mobile Menu Button */}
@@ -215,19 +238,41 @@ const Navbar: React.FC = () => {
               
               <MobileNavLink href="/#contact" text="Contact" onClick={() => setIsOpen(false)} />
               
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.3 }}
-              >
-                <Link 
-                  to="/dashboard"
-                  className="block w-full px-6 py-3 rounded-xl bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 text-white font-semibold text-center shadow-lg transition-all duration-300 hover:shadow-xl"
-                  onClick={() => setIsOpen(false)}
+              {isAuthenticated ? (
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.3 }}
                 >
-                  Dashboard
-                </Link>
-              </motion.div>
+                  <Link 
+                    to="/dashboard"
+                    className="block w-full px-6 py-3 rounded-xl bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 text-white font-semibold text-center shadow-lg transition-all duration-300 hover:shadow-xl"
+                    onClick={() => setIsOpen(false)}
+                  >
+                    Dashboard
+                  </Link>
+                  <button
+                    onClick={() => { logout(); navigate('/auth'); setIsOpen(false); }}
+                    className="mt-3 block w-full px-6 py-3 rounded-xl border border-gray-300 text-gray-700 text-center hover:bg-gray-50"
+                  >
+                    Logout
+                  </button>
+                </motion.div>
+              ) : (
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.3 }}
+                >
+                  <Link 
+                    to="/auth"
+                    className="block w-full px-6 py-3 rounded-xl bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 text-white font-semibold text-center shadow-lg transition-all duration-300 hover:shadow-xl"
+                    onClick={() => setIsOpen(false)}
+                  >
+                    Login / Signup
+                  </Link>
+                </motion.div>
+              )}
             </div>
           </motion.div>
         )}
