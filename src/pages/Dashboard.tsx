@@ -12,10 +12,12 @@ import QuizGenerator from '../components/dashboard/QuizGenerator';
 import AutoGrading from '../components/dashboard/AutoGrading';
 import PlagiarismDetection from '../components/dashboard/PlagiarismDetection';
 import TeacherValidation from '../components/dashboard/TeacherValidation';
+import { useAuth } from '../context/AuthContext';
 
 const Dashboard: React.FC = () => {
   const [activeToolId, setActiveToolId] = useState<string | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(true);
+  const { user } = useAuth();
 
   const tools = [
     {
@@ -146,8 +148,8 @@ const Dashboard: React.FC = () => {
               <User size={16} />
             </div>
             <div className="ml-3">
-              <div className="text-sm font-medium">Jane Educator</div>
-              <div className="text-xs text-gray-500">Science Teacher</div>
+              <div className="text-sm font-medium">{user?.name || 'Guest User'}</div>
+              <div className="text-xs text-gray-500">{user?.email || ''}</div>
             </div>
           </div>
         </div>
