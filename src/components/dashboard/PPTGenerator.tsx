@@ -1,33 +1,130 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Upload, Layers, Monitor, FileText, Download, Eye, Sparkles, Zap, Presentation, Palette, Settings, CheckCircle2, RefreshCw, Info } from 'lucide-react';
+import { Upload, Layers, Monitor, FileText, Download, Eye, Sparkles, Zap, Presentation, Palette, Settings, CheckCircle2, RefreshCw, Info, AlertCircle } from 'lucide-react';
 
 const PPTGenerator: React.FC = () => {
-  const [activeTab, setActiveTab] = useState('upload');
-  const [isGenerating, setIsGenerating] = useState(false);
-  const [isComplete, setIsComplete] = useState(false);
-  const [progress, setProgress] = useState(0);
+   const [activeTab, setActiveTab] = useState('upload');
+   const [isGenerating, setIsGenerating] = useState(false);
+   const [isComplete, setIsComplete] = useState(false);
+   const [progress, setProgress] = useState(0);
+   const [uploadedFile, setUploadedFile] = useState<File | null>(null);
+   const [textContent, setTextContent] = useState('');
+   const [presentationTitle, setPresentationTitle] = useState('');
+   const [targetAudience, setTargetAudience] = useState('High School (9-12)');
+   const [selectedTemplate, setSelectedTemplate] = useState('Modern Academic');
+   const [error, setError] = useState<string | null>(null);
+   const [generatedPresentation, setGeneratedPresentation] = useState<any>(null);
+   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const handleGenerate = () => {
+  const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      const allowedTypes = [
+        'application/pdf',
+        'application/msword',
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        'text/plain',
+        'application/vnd.ms-powerpoint',
+        'application/vnd.openxmlformats-officedocument.presentationml.presentation'
+      ];
+
+      if (!allowedTypes.includes(file.type)) {
+        setError('Invalid file type. Please upload PDF, DOC, DOCX, TXT, PPT, or PPTX files.');
+        return;
+      }
+
+      if (file.size > 50 * 1024 * 1024) { // 50MB
+        setError('File size too large. Maximum size is 50MB.');
+        return;
+      }
+
+      setUploadedFile(file);
+      setError(null);
+    }
+  };
+
+  const handleGenerate = async () => {
+    if (!uploadedFile && !textContent.trim()) {
+      setError('Please upload a file or enter text content.');
+      return;
+    }
+
     setIsGenerating(true);
     setProgress(0);
-    
-    const interval = setInterval(() => {
-      setProgress(prev => {
-        if (prev >= 100) {
-          clearInterval(interval);
-          setIsGenerating(false);
-          setIsComplete(true);
-          return 100;
-        }
-        return prev + 5;
+    setError(null);
+
+    try {
+      const formData = new FormData();
+      formData.append('title', presentationTitle || 'Generated Presentation');
+      formData.append('audience', targetAudience);
+      formData.append('template', selectedTemplate.toLowerCase().replace(' ', '_'));
+
+      let endpoint = '';
+      let requestBody;
+      let headers = {};
+
+      if (uploadedFile) {
+        const formData = new FormData();
+        formData.append('file', uploadedFile);
+        formData.append('title', presentationTitle || 'Generated Presentation');
+        formData.append('audience', targetAudience);
+        formData.append('template', selectedTemplate.toLowerCase().replace(' ', '_'));
+        requestBody = formData;
+        endpoint = '/api/ppt/generate-from-file';
+      } else {
+        requestBody = JSON.stringify({
+          content: textContent,
+          title: presentationTitle || 'Generated Presentation',
+          audience: targetAudience,
+          template: selectedTemplate.toLowerCase().replace(' ', '_')
+        });
+        headers = { 'Content-Type': 'application/json' };
+        endpoint = '/api/ppt/generate-from-text';
+      }
+
+      // Simulate progress while API call is in progress
+      const progressInterval = setInterval(() => {
+        setProgress(prev => Math.min(prev + 5, 90));
+      }, 500);
+
+      const response = await fetch(`http://localhost:5001${endpoint}`, {
+        method: 'POST',
+        headers: headers,
+        body: requestBody
       });
-    }, 200);
+
+      clearInterval(progressInterval);
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Failed to generate presentation');
+      }
+
+      const data = await response.json();
+      setGeneratedPresentation(data.presentation);
+      setProgress(100);
+      setIsGenerating(false);
+      setIsComplete(true);
+
+    } catch (err) {
+      console.error('Generation error:', err);
+      setError(err instanceof Error ? err.message : 'An error occurred while generating the presentation');
+      setIsGenerating(false);
+      setProgress(0);
+    }
   };
 
   const resetGenerator = () => {
     setIsComplete(false);
     setProgress(0);
+    setUploadedFile(null);
+    setTextContent('');
+    setPresentationTitle('');
+    setError(null);
+    setGeneratedPresentation(null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
   };
 
   const TabButton: React.FC<{ 
@@ -160,11 +257,19 @@ const PPTGenerator: React.FC = () => {
                   Upload your lesson content as a document, or paste text directly to create your presentation.
                 </p>
                 
-                <motion.div 
+                <motion.div
                   className="border-4 border-dashed border-indigo-300 rounded-2xl p-12 text-center bg-gradient-to-br from-indigo-50 to-purple-50 hover:from-indigo-100 hover:to-purple-100 transition-all duration-300 cursor-pointer"
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
+                  onClick={() => fileInputRef.current?.click()}
                 >
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    onChange={handleFileUpload}
+                    accept=".pdf,.doc,.docx,.txt,.ppt,.pptx"
+                    className="hidden"
+                  />
                   <motion.div
                     animate={{ y: [0, -10, 0] }}
                     transition={{ duration: 2, repeat: Infinity }}
@@ -172,15 +277,20 @@ const PPTGenerator: React.FC = () => {
                     <Upload size={48} className="mx-auto text-indigo-500 mb-4" />
                   </motion.div>
                   <p className="text-gray-700 mb-4 text-lg font-medium">
-                    Drag and drop your files here, or click to browse
+                    {uploadedFile ? `Selected: ${uploadedFile.name}` : 'Drag and drop your files here, or click to browse'}
                   </p>
                   <p className="text-gray-500 text-sm mb-6">
                     Supported formats: .pdf, .doc, .docx, .txt, .ppt, .pptx (max 50MB)
                   </p>
-                  <motion.button 
+                  <motion.button
+                    type="button"
                     className="px-8 py-3 bg-gradient-to-r from-indigo-500 to-purple-500 text-white rounded-xl hover:from-indigo-600 hover:to-purple-600 font-semibold shadow-lg hover:shadow-xl transition-all duration-300"
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      fileInputRef.current?.click();
+                    }}
                   >
                     Browse Files
                   </motion.button>
@@ -191,6 +301,8 @@ const PPTGenerator: React.FC = () => {
                   <motion.textarea
                     className="w-full p-4 border-2 border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-300 h-32"
                     placeholder="Paste your lesson content, notes, or outline here..."
+                    value={textContent}
+                    onChange={(e) => setTextContent(e.target.value)}
                     whileFocus={{ scale: 1.02 }}
                   />
                 </div>
@@ -203,10 +315,12 @@ const PPTGenerator: React.FC = () => {
                       transition={{ type: "spring", stiffness: 300 }}
                     >
                       <label className="block text-sm font-medium text-gray-700 mb-2">Presentation Title</label>
-                      <input 
-                        type="text" 
+                      <input
+                        type="text"
                         className="w-full p-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-300"
                         placeholder="e.g., Introduction to Photosynthesis"
+                        value={presentationTitle}
+                        onChange={(e) => setPresentationTitle(e.target.value)}
                       />
                     </motion.div>
                     <motion.div
@@ -214,7 +328,11 @@ const PPTGenerator: React.FC = () => {
                       transition={{ type: "spring", stiffness: 300 }}
                     >
                       <label className="block text-sm font-medium text-gray-700 mb-2">Target Audience</label>
-                      <select className="w-full p-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-300">
+                      <select
+                        className="w-full p-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-300"
+                        value={targetAudience}
+                        onChange={(e) => setTargetAudience(e.target.value)}
+                      >
                         <option>Elementary School (K-5)</option>
                         <option>Middle School (6-8)</option>
                         <option>High School (9-12)</option>
@@ -257,8 +375,19 @@ const PPTGenerator: React.FC = () => {
                   </div>
                 </motion.div>
                 
+                {error && (
+                  <motion.div
+                    className="mt-6 p-4 bg-red-50 border border-red-200 rounded-xl flex items-center"
+                    initial={{ opacity: 0, y: -10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                  >
+                    <AlertCircle size={20} className="text-red-500 mr-3" />
+                    <span className="text-red-700">{error}</span>
+                  </motion.div>
+                )}
+
                 <div className="mt-8 flex justify-end">
-                  <motion.button 
+                  <motion.button
                     className="px-8 py-3 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-xl hover:from-indigo-700 hover:to-purple-700 font-semibold shadow-lg flex items-center"
                     onClick={() => setActiveTab('templates')}
                     whileHover={{ scale: 1.05 }}
@@ -301,18 +430,19 @@ const PPTGenerator: React.FC = () => {
                     <motion.div
                       key={index}
                       className={`relative rounded-2xl overflow-hidden cursor-pointer border-4 transition-all duration-300 ${
-                        template.selected ? 'border-purple-500 shadow-lg' : 'border-gray-200 hover:border-purple-300'
+                        selectedTemplate === template.name ? 'border-purple-500 shadow-lg' : 'border-gray-200 hover:border-purple-300'
                       }`}
                       whileHover={{ scale: 1.05, y: -5 }}
                       whileTap={{ scale: 0.95 }}
                       initial={{ opacity: 0, y: 20 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: index * 0.1 }}
+                      onClick={() => setSelectedTemplate(template.name)}
                     >
                       <div className={`h-32 bg-gradient-to-r ${template.color} relative`}>
                         <div className="absolute inset-0 bg-black bg-opacity-10" />
                         <div className="absolute top-2 right-2">
-                          {template.selected && (
+                          {selectedTemplate === template.name && (
                             <motion.div
                               initial={{ scale: 0 }}
                               animate={{ scale: 1 }}
@@ -466,7 +596,7 @@ const PPTGenerator: React.FC = () => {
                     
                     <div className="mb-8">
                       <h4 className="font-semibold mb-4 text-gray-800">Presentation Summary</h4>
-                      <motion.div 
+                      <motion.div
                         className="bg-gradient-to-r from-gray-50 to-pink-50 p-6 rounded-2xl border border-gray-200"
                         whileHover={{ scale: 1.01 }}
                         transition={{ type: "spring", stiffness: 300 }}
@@ -474,19 +604,21 @@ const PPTGenerator: React.FC = () => {
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                           <div>
                             <h5 className="font-medium text-gray-700 mb-2">Content Source</h5>
-                            <p className="text-gray-600">Uploaded document: "Photosynthesis_Lesson.pdf"</p>
+                            <p className="text-gray-600">
+                              {uploadedFile ? `Uploaded: ${uploadedFile.name}` : textContent ? 'Text content provided' : 'No content selected'}
+                            </p>
                           </div>
                           <div>
                             <h5 className="font-medium text-gray-700 mb-2">Template</h5>
-                            <p className="text-gray-600">Modern Academic (Blue theme)</p>
+                            <p className="text-gray-600">{selectedTemplate}</p>
                           </div>
                           <div>
                             <h5 className="font-medium text-gray-700 mb-2">Target Audience</h5>
-                            <p className="text-gray-600">High School (9-12)</p>
+                            <p className="text-gray-600">{targetAudience}</p>
                           </div>
                           <div>
-                            <h5 className="font-medium text-gray-700 mb-2">Estimated Slides</h5>
-                            <p className="text-gray-600">12-15 slides</p>
+                            <h5 className="font-medium text-gray-700 mb-2">Title</h5>
+                            <p className="text-gray-600">{presentationTitle || 'Generated Presentation'}</p>
                           </div>
                         </div>
                       </motion.div>
@@ -684,26 +816,34 @@ const PPTGenerator: React.FC = () => {
                     
                     <div className="mb-8">
                       <h5 className="font-semibold mb-4 text-gray-800">Generated Presentation Details</h5>
-                      <motion.div 
+                      <motion.div
                         className="bg-gradient-to-r from-green-50 to-emerald-50 p-6 rounded-2xl border border-green-200 max-w-md mx-auto"
                         whileHover={{ scale: 1.02 }}
                         transition={{ type: "spring", stiffness: 300 }}
                       >
                         <div className="grid grid-cols-2 gap-4 text-center">
                           <div>
-                            <div className="text-2xl font-bold text-green-600">14</div>
+                            <div className="text-2xl font-bold text-green-600">
+                              {generatedPresentation?.slides?.length || 0}
+                            </div>
                             <div className="text-sm text-green-700">Total Slides</div>
                           </div>
                           <div>
-                            <div className="text-2xl font-bold text-emerald-600">8</div>
+                            <div className="text-2xl font-bold text-emerald-600">
+                              {generatedPresentation?.images_count || 0}
+                            </div>
                             <div className="text-sm text-emerald-700">Images Added</div>
                           </div>
                           <div>
-                            <div className="text-2xl font-bold text-teal-600">3</div>
+                            <div className="text-2xl font-bold text-teal-600">
+                              {generatedPresentation?.charts_count || 0}
+                            </div>
                             <div className="text-sm text-teal-700">Charts Created</div>
                           </div>
                           <div>
-                            <div className="text-2xl font-bold text-blue-600">5</div>
+                            <div className="text-2xl font-bold text-blue-600">
+                              {generatedPresentation?.animations_count || 0}
+                            </div>
                             <div className="text-sm text-blue-700">Animations</div>
                           </div>
                         </div>
@@ -711,18 +851,45 @@ const PPTGenerator: React.FC = () => {
                     </div>
                     
                     <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-                      <motion.button 
+                      <motion.button
                         className="px-8 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-xl hover:from-blue-700 hover:to-indigo-700 font-semibold shadow-lg flex items-center"
                         whileHover={{ scale: 1.05 }}
                         whileTap={{ scale: 0.95 }}
+                        onClick={() => {
+                          if (generatedPresentation?.preview_url) {
+                            window.open(generatedPresentation.preview_url, '_blank');
+                          }
+                        }}
                       >
                         <Eye size={16} className="mr-2" />
                         Preview Slides
                       </motion.button>
-                      <motion.button 
+                      <motion.button
                         className="px-8 py-3 bg-gradient-to-r from-green-600 to-emerald-600 text-white rounded-xl hover:from-green-700 hover:to-emerald-700 font-semibold shadow-lg flex items-center"
                         whileHover={{ scale: 1.05 }}
                         whileTap={{ scale: 0.95 }}
+                        onClick={async () => {
+                          if (generatedPresentation?.id) {
+                            try {
+                              const response = await fetch(`http://localhost:5001/api/ppt/presentation/${generatedPresentation.id}/download`);
+                              if (response.ok) {
+                                const blob = await response.blob();
+                                const url = window.URL.createObjectURL(blob);
+                                const a = document.createElement('a');
+                                a.href = url;
+                                a.download = `presentation_${generatedPresentation.id}.pptx`;
+                                document.body.appendChild(a);
+                                a.click();
+                                window.URL.revokeObjectURL(url);
+                                document.body.removeChild(a);
+                              } else {
+                                console.error('Download failed');
+                              }
+                            } catch (error) {
+                              console.error('Download error:', error);
+                            }
+                          }
+                        }}
                       >
                         <Download size={16} className="mr-2" />
                         Download PPT
