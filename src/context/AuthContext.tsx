@@ -16,7 +16,7 @@ type AuthContextType = {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-const API_BASE_URL = 'http://localhost:5001/api';
+const API_BASE_URL = 'http://localhost:5000/api';
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
@@ -42,8 +42,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try {
       const endpoint = name ? '/auth/signup' : '/auth/login';
       const body = name ? { name, email, password } : { email, password };
+      const url = `${API_BASE_URL}${endpoint}`;
 
-      const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+      console.log('AuthContext: Attempting login/signup', { endpoint, url, body: { ...body, password: '***' } });
+
+      const response = await fetch(url, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -51,7 +54,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         body: JSON.stringify(body),
       });
 
+      console.log('AuthContext: Fetch response status:', response.status, response.statusText);
+
       const data = await response.json();
+      console.log('AuthContext: Response data:', data);
 
       if (!response.ok) {
         throw new Error(data.message || 'Authentication failed');
@@ -62,6 +68,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       localStorage.setItem('auth:user', JSON.stringify(data.user));
       setUser(data.user);
     } catch (error) {
+      console.error('AuthContext: Login/signup error:', error);
       throw error;
     }
   };
