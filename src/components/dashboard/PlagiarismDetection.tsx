@@ -1,28 +1,97 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Search, Upload, AlertTriangle, BarChart2, FileText, CheckCircle, AlertCircle, Sparkles, Zap, Shield, Eye } from 'lucide-react';
+import { Search, Upload, AlertTriangle, BarChart2, FileText, CheckCircle, AlertCircle, Sparkles, Zap, Shield, Eye, X, Loader2 } from 'lucide-react';
 
 const PlagiarismDetection: React.FC = () => {
   const [activeTab, setActiveTab] = useState('upload');
   const [isScanning, setIsScanning] = useState(false);
   const [scanComplete, setScanComplete] = useState(false);
   const [progress, setProgress] = useState(0);
+  const [uploadedFiles, setUploadedFiles] = useState<File[]>([]);
+  const [scanResults, setScanResults] = useState<any[]>([]);
+  const [error, setError] = useState<string>('');
+  const [assignmentTitle, setAssignmentTitle] = useState('');
+  const [courseName, setCourseName] = useState('');
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const handleScan = () => {
+  const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(event.target.files || []);
+    const validFiles = files.filter(file => {
+      const validTypes = ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'text/plain'];
+      const maxSize = 50 * 1024 * 1024; // 50MB
+      return validTypes.includes(file.type) && file.size <= maxSize;
+    });
+
+    if (validFiles.length !== files.length) {
+      setError('Some files were rejected. Only PDF, DOC, DOCX, and TXT files under 50MB are allowed.');
+    }
+
+    setUploadedFiles(prev => [...prev, ...validFiles]);
+    setError('');
+  };
+
+  const removeFile = (index: number) => {
+    setUploadedFiles(prev => prev.filter((_, i) => i !== index));
+  };
+
+  const handleScan = async () => {
+    if (uploadedFiles.length === 0) {
+      setError('Please upload at least one file to scan.');
+      return;
+    }
+
     setIsScanning(true);
     setProgress(0);
-    
-    const interval = setInterval(() => {
-      setProgress(prev => {
-        if (prev >= 100) {
-          clearInterval(interval);
-          setIsScanning(false);
-          setScanComplete(true);
-          return 100;
+    setError('');
+    setScanResults([]);
+
+    try {
+      const results = [];
+
+      for (let i = 0; i < uploadedFiles.length; i++) {
+        const file = uploadedFiles[i];
+        setProgress(Math.round((i / uploadedFiles.length) * 50)); // First 50% for uploads
+
+        const formData = new FormData();
+        formData.append('file', file);
+        formData.append('title', assignmentTitle || file.name);
+        formData.append('language', 'auto');
+        formData.append('country', 'us');
+
+        const response = await fetch('http://localhost:5000/api/plagiarism/check', {
+          method: 'POST',
+          body: formData,
+        });
+
+        if (!response.ok) {
+          throw new Error(`Failed to scan ${file.name}: ${response.statusText}`);
         }
-        return prev + 5;
-      });
-    }, 200);
+
+        const result = await response.json();
+        results.push({
+          ...result,
+          fileName: file.name,
+          fileSize: file.size,
+        });
+
+        setProgress(Math.round(((i + 1) / uploadedFiles.length) * 100));
+      }
+
+      setScanResults(results);
+      setScanComplete(true);
+      setIsScanning(false);
+    } catch (error) {
+      console.error('Scan error:', error);
+      setError(error instanceof Error ? error.message : 'An error occurred during scanning');
+      setIsScanning(false);
+    }
+  };
+
+  const getStatusFromScore = (plagiarismScore: number, aiScore: number) => {
+    if (plagiarismScore < 10 && aiScore < 20) return 'Original Content';
+    if (plagiarismScore > 30 || aiScore > 60) return 'High Risk';
+    if (plagiarismScore > 20 || aiScore > 40) return 'Potential Issue';
+    return 'Mixed Content';
   };
 
   const mockResults = [
@@ -72,35 +141,35 @@ const PlagiarismDetection: React.FC = () => {
     <div className="p-6 min-h-screen bg-gradient-to-br from-amber-50 via-orange-50 to-red-50">
       {/* Floating Background Elements */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
-        <motion.div 
+        <motion.div
           className="absolute top-20 left-10 w-32 h-32 bg-gradient-to-r from-amber-200 to-orange-200 rounded-full blur-3xl opacity-30"
-          animate={{ 
+          animate={{
             scale: [1, 1.2, 1],
             x: [0, 50, 0],
             y: [0, -30, 0]
           }}
-          transition={{ 
-            duration: 15, 
-            repeat: Infinity, 
-            ease: "easeInOut" 
+          transition={{
+            duration: 15,
+            repeat: Infinity,
+            ease: "easeInOut"
           }}
         />
-        <motion.div 
+        <motion.div
           className="absolute bottom-20 right-10 w-40 h-40 bg-gradient-to-r from-red-200 to-pink-200 rounded-full blur-3xl opacity-30"
-          animate={{ 
+          animate={{
             scale: [1.2, 1, 1.2],
             x: [0, -40, 0],
             y: [0, 20, 0]
           }}
-          transition={{ 
-            duration: 18, 
-            repeat: Infinity, 
-            ease: "easeInOut" 
+          transition={{
+            duration: 18,
+            repeat: Infinity,
+            ease: "easeInOut"
           }}
         />
       </div>
 
-      <motion.div 
+      <motion.div
         className="bg-white/80 backdrop-blur-lg rounded-3xl shadow-2xl overflow-hidden border border-white/20"
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -130,29 +199,29 @@ const PlagiarismDetection: React.FC = () => {
 
         {/* Enhanced Tabs */}
         <div className="flex border-b border-gray-200 bg-gray-50/50">
-          <TabButton 
-            isActive={activeTab === 'upload'} 
-            icon={Upload} 
-            label="Upload Documents" 
+          <TabButton
+            isActive={activeTab === 'upload'}
+            icon={Upload}
+            label="Upload Documents"
             onClick={() => setActiveTab('upload')}
             gradient="from-amber-500 to-orange-500"
           />
-          <TabButton 
-            isActive={activeTab === 'scan'} 
-            icon={Search} 
-            label="Scan Content" 
+          <TabButton
+            isActive={activeTab === 'scan'}
+            icon={Search}
+            label="Scan Content"
             onClick={() => setActiveTab('scan')}
             gradient="from-orange-500 to-red-500"
           />
-          <TabButton 
-            isActive={activeTab === 'results'} 
-            icon={AlertTriangle} 
-            label="Detection Results" 
+          <TabButton
+            isActive={activeTab === 'results'}
+            icon={AlertTriangle}
+            label="Detection Results"
             onClick={() => setActiveTab('results')}
             gradient="from-red-500 to-pink-500"
           />
         </div>
-        
+
         {/* Content */}
         <div className="p-8">
           <AnimatePresence mode="wait">
@@ -173,7 +242,7 @@ const PlagiarismDetection: React.FC = () => {
                 <p className="text-gray-600 mb-8 text-lg">
                   Upload student assignments to detect plagiarism and AI-generated content with advanced algorithms.
                 </p>
-                
+
                 <div className="mb-8">
                   <h4 className="font-semibold mb-4 text-gray-800">Assignment Details</h4>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -182,8 +251,10 @@ const PlagiarismDetection: React.FC = () => {
                       transition={{ type: "spring", stiffness: 300 }}
                     >
                       <label className="block text-sm font-medium text-gray-700 mb-2">Assignment Title</label>
-                      <input 
-                        type="text" 
+                      <input
+                        type="text"
+                        value={assignmentTitle}
+                        onChange={(e) => setAssignmentTitle(e.target.value)}
                         className="w-full p-4 border-2 border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all duration-300"
                         placeholder="e.g., Research Paper"
                       />
@@ -193,16 +264,18 @@ const PlagiarismDetection: React.FC = () => {
                       transition={{ type: "spring", stiffness: 300 }}
                     >
                       <label className="block text-sm font-medium text-gray-700 mb-2">Course/Class</label>
-                      <input 
-                        type="text" 
+                      <input
+                        type="text"
+                        value={courseName}
+                        onChange={(e) => setCourseName(e.target.value)}
                         className="w-full p-4 border-2 border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all duration-300"
                         placeholder="e.g., English 101"
                       />
                     </motion.div>
                   </div>
                 </div>
-                
-                <motion.div 
+
+                <motion.div
                   className="border-3 border-dashed border-amber-300 rounded-2xl p-12 text-center bg-gradient-to-br from-amber-50 to-orange-50 hover:from-amber-100 hover:to-orange-100 transition-all duration-300"
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
@@ -217,9 +290,18 @@ const PlagiarismDetection: React.FC = () => {
                     Drag and drop files here, or click to browse
                   </p>
                   <p className="text-gray-500 text-sm mb-6">
-                    Supported formats: .pdf, .doc, .docx, .txt (max 20MB per file)
+                    Supported formats: .pdf, .doc, .docx, .txt (max 50MB per file)
                   </p>
-                  <motion.button 
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    multiple
+                    accept=".pdf,.doc,.docx,.txt"
+                    onChange={handleFileUpload}
+                    className="hidden"
+                  />
+                  <motion.button
+                    onClick={() => fileInputRef.current?.click()}
                     className="px-8 py-3 bg-gradient-to-r from-amber-500 to-orange-500 text-white rounded-xl hover:from-amber-600 hover:to-orange-600 font-semibold shadow-lg hover:shadow-xl transition-all duration-300"
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
@@ -227,8 +309,58 @@ const PlagiarismDetection: React.FC = () => {
                     Browse Files
                   </motion.button>
                 </motion.div>
-                
-                <motion.div 
+
+                {uploadedFiles.length > 0 && (
+                  <motion.div
+                    className="mt-8 bg-gradient-to-r from-amber-50 to-orange-50 rounded-2xl p-6 border border-amber-200"
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                  >
+                    <h5 className="font-semibold text-amber-800 mb-4">Uploaded Files ({uploadedFiles.length})</h5>
+                    <div className="space-y-3">
+                      {uploadedFiles.map((file, index) => (
+                        <motion.div
+                          key={index}
+                          className="flex items-center justify-between bg-white p-4 rounded-xl border border-amber-200"
+                          initial={{ opacity: 0, x: -20 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          transition={{ delay: index * 0.1 }}
+                        >
+                          <div className="flex items-center">
+                            <FileText size={20} className="text-amber-500 mr-3" />
+                            <div>
+                              <p className="font-medium text-gray-900">{file.name}</p>
+                              <p className="text-sm text-gray-500">{(file.size / 1024 / 1024).toFixed(2)} MB</p>
+                            </div>
+                          </div>
+                          <motion.button
+                            onClick={() => removeFile(index)}
+                            className="text-red-500 hover:text-red-700 p-2"
+                            whileHover={{ scale: 1.1 }}
+                            whileTap={{ scale: 0.9 }}
+                          >
+                            <X size={20} />
+                          </motion.button>
+                        </motion.div>
+                      ))}
+                    </div>
+                  </motion.div>
+                )}
+
+                {error && (
+                  <motion.div
+                    className="mt-6 bg-red-50 border border-red-200 rounded-xl p-4"
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                  >
+                    <div className="flex items-center">
+                      <AlertCircle size={20} className="text-red-500 mr-3" />
+                      <p className="text-red-700">{error}</p>
+                    </div>
+                  </motion.div>
+                )}
+
+                <motion.div
                   className="mt-8 bg-gradient-to-r from-amber-50 to-orange-50 rounded-2xl p-6 border border-amber-200"
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -259,13 +391,14 @@ const PlagiarismDetection: React.FC = () => {
                     </div>
                   </div>
                 </motion.div>
-                
+
                 <div className="mt-8 flex justify-end">
-                  <motion.button 
+                  <motion.button
                     className="px-8 py-3 bg-gradient-to-r from-amber-600 to-orange-600 text-white rounded-xl hover:from-amber-700 hover:to-orange-700 font-semibold shadow-lg flex items-center"
                     onClick={() => setActiveTab('scan')}
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
+                    disabled={uploadedFiles.length === 0}
                   >
                     Next: Scan Content
                     <Search size={16} className="ml-2" />
@@ -273,7 +406,7 @@ const PlagiarismDetection: React.FC = () => {
                 </div>
               </motion.div>
             )}
-            
+
             {activeTab === 'scan' && (
               <motion.div
                 key="scan"
@@ -288,16 +421,16 @@ const PlagiarismDetection: React.FC = () => {
                     Scan for Plagiarism & AI Content
                   </h3>
                 </div>
-                
+
                 {!isScanning && !scanComplete ? (
                   <>
                     <p className="text-gray-600 mb-8 text-lg">
                       Configure scan settings and begin the advanced detection process.
                     </p>
-                    
+
                     <div className="mb-8">
                       <h4 className="font-semibold mb-4 text-gray-800">Detection Settings</h4>
-                      <motion.div 
+                      <motion.div
                         className="bg-gradient-to-r from-gray-50 to-orange-50 p-6 rounded-2xl border border-gray-200"
                         whileHover={{ scale: 1.01 }}
                         transition={{ type: "spring", stiffness: 300 }}
@@ -312,9 +445,9 @@ const PlagiarismDetection: React.FC = () => {
                             </select>
                           </div>
                           <div>
-                                                       <label className="block text-sm font-medium text-gray-700 mb-2">Similarity Threshold (%)</label>
-                            <input 
-                              type="number" 
+                            <label className="block text-sm font-medium text-gray-700 mb-2">Similarity Threshold (%)</label>
+                            <input
+                              type="number"
                               className="w-full p-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-transparent transition-all duration-300"
                               defaultValue="20"
                             />
@@ -322,7 +455,7 @@ const PlagiarismDetection: React.FC = () => {
                         </div>
                       </motion.div>
                     </div>
-                    
+
                     <div className="mb-8">
                       <h4 className="font-semibold mb-4 text-gray-800">Detection Options</h4>
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -347,10 +480,10 @@ const PlagiarismDetection: React.FC = () => {
                         ))}
                       </div>
                     </div>
-                    
+
                     <div className="mb-8">
-                      <h4 className="font-semibold mb-4 text-gray-800">Documents Ready for Scanning (5)</h4>
-                      <motion.div 
+                      <h4 className="font-semibold mb-4 text-gray-800">Documents Ready for Scanning ({uploadedFiles.length})</h4>
+                      <motion.div
                         className="border-2 border-gray-200 rounded-2xl overflow-hidden bg-white"
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
@@ -365,7 +498,7 @@ const PlagiarismDetection: React.FC = () => {
                           </div>
                         </div>
                         <div className="divide-y divide-gray-100">
-                          {mockResults.map((result, index) => (
+                          {uploadedFiles.map((file, index) => (
                             <motion.div
                               key={index}
                               className="px-6 py-4 hover:bg-orange-50 transition-colors duration-200"
@@ -374,9 +507,9 @@ const PlagiarismDetection: React.FC = () => {
                               transition={{ delay: 0.4 + (index * 0.1) }}
                             >
                               <div className="grid grid-cols-4 gap-4 items-center">
-                                <div className="font-medium text-gray-900">{result.title}</div>
-                                <div className="text-gray-600">{result.student}</div>
-                                <div className="text-gray-600">{Math.floor(Math.random() * 5) + 1} MB</div>
+                                <div className="font-medium text-gray-900">{file.name}</div>
+                                <div className="text-gray-600">Student {index + 1}</div>
+                                <div className="text-gray-600">{(file.size / 1024 / 1024).toFixed(2)} MB</div>
                                 <div>
                                   <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
                                     Ready
@@ -388,9 +521,9 @@ const PlagiarismDetection: React.FC = () => {
                         </div>
                       </motion.div>
                     </div>
-                    
+
                     <div className="flex justify-between">
-                      <motion.button 
+                      <motion.button
                         className="px-6 py-3 border-2 border-gray-300 rounded-xl hover:bg-gray-50 font-medium transition-all duration-300"
                         onClick={() => setActiveTab('upload')}
                         whileHover={{ scale: 1.05 }}
@@ -398,11 +531,12 @@ const PlagiarismDetection: React.FC = () => {
                       >
                         Back
                       </motion.button>
-                      <motion.button 
+                      <motion.button
                         className="px-8 py-3 bg-gradient-to-r from-orange-600 to-red-600 text-white rounded-xl hover:from-orange-700 hover:to-red-700 font-semibold shadow-lg flex items-center"
                         onClick={handleScan}
                         whileHover={{ scale: 1.05 }}
                         whileTap={{ scale: 0.95 }}
+                        disabled={uploadedFiles.length === 0}
                       >
                         Start Scanning
                         <Search size={16} className="ml-2" />
@@ -410,23 +544,23 @@ const PlagiarismDetection: React.FC = () => {
                     </div>
                   </>
                 ) : isScanning ? (
-                  <motion.div 
+                  <motion.div
                     className="text-center py-16"
                     initial={{ opacity: 0, scale: 0.9 }}
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ duration: 0.5 }}
                   >
-                    <motion.div 
+                    <motion.div
                       className="mx-auto w-24 h-24 rounded-full border-4 border-orange-100 border-t-orange-600 mb-8"
                       animate={{ rotate: 360 }}
                       transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
                     />
                     <h4 className="text-2xl font-bold text-gray-900 mb-4">Scanning in Progress</h4>
                     <p className="text-gray-600 mb-8 text-lg">Analyzing documents for plagiarism and AI content...</p>
-                    
+
                     <div className="max-w-md mx-auto">
                       <div className="h-3 w-full bg-gray-200 rounded-full overflow-hidden">
-                        <motion.div 
+                        <motion.div
                           className="h-full bg-gradient-to-r from-orange-500 to-red-500 rounded-full"
                           initial={{ width: 0 }}
                           animate={{ width: `${progress}%` }}
@@ -434,21 +568,19 @@ const PlagiarismDetection: React.FC = () => {
                         />
                       </div>
                       <div className="flex justify-between mt-3 text-sm text-gray-500">
-                        <span>{progress < 30 ? 'Checking online sources' : 
-                              progress < 60 ? 'Analyzing AI patterns' :
-                              'Cross-comparing documents'}</span>
+                        <span>{progress < 50 ? 'Uploading files...' : 'Analyzing content...'}</span>
                         <span className="font-semibold">{progress}%</span>
                       </div>
                     </div>
                   </motion.div>
                 ) : (
-                  <motion.div 
+                  <motion.div
                     className="text-center py-16"
                     initial={{ opacity: 0, scale: 0.9 }}
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ duration: 0.5 }}
                   >
-                    <motion.div 
+                    <motion.div
                       className="w-24 h-24 rounded-full bg-gradient-to-r from-green-100 to-emerald-100 flex items-center justify-center mx-auto mb-8"
                       initial={{ scale: 0 }}
                       animate={{ scale: 1 }}
@@ -457,9 +589,9 @@ const PlagiarismDetection: React.FC = () => {
                       <CheckCircle size={48} className="text-green-600" />
                     </motion.div>
                     <h4 className="text-2xl font-bold text-gray-900 mb-4">Scan Complete!</h4>
-                    <p className="text-gray-600 mb-8 text-lg">All 5 documents have been analyzed for plagiarism and AI content.</p>
-                    
-                    <motion.button 
+                    <p className="text-gray-600 mb-8 text-lg">All {scanResults.length} documents have been analyzed for plagiarism and AI content.</p>
+
+                    <motion.button
                       className="px-8 py-3 bg-gradient-to-r from-green-600 to-emerald-600 text-white rounded-xl hover:from-green-700 hover:to-emerald-700 font-semibold shadow-lg flex items-center mx-auto"
                       onClick={() => setActiveTab('results')}
                       whileHover={{ scale: 1.05 }}
@@ -472,7 +604,7 @@ const PlagiarismDetection: React.FC = () => {
                 )}
               </motion.div>
             )}
-            
+
             {activeTab === 'results' && (
               <motion.div
                 key="results"
@@ -490,10 +622,10 @@ const PlagiarismDetection: React.FC = () => {
                 <p className="text-gray-600 mb-8 text-lg">
                   Review detailed analysis results for plagiarism and AI-generated content detection.
                 </p>
-                
+
                 <div className="mb-8">
                   <h4 className="font-semibold mb-4 text-gray-800">Summary of Results</h4>
-                  <motion.div 
+                  <motion.div
                     className="bg-gradient-to-r from-gray-50 to-red-50 p-6 rounded-2xl border border-gray-200"
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
@@ -501,10 +633,10 @@ const PlagiarismDetection: React.FC = () => {
                   >
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
                       {[
-                        { count: 2, label: 'Original Content', color: 'green', gradient: 'from-green-500 to-emerald-500' },
-                        { count: 1, label: 'Mixed Content', color: 'amber', gradient: 'from-amber-500 to-orange-500' },
-                        { count: 1, label: 'Potential Plagiarism', color: 'red', gradient: 'from-red-500 to-rose-500' },
-                        { count: 1, label: 'High AI Content', color: 'purple', gradient: 'from-purple-500 to-pink-500' }
+                        { count: scanResults.filter(r => getStatusFromScore(r.result?.score || 0, 0) === 'Original Content').length, label: 'Original Content', color: 'green', gradient: 'from-green-500 to-emerald-500' },
+                        { count: scanResults.filter(r => getStatusFromScore(r.result?.score || 0, 0) === 'Mixed Content').length, label: 'Mixed Content', color: 'amber', gradient: 'from-amber-500 to-orange-500' },
+                        { count: scanResults.filter(r => getStatusFromScore(r.result?.score || 0, 0) === 'Potential Issue').length, label: 'Potential Issue', color: 'red', gradient: 'from-red-500 to-rose-500' },
+                        { count: scanResults.filter(r => getStatusFromScore(r.result?.score || 0, 0) === 'High Risk').length, label: 'High Risk', color: 'purple', gradient: 'from-purple-500 to-pink-500' }
                       ].map((stat, index) => (
                         <motion.div
                           key={index}
@@ -523,10 +655,10 @@ const PlagiarismDetection: React.FC = () => {
                     </div>
                   </motion.div>
                 </div>
-                
+
                 <div className="mb-8">
                   <h4 className="font-semibold mb-4 text-gray-800">Detailed Results</h4>
-                  <motion.div 
+                  <motion.div
                     className="border-2 border-gray-200 rounded-2xl overflow-hidden bg-white"
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
@@ -535,15 +667,15 @@ const PlagiarismDetection: React.FC = () => {
                     <div className="bg-gradient-to-r from-gray-50 to-red-50 px-6 py-4 border-b border-gray-200">
                       <div className="grid grid-cols-6 gap-4 font-semibold text-gray-700 text-sm">
                         <div>Document</div>
-                        <div>Student</div>
                         <div>Plagiarism Score</div>
                         <div>AI Score</div>
+                        <div>Sources Found</div>
                         <div>Status</div>
                         <div>Actions</div>
                       </div>
                     </div>
                     <div className="divide-y divide-gray-100">
-                      {mockResults.map((result, index) => (
+                      {scanResults.map((result, index) => (
                         <motion.div
                           key={index}
                           className="px-6 py-4 hover:bg-red-50 transition-colors duration-200"
@@ -552,61 +684,50 @@ const PlagiarismDetection: React.FC = () => {
                           transition={{ delay: 0.5 + (index * 0.1) }}
                         >
                           <div className="grid grid-cols-6 gap-4 items-center">
-                            <div className="font-medium text-gray-900">{result.title}</div>
-                            <div className="text-gray-600">{result.student}</div>
+                            <div className="font-medium text-gray-900">{result.fileName}</div>
                             <div className="flex items-center">
                               <span className={`font-semibold ${
-                                result.plagiarismScore < 10 ? 'text-green-600' :
-                                result.plagiarismScore < 20 ? 'text-amber-600' :
+                                (result.result?.score || 0) < 10 ? 'text-green-600' :
+                                (result.result?.score || 0) < 20 ? 'text-amber-600' :
                                 'text-red-600'
                               }`}>
-                                {result.plagiarismScore}%
+                                {result.result?.score || 0}%
                               </span>
                               <div className="ml-2 w-16 h-2 bg-gray-200 rounded-full overflow-hidden">
-                                <div 
+                                <div
                                   className={`h-full rounded-full ${
-                                    result.plagiarismScore < 10 ? 'bg-green-500' :
-                                    result.plagiarismScore < 20 ? 'bg-amber-500' :
+                                    (result.result?.score || 0) < 10 ? 'bg-green-500' :
+                                    (result.result?.score || 0) < 20 ? 'bg-amber-500' :
                                     'bg-red-500'
-                                  }`} 
-                                  style={{ width: `${result.plagiarismScore}%` }}
+                                  }`}
+                                  style={{ width: `${result.result?.score || 0}%` }}
                                 />
                               </div>
                             </div>
                             <div className="flex items-center">
-                                                            <span className={`font-semibold ${
-                                result.aiScore < 20 ? 'text-green-600' :
-                                result.aiScore < 40 ? 'text-amber-600' :
-                                'text-purple-600'
-                              }`}>
-                                {result.aiScore}%
+                              <span className={`font-semibold text-purple-600`}>
+                                N/A
                               </span>
                               <div className="ml-2 w-16 h-2 bg-gray-200 rounded-full overflow-hidden">
-                                <div 
-                                  className={`h-full rounded-full ${
-                                    result.aiScore < 20 ? 'bg-green-500' :
-                                    result.aiScore < 40 ? 'bg-amber-500' :
-                                    'bg-purple-500'
-                                  }`} 
-                                  style={{ width: `${result.aiScore}%` }}
-                                />
+                                <div className="h-full rounded-full bg-purple-500" style={{ width: '0%' }} />
                               </div>
                             </div>
+                            <div className="text-gray-600">{result.sources?.length || 0} sources</div>
                             <div>
                               <span className={`px-3 py-1 rounded-full text-xs font-semibold ${
-                                result.status === 'Original Content' 
+                                getStatusFromScore(result.result?.score || 0, 0) === 'Original Content'
                                   ? 'bg-green-100 text-green-800' :
-                                result.status === 'Mixed Content'
+                                getStatusFromScore(result.result?.score || 0, 0) === 'Mixed Content'
                                   ? 'bg-amber-100 text-amber-800' :
-                                result.status === 'Potential Plagiarism'
+                                getStatusFromScore(result.result?.score || 0, 0) === 'Potential Issue'
                                   ? 'bg-red-100 text-red-800' :
                                 'bg-purple-100 text-purple-800'
                               }`}>
-                                {result.status}
+                                {getStatusFromScore(result.result?.score || 0, 0)}
                               </span>
                             </div>
                             <div>
-                              <motion.button 
+                              <motion.button
                                 className="text-blue-600 hover:text-blue-800 font-medium"
                                 whileHover={{ scale: 1.05 }}
                                 whileTap={{ scale: 0.95 }}
@@ -620,9 +741,9 @@ const PlagiarismDetection: React.FC = () => {
                     </div>
                   </motion.div>
                 </div>
-                
+
                 <div className="flex justify-between">
-                  <motion.button 
+                  <motion.button
                     className="px-6 py-3 border-2 border-gray-300 rounded-xl hover:bg-gray-50 font-medium transition-all duration-300"
                     onClick={() => setActiveTab('scan')}
                     whileHover={{ scale: 1.05 }}
@@ -631,7 +752,7 @@ const PlagiarismDetection: React.FC = () => {
                     Back
                   </motion.button>
                   <div className="flex space-x-4">
-                    <motion.button 
+                    <motion.button
                       className="px-6 py-3 border-2 border-gray-300 rounded-xl hover:bg-gray-50 font-medium flex items-center transition-all duration-300"
                       whileHover={{ scale: 1.05 }}
                       whileTap={{ scale: 0.95 }}
@@ -639,7 +760,7 @@ const PlagiarismDetection: React.FC = () => {
                       <FileText size={16} className="mr-2" />
                       Export Reports
                     </motion.button>
-                    <motion.button 
+                    <motion.button
                       className="px-6 py-3 bg-gradient-to-r from-red-600 to-pink-600 text-white rounded-xl hover:from-red-700 hover:to-pink-700 font-semibold shadow-lg flex items-center"
                       whileHover={{ scale: 1.05 }}
                       whileTap={{ scale: 0.95 }}
@@ -658,18 +779,18 @@ const PlagiarismDetection: React.FC = () => {
   );
 };
 
-const TabButton: React.FC<{ 
-  isActive: boolean; 
-  icon: React.ElementType; 
-  label: string; 
+const TabButton: React.FC<{
+  isActive: boolean;
+  icon: React.ElementType;
+  label: string;
   onClick: () => void;
   gradient: string;
 }> = ({ isActive, icon: Icon, label, onClick, gradient }) => {
   return (
     <motion.button
       className={`flex items-center px-8 py-4 flex-1 text-sm font-semibold transition-all duration-300 ${
-        isActive 
-          ? `bg-white text-transparent bg-clip-text bg-gradient-to-r ${gradient} border-b-3 border-gradient-to-r ${gradient}` 
+        isActive
+          ? `bg-white text-transparent bg-clip-text bg-gradient-to-r ${gradient} border-b-3 border-gradient-to-r ${gradient}`
           : 'bg-gray-50/50 text-gray-600 hover:bg-gray-100 hover:text-gray-900'
       }`}
       onClick={onClick}
@@ -683,4 +804,3 @@ const TabButton: React.FC<{
 };
 
 export default PlagiarismDetection;
-

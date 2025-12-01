@@ -9,6 +9,7 @@ import { Link } from 'react-router-dom';
 import ToolCard from '../components/dashboard/ToolCard';
 import PPTGenerator from '../components/dashboard/PPTGenerator';
 import QuizGenerator from '../components/dashboard/QuizGenerator';
+import AssignmentGenerator from '../components/dashboard/AssignmentGenerator';
 import AutoGrading from '../components/dashboard/AutoGrading';
 import PlagiarismDetection from '../components/dashboard/PlagiarismDetection';
 import TeacherValidation from '../components/dashboard/TeacherValidation';
@@ -29,10 +30,17 @@ const Dashboard: React.FC = () => {
     },
     {
       id: 'quiz-generator',
-      name: 'Quiz & Assignment Generator',
-      description: 'Generate customized quizzes and assignments',
+      name: 'Quiz Generator',
+      description: 'Generate customized quizzes with AI',
       icon: FileQuestion,
       color: 'from-blue-500 to-cyan-600'
+    },
+    {
+      id: 'assignment-generator',
+      name: 'Assignment Generator',
+      description: 'Create comprehensive assignments and homework',
+      icon: ScrollText,
+      color: 'from-emerald-500 to-teal-600'
     },
     {
       id: 'auto-grading',
@@ -71,6 +79,8 @@ const Dashboard: React.FC = () => {
         return <PPTGenerator />;
       case 'quiz-generator':
         return <QuizGenerator />;
+      case 'assignment-generator':
+        return <AssignmentGenerator />;
       case 'auto-grading':
         return <AutoGrading />;
       case 'plagiarism-detection':

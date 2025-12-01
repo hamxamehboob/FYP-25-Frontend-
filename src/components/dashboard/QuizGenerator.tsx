@@ -1,35 +1,131 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { FileQuestion, PenLine, ChevronsUpDown, Plus, List, Settings, Trash2, Sparkles, Target, Clock, Users } from 'lucide-react';
+import { FileQuestion, PenLine, ChevronsUpDown, Plus, List, Settings, Trash2, Sparkles, Target, Clock, Users, CheckCircle, XCircle } from 'lucide-react';
+
+interface QuizQuestion {
+  question: string;
+  options?: Array<{ label: string; text: string }>;
+  correctAnswer: string;
+  explanation?: string;
+  type: string;
+}
+
+interface GeneratedQuiz {
+  subject: string;
+  gradeLevel: string;
+  questionType: string;
+  difficultyLevel: string;
+  numberOfQuestions: number;
+  questions: QuizQuestion[];
+  generatedAt: string;
+}
 
 const QuizGenerator: React.FC = () => {
+  const [subject, setSubject] = useState('');
+  const [gradeLevel, setGradeLevel] = useState('high');
   const [questionType, setQuestionType] = useState('multiple-choice');
   const [difficultyLevel, setDifficultyLevel] = useState('medium');
   const [numberOfQuestions, setNumberOfQuestions] = useState(5);
+  const [additionalInstructions, setAdditionalInstructions] = useState('');
   const [isGenerating, setIsGenerating] = useState(false);
   const [isComplete, setIsComplete] = useState(false);
   const [progress, setProgress] = useState(0);
+  const [generatedQuiz, setGeneratedQuiz] = useState<GeneratedQuiz | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
-  const handleGenerate = () => {
+  const handleGenerate = async () => {
+    if (!subject.trim()) {
+      setError('Please enter a subject/topic');
+      return;
+    }
+
     setIsGenerating(true);
     setProgress(0);
-    
-    const interval = setInterval(() => {
-      setProgress(prev => {
-        if (prev >= 100) {
-          clearInterval(interval);
-          setIsGenerating(false);
-          setIsComplete(true);
-          return 100;
-        }
-        return prev + 8;
+    setError(null);
+
+    try {
+      // Simulate progress updates
+      const progressInterval = setInterval(() => {
+        setProgress(prev => Math.min(prev + 10, 90));
+      }, 500);
+
+      console.log('=== FRONTEND QUIZ GENERATION ===');
+      const requestBody = {
+        subject: subject.trim(),
+        gradeLevel,
+        questionType,
+        difficultyLevel,
+        numberOfQuestions,
+        additionalInstructions: additionalInstructions.trim()
+      };
+      console.log('Request body:', requestBody);
+
+      console.log('Making API call to http://localhost:5000/api/quiz/generate');
+      const response = await fetch('http://localhost:5000/api/quiz/generate', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(requestBody)
       });
-    }, 300);
+
+      console.log('Response status:', response.status);
+      console.log('Response headers:', Object.fromEntries(response.headers.entries()));
+
+      clearInterval(progressInterval);
+      setProgress(100);
+
+      if (!response.ok) {
+        console.error('Response not OK, status:', response.status);
+        let errorText;
+        try {
+          errorText = await response.text();
+          console.error('Error response text:', errorText);
+          const errorData = JSON.parse(errorText);
+          throw new Error(errorData.error || 'Failed to generate quiz');
+        } catch (parseError) {
+          console.error('Failed to parse error response:', parseError);
+          throw new Error(`HTTP ${response.status}: ${errorText || 'Unknown error'}`);
+        }
+      }
+
+      const responseText = await response.text();
+      console.log('Raw response text:', responseText);
+
+      let data;
+      try {
+        data = JSON.parse(responseText);
+        console.log('Parsed response data:', data);
+      } catch (parseError) {
+        console.error('Failed to parse JSON response:', parseError);
+        throw new Error('Invalid JSON response from server');
+      }
+
+      setGeneratedQuiz(data.quiz);
+
+      setTimeout(() => {
+        setIsGenerating(false);
+        setIsComplete(true);
+      }, 500);
+
+    } catch (err) {
+      console.error('=== FRONTEND QUIZ GENERATION ERROR ===');
+      console.error('Error type:', err?.constructor?.name);
+      console.error('Error message:', err instanceof Error ? err.message : 'Unknown error');
+      console.error('Error stack:', err instanceof Error ? err.stack : 'No stack trace');
+      console.error('Full error object:', err);
+
+      setError(err instanceof Error ? err.message : 'An unexpected error occurred');
+      setIsGenerating(false);
+      setProgress(0);
+    }
   };
 
   const resetGenerator = () => {
     setIsComplete(false);
     setProgress(0);
+    setGeneratedQuiz(null);
+    setError(null);
   };
   
   return (
@@ -93,6 +189,17 @@ const QuizGenerator: React.FC = () => {
         </div>
         
         <div className="p-8">
+          {error && (
+            <motion.div
+              initial={{ opacity: 0, y: -20 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="mb-6 p-4 bg-red-50 border border-red-200 rounded-xl flex items-center"
+            >
+              <XCircle size={20} className="text-red-500 mr-3" />
+              <span className="text-red-700 font-medium">{error}</span>
+            </motion.div>
+          )}
+
           <AnimatePresence mode="wait">
             {!isGenerating && !isComplete ? (
               <motion.div
@@ -122,6 +229,8 @@ const QuizGenerator: React.FC = () => {
                         </label>
                         <input
                           type="text"
+                          value={subject}
+                          onChange={(e) => setSubject(e.target.value)}
                           className="w-full p-4 border-2 border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300"
                           placeholder="e.g., Photosynthesis, World War II, Algebra"
                         />
@@ -134,7 +243,11 @@ const QuizGenerator: React.FC = () => {
                         <label className="block text-sm font-semibold text-gray-700 mb-3">
                           Grade Level
                         </label>
-                        <select className="w-full p-4 border-2 border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300">
+                        <select
+                          value={gradeLevel}
+                          onChange={(e) => setGradeLevel(e.target.value)}
+                          className="w-full p-4 border-2 border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300"
+                        >
                           <option value="elementary">Elementary School (K-5)</option>
                           <option value="middle">Middle School (6-8)</option>
                           <option value="high">High School (9-12)</option>
@@ -224,6 +337,8 @@ const QuizGenerator: React.FC = () => {
                           Additional Instructions (Optional)
                         </label>
                         <textarea
+                          value={additionalInstructions}
+                          onChange={(e) => setAdditionalInstructions(e.target.value)}
                           className="w-full p-4 border-2 border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent h-24 transition-all duration-300"
                           placeholder="Any specific requirements or themes for the questions..."
                         />
@@ -400,74 +515,162 @@ const QuizGenerator: React.FC = () => {
             ) : (
               <motion.div
                 key="complete"
-                className="text-center py-16"
                 initial={{ opacity: 0, scale: 0.9 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.9 }}
                 transition={{ duration: 0.5 }}
               >
-                <motion.div 
-                  className="w-24 h-24 rounded-full bg-gradient-to-r from-green-100 to-emerald-100 flex items-center justify-center mx-auto mb-8"
-                  initial={{ scale: 0 }}
-                  animate={{ scale: 1 }}
-                  transition={{ type: "spring", stiffness: 200, delay: 0.2 }}
-                >
-                  <FileQuestion size={48} className="text-green-600" />
-                </motion.div>
-                <h4 className="text-2xl font-bold text-gray-900 mb-4">Quiz Generated Successfully!</h4>
-                <p className="text-gray-600 mb-8 text-lg">Your customized quiz with {numberOfQuestions} questions is ready.</p>
-                
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 max-w-2xl mx-auto mb-8">
+                <div className="text-center mb-8">
                   <motion.div
-                    className="p-4 bg-gradient-to-r from-blue-50 to-cyan-50 rounded-xl border border-blue-200"
+                    className="w-24 h-24 rounded-full bg-gradient-to-r from-green-100 to-emerald-100 flex items-center justify-center mx-auto mb-8"
+                    initial={{ scale: 0 }}
+                    animate={{ scale: 1 }}
+                    transition={{ type: "spring", stiffness: 200, delay: 0.2 }}
+                  >
+                    <CheckCircle size={48} className="text-green-600" />
+                  </motion.div>
+                  <h4 className="text-2xl font-bold text-gray-900 mb-4">Quiz Generated Successfully!</h4>
+                  <p className="text-gray-600 mb-8 text-lg">
+                    Your customized quiz about "{generatedQuiz?.subject}" is ready with {generatedQuiz?.questions.length} questions.
+                  </p>
+                </div>
+
+                {/* Quiz Summary */}
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-4 max-w-4xl mx-auto mb-8">
+                  <motion.div
+                    className="p-4 bg-gradient-to-r from-blue-50 to-cyan-50 rounded-xl border border-blue-200 text-center"
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.3 }}
                   >
-                    <div className="text-2xl font-bold text-blue-600 mb-1">{numberOfQuestions}</div>
+                    <div className="text-2xl font-bold text-blue-600 mb-1">{generatedQuiz?.questions.length}</div>
                     <div className="text-sm text-blue-700">Questions</div>
                   </motion.div>
                   <motion.div
-                    className="p-4 bg-gradient-to-r from-cyan-50 to-teal-50 rounded-xl border border-cyan-200"
+                    className="p-4 bg-gradient-to-r from-cyan-50 to-teal-50 rounded-xl border border-cyan-200 text-center"
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.4 }}
                   >
-                    <div className="text-2xl font-bold text-cyan-600 mb-1">{difficultyLevel}</div>
+                    <div className="text-2xl font-bold text-cyan-600 mb-1 capitalize">{generatedQuiz?.difficultyLevel}</div>
                     <div className="text-sm text-cyan-700">Difficulty</div>
                   </motion.div>
                   <motion.div
-                    className="p-4 bg-gradient-to-r from-teal-50 to-green-50 rounded-xl border border-teal-200"
+                    className="p-4 bg-gradient-to-r from-teal-50 to-green-50 rounded-xl border border-teal-200 text-center"
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.5 }}
                   >
-                    <div className="text-2xl font-bold text-teal-600 mb-1">15-20</div>
-                    <div className="text-sm text-teal-700">Minutes</div>
+                    <div className="text-2xl font-bold text-teal-600 mb-1 capitalize">{generatedQuiz?.questionType.replace('-', ' ')}</div>
+                    <div className="text-sm text-teal-700">Type</div>
+                  </motion.div>
+                  <motion.div
+                    className="p-4 bg-gradient-to-r from-purple-50 to-pink-50 rounded-xl border border-purple-200 text-center"
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.6 }}
+                  >
+                    <div className="text-2xl font-bold text-purple-600 mb-1 capitalize">{generatedQuiz?.gradeLevel}</div>
+                    <div className="text-sm text-purple-700">Level</div>
                   </motion.div>
                 </div>
-                
+
+                {/* Generated Questions */}
+                <div className="max-w-4xl mx-auto mb-8">
+                  <h5 className="text-xl font-bold text-gray-900 mb-6 flex items-center">
+                    <List size={20} className="mr-2 text-blue-600" />
+                    Generated Questions
+                  </h5>
+
+                  <div className="space-y-6">
+                    {generatedQuiz?.questions.map((question, index) => (
+                      <motion.div
+                        key={index}
+                        className="bg-white rounded-xl border border-gray-200 p-6 shadow-sm"
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: 0.1 * index }}
+                      >
+                        <div className="flex items-start mb-4">
+                          <span className="bg-blue-100 text-blue-800 text-sm font-bold px-3 py-1 rounded-full mr-3">
+                            Q{index + 1}
+                          </span>
+                          <div className="flex-1">
+                            <p className="text-gray-900 font-medium mb-3">{question.question}</p>
+
+                            {question.type === 'multiple-choice' && question.options && (
+                              <div className="space-y-2 mb-3">
+                                {question.options.map((option) => (
+                                  <div
+                                    key={option.label}
+                                    className={`p-2 rounded-lg border ${
+                                      question.correctAnswer === option.label
+                                        ? 'bg-green-50 border-green-200 text-green-800'
+                                        : 'bg-gray-50 border-gray-200'
+                                    }`}
+                                  >
+                                    <span className="font-medium">{option.label})</span> {option.text}
+                                    {question.correctAnswer === option.label && (
+                                      <CheckCircle size={16} className="inline ml-2 text-green-600" />
+                                    )}
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+
+                            {question.type === 'true-false' && (
+                              <div className="mb-3">
+                                <span className={`px-3 py-1 rounded-full text-sm font-medium ${
+                                  question.correctAnswer.toLowerCase() === 'true'
+                                    ? 'bg-green-100 text-green-800'
+                                    : 'bg-red-100 text-red-800'
+                                }`}>
+                                  Correct Answer: {question.correctAnswer}
+                                </span>
+                              </div>
+                            )}
+
+                            {(question.type === 'short-answer' || question.type === 'essay') && (
+                              <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
+                                <p className="text-blue-800 text-sm">
+                                  <strong>Sample Answer:</strong> {question.correctAnswer}
+                                </p>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      </motion.div>
+                    ))}
+                  </div>
+                </div>
+
                 <div className="flex justify-center space-x-4">
-                  <motion.button 
-                    className="px-6 py-3 bg-gradient-to-r from-blue-600 to-cyan-600 text-white rounded-xl hover:from-blue-700 hover:to-cyan-700 font-semibold shadow-lg flex items-center"
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.95 }}
-                  >
-                    <List size={16} className="mr-2" />
-                    Preview Questions
-                  </motion.button>
-                  <motion.button 
+                  <motion.button
                     className="px-6 py-3 bg-gradient-to-r from-green-600 to-emerald-600 text-white rounded-xl hover:from-green-700 hover:to-emerald-700 font-semibold shadow-lg flex items-center"
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
+                    onClick={() => {
+                      // Simple download functionality - could be enhanced
+                      const quizText = generatedQuiz?.questions.map((q, i) =>
+                        `Q${i + 1}: ${q.question}\n${q.correctAnswer ? `Answer: ${q.correctAnswer}` : ''}`
+                      ).join('\n\n');
+
+                      const blob = new Blob([quizText || ''], { type: 'text/plain' });
+                      const url = URL.createObjectURL(blob);
+                      const a = document.createElement('a');
+                      a.href = url;
+                      a.download = `${generatedQuiz?.subject}_quiz.txt`;
+                      a.click();
+                      URL.revokeObjectURL(url);
+                    }}
                   >
                     <FileQuestion size={16} className="mr-2" />
                     Download Quiz
                   </motion.button>
                 </div>
-                
-                <motion.button 
-                  className="mt-6 text-gray-600 hover:text-gray-800 underline font-medium"
+
+                <motion.button
+                  className="mt-6 text-gray-600 hover:text-gray-800 underline font-medium block mx-auto"
                   onClick={resetGenerator}
                   whileHover={{ scale: 1.05 }}
                 >
