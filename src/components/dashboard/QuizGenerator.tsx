@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { FileQuestion, PenLine, ChevronsUpDown, Plus, List, Settings, Sparkles, Target, Clock, Users, CheckCircle, XCircle } from 'lucide-react';
+import { FileQuestion, PenLine, ChevronsUpDown, Plus, List, Settings, Sparkles, Target, Clock, Users, CheckCircle, XCircle, FileText } from 'lucide-react';
 import PptxGenJS from 'pptxgenjs';
+import { Document, Paragraph, TextRun, HeadingLevel, AlignmentType, Packer } from 'docx';
+import { saveAs } from 'file-saver';
 
 interface QuizQuestion {
   question: string;
@@ -301,6 +303,233 @@ const QuizGenerator: React.FC = () => {
     });
 
     await pptx.writeFile({ fileName: `${generatedQuiz.subject.replace(/\s+/g, '_')}_quiz_student.pptx` });
+  };
+
+  const exportAsWord = async () => {
+    if (!generatedQuiz) return;
+
+    const children: any[] = [];
+
+    // Title
+    children.push(
+      new Paragraph({
+        text: `${generatedQuiz.subject} Quiz`,
+        heading: HeadingLevel.TITLE,
+        alignment: AlignmentType.CENTER,
+        spacing: { after: 200 }
+      })
+    );
+
+    // Metadata
+    children.push(
+      new Paragraph({
+        children: [
+          new TextRun({
+            text: `${generatedQuiz.gradeLevel} | ${generatedQuiz.difficultyLevel} | ${generatedQuiz.questionType}`,
+            size: 20
+          })
+        ],
+        alignment: AlignmentType.CENTER,
+        spacing: { after: addTimeLimits ? 100 : 400 }
+      })
+    );
+
+    if (addTimeLimits) {
+      children.push(
+        new Paragraph({
+          text: `Time Limit: ${generatedQuiz.numberOfQuestions * 2} minutes`,
+          alignment: AlignmentType.CENTER,
+          spacing: { after: 400 }
+        })
+      );
+    }
+
+    // Questions
+    generatedQuiz.questions.forEach((q, i) => {
+      children.push(
+        new Paragraph({
+          text: `Question ${i + 1}`,
+          heading: HeadingLevel.HEADING_2,
+          spacing: { before: 300, after: 150 }
+        })
+      );
+
+      children.push(
+        new Paragraph({
+          text: q.question,
+          spacing: { after: 200 }
+        })
+      );
+
+      // Options for multiple choice
+      if (q.type === 'multiple-choice' && q.options) {
+        q.options.forEach(opt => {
+          children.push(
+            new Paragraph({
+              text: `${opt.label}) ${opt.text}`,
+              spacing: { after: 100 },
+              indent: { left: 720 }
+            })
+          );
+        });
+      }
+
+      // Answer
+      if (includeAnswers) {
+        children.push(
+          new Paragraph({
+            children: [
+              new TextRun({
+                text: `Answer: ${q.correctAnswer}`,
+                bold: true,
+                color: '059669'
+              })
+            ],
+            spacing: { before: 150, after: 100 }
+          })
+        );
+      }
+
+      // Explanation
+      if (includeExplanations && q.explanation) {
+        children.push(
+          new Paragraph({
+            children: [
+              new TextRun({
+                text: 'Explanation: ',
+                bold: true
+              }),
+              new TextRun({
+                text: q.explanation,
+                italics: true
+              })
+            ],
+            spacing: { after: 200 }
+          })
+        );
+      }
+    });
+
+    const doc = new Document({
+      sections: [{
+        properties: {},
+        children: children
+      }]
+    });
+
+    const blob = await Packer.toBlob(doc);
+    saveAs(blob, `${generatedQuiz.subject.replace(/\s+/g, '_')}_quiz.docx`);
+  };
+
+  const exportAsWordStudent = async () => {
+    if (!generatedQuiz) return;
+
+    const children: any[] = [];
+
+    // Title
+    children.push(
+      new Paragraph({
+        text: `${generatedQuiz.subject} Quiz - Student Version`,
+        heading: HeadingLevel.TITLE,
+        alignment: AlignmentType.CENTER,
+        spacing: { after: 200 }
+      })
+    );
+
+    // Name and Date fields
+    children.push(
+      new Paragraph({
+        text: 'Name: _________________ Date: _________________',
+        alignment: AlignmentType.CENTER,
+        spacing: { after: 200 }
+      })
+    );
+
+    // Metadata
+    children.push(
+      new Paragraph({
+        text: `${generatedQuiz.gradeLevel} | ${generatedQuiz.difficultyLevel}`,
+        alignment: AlignmentType.CENTER,
+        spacing: { after: addTimeLimits ? 100 : 400 }
+      })
+    );
+
+    if (addTimeLimits) {
+      children.push(
+        new Paragraph({
+          text: `Time Limit: ${generatedQuiz.numberOfQuestions * 2} minutes`,
+          alignment: AlignmentType.CENTER,
+          spacing: { after: 400 }
+        })
+      );
+    }
+
+    // Questions (without answers)
+    generatedQuiz.questions.forEach((q, i) => {
+      children.push(
+        new Paragraph({
+          text: `Question ${i + 1}`,
+          heading: HeadingLevel.HEADING_2,
+          spacing: { before: 300, after: 150 }
+        })
+      );
+
+      children.push(
+        new Paragraph({
+          text: q.question,
+          spacing: { after: 200 }
+        })
+      );
+
+      // Options for multiple choice
+      if (q.type === 'multiple-choice' && q.options) {
+        q.options.forEach(opt => {
+          children.push(
+            new Paragraph({
+              text: `${opt.label}) ${opt.text}`,
+              spacing: { after: 100 },
+              indent: { left: 720 }
+            })
+          );
+        });
+        children.push(
+          new Paragraph({
+            text: 'Your Answer: _____',
+            spacing: { before: 150, after: 300 }
+          })
+        );
+      } else if (q.type === 'true-false') {
+        children.push(
+          new Paragraph({
+            text: 'Your Answer: _____ (True/False)',
+            spacing: { before: 150, after: 300 }
+          })
+        );
+      } else {
+        children.push(
+          new Paragraph({
+            text: 'Your Answer:',
+            spacing: { before: 150, after: 100 }
+          })
+        );
+        children.push(
+          new Paragraph({
+            text: '_'.repeat(80),
+            spacing: { after: 300 }
+          })
+        );
+      }
+    });
+
+    const doc = new Document({
+      sections: [{
+        properties: {},
+        children: children
+      }]
+    });
+
+    const blob = await Packer.toBlob(doc);
+    saveAs(blob, `${generatedQuiz.subject.replace(/\s+/g, '_')}_quiz_student.docx`);
   };
   
   return (
@@ -732,25 +961,52 @@ const QuizGenerator: React.FC = () => {
                         </motion.div>
                       </div>
                       
-                      <div className="grid grid-cols-2 gap-4">
-                        <motion.button 
-                          className="p-3 border-2 border-gray-300 rounded-xl text-gray-700 hover:bg-gray-50 hover:border-gray-400 flex items-center justify-center font-medium transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
-                          whileHover={{ scale: !generatedQuiz ? 1 : 1.05 }}
-                          whileTap={{ scale: !generatedQuiz ? 1 : 0.95 }}
-                          onClick={exportAsPowerPoint}
-                          disabled={!generatedQuiz}
-                        >
-                          Download PowerPoint
-                        </motion.button>
-                        <motion.button 
-                          className="p-3 border-2 border-gray-300 rounded-xl text-gray-700 hover:bg-gray-50 hover:border-gray-400 flex items-center justify-center font-medium transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
-                          whileHover={{ scale: !generatedQuiz || !createStudentVersion ? 1 : 1.05 }}
-                          whileTap={{ scale: !generatedQuiz || !createStudentVersion ? 1 : 0.95 }}
-                          onClick={exportAsStudentVersion}
-                          disabled={!generatedQuiz || !createStudentVersion}
-                        >
-                          Student PowerPoint
-                        </motion.button>
+                      <div className="space-y-3">
+                        <div className="text-sm font-semibold text-gray-600 mb-2">PowerPoint Export</div>
+                        <div className="grid grid-cols-2 gap-3">
+                          <motion.button 
+                            className="p-2.5 border-2 border-blue-300 bg-blue-50 rounded-xl text-blue-700 hover:bg-blue-100 hover:border-blue-400 flex items-center justify-center text-sm font-medium transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+                            whileHover={{ scale: !generatedQuiz ? 1 : 1.05 }}
+                            whileTap={{ scale: !generatedQuiz ? 1 : 0.95 }}
+                            onClick={exportAsPowerPoint}
+                            disabled={!generatedQuiz}
+                          >
+                            Teacher Version
+                          </motion.button>
+                          <motion.button 
+                            className="p-2.5 border-2 border-blue-300 bg-blue-50 rounded-xl text-blue-700 hover:bg-blue-100 hover:border-blue-400 flex items-center justify-center text-sm font-medium transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+                            whileHover={{ scale: !generatedQuiz || !createStudentVersion ? 1 : 1.05 }}
+                            whileTap={{ scale: !generatedQuiz || !createStudentVersion ? 1 : 0.95 }}
+                            onClick={exportAsStudentVersion}
+                            disabled={!generatedQuiz || !createStudentVersion}
+                          >
+                            Student Version
+                          </motion.button>
+                        </div>
+
+                        <div className="text-sm font-semibold text-gray-600 mb-2 mt-4">Word Export</div>
+                        <div className="grid grid-cols-2 gap-3">
+                          <motion.button 
+                            className="p-2.5 border-2 border-green-300 bg-green-50 rounded-xl text-green-700 hover:bg-green-100 hover:border-green-400 flex items-center justify-center text-sm font-medium transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+                            whileHover={{ scale: !generatedQuiz ? 1 : 1.05 }}
+                            whileTap={{ scale: !generatedQuiz ? 1 : 0.95 }}
+                            onClick={exportAsWord}
+                            disabled={!generatedQuiz}
+                          >
+                            <FileText size={14} className="mr-1" />
+                            Teacher Version
+                          </motion.button>
+                          <motion.button 
+                            className="p-2.5 border-2 border-green-300 bg-green-50 rounded-xl text-green-700 hover:bg-green-100 hover:border-green-400 flex items-center justify-center text-sm font-medium transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+                            whileHover={{ scale: !generatedQuiz || !createStudentVersion ? 1 : 1.05 }}
+                            whileTap={{ scale: !generatedQuiz || !createStudentVersion ? 1 : 0.95 }}
+                            onClick={exportAsWordStudent}
+                            disabled={!generatedQuiz || !createStudentVersion}
+                          >
+                            <FileText size={14} className="mr-1" />
+                            Student Version
+                          </motion.button>
+                        </div>
                       </div>
                       
                       {generatedQuiz && (

@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FileText, PenLine, BookOpen, Settings, Sparkles, Target, Clock, CheckCircle, XCircle, Download } from 'lucide-react';
 import PptxGenJS from 'pptxgenjs';
+import { Document, Paragraph, TextRun, HeadingLevel, AlignmentType, Packer } from 'docx';
+import { saveAs } from 'file-saver';
 
 interface GeneratedAssignment {
   title: string;
@@ -147,7 +149,7 @@ const AssignmentGenerator: React.FC = () => {
     // Slide 1: Title Slide
     const titleSlide = pptx.addSlide();
     titleSlide.background = { color: '0F766E' }; // Teal color
-    titleSlide.addText(generatedAssignment.title, {
+    titleSlide.addText(cleanMarkdown(generatedAssignment.title), {
       x: 0.5, y: 2, w: 9, h: 1.5,
       fontSize: 44, bold: true, color: 'FFFFFF',
       align: 'center', valign: 'middle'
@@ -169,7 +171,7 @@ const AssignmentGenerator: React.FC = () => {
       x: 0.5, y: 0.4, w: 9, h: 0.6,
       fontSize: 32, bold: true, color: '0F766E'
     });
-    overviewSlide.addText(generatedAssignment.overview, {
+    overviewSlide.addText(cleanMarkdown(generatedAssignment.overview), {
       x: 0.5, y: 1.2, w: 9, h: 4,
       fontSize: 16, color: '1F2937',
       valign: 'top'
@@ -181,7 +183,7 @@ const AssignmentGenerator: React.FC = () => {
       x: 0.5, y: 0.4, w: 9, h: 0.6,
       fontSize: 32, bold: true, color: '0F766E'
     });
-    instructionsSlide.addText(generatedAssignment.instructions, {
+    instructionsSlide.addText(cleanMarkdown(generatedAssignment.instructions), {
       x: 0.5, y: 1.2, w: 9, h: 4,
       fontSize: 14, color: '1F2937',
       valign: 'top'
@@ -200,7 +202,7 @@ const AssignmentGenerator: React.FC = () => {
 
       let yPos = 1.3;
       slideQuestions.forEach((q) => {
-        const questionText = `${q.number}. ${q.question}${q.points ? ` (${q.points} points)` : ''}`;
+        const questionText = `${q.number}. ${cleanMarkdown(q.question)}${q.points ? ` (${q.points} points)` : ''}`;
         questionsSlide.addText(questionText, {
           x: 0.5, y: yPos, w: 9, h: 1.0,
           fontSize: 13, color: '1F2937',
@@ -216,7 +218,7 @@ const AssignmentGenerator: React.FC = () => {
       x: 0.5, y: 0.4, w: 9, h: 0.6,
       fontSize: 32, bold: true, color: '0F766E'
     });
-    rubricSlide.addText(generatedAssignment.gradingRubric, {
+    rubricSlide.addText(cleanMarkdown(generatedAssignment.gradingRubric), {
       x: 0.5, y: 1.2, w: 9, h: 4,
       fontSize: 14, color: '1F2937',
       valign: 'top'
@@ -228,7 +230,7 @@ const AssignmentGenerator: React.FC = () => {
       x: 0.5, y: 0.4, w: 9, h: 0.6,
       fontSize: 32, bold: true, color: '0F766E'
     });
-    resourcesSlide.addText(generatedAssignment.resources, {
+    resourcesSlide.addText(cleanMarkdown(generatedAssignment.resources), {
       x: 0.5, y: 1.2, w: 9, h: 4,
       fontSize: 14, color: '1F2937',
       valign: 'top'
@@ -240,7 +242,7 @@ const AssignmentGenerator: React.FC = () => {
       x: 0.5, y: 0.4, w: 9, h: 0.6,
       fontSize: 32, bold: true, color: '0F766E'
     });
-    tipsSlide.addText(generatedAssignment.tips, {
+    tipsSlide.addText(cleanMarkdown(generatedAssignment.tips), {
       x: 0.5, y: 1.2, w: 9, h: 4,
       fontSize: 14, color: '1F2937',
       valign: 'top'
@@ -248,6 +250,175 @@ const AssignmentGenerator: React.FC = () => {
 
     // Generate and download
     await pptx.writeFile({ fileName: `${generatedAssignment.title.replace(/\s+/g, '_')}.pptx` });
+  };
+
+  const cleanMarkdown = (text: string): string => {
+    return text
+      .replace(/\*\*([^*]+)\*\*/g, '$1') // Remove ** bold markers
+      .replace(/\*([^*]+)\*/g, '$1') // Remove * italic markers
+      .replace(/##\s*/g, '') // Remove ## headers
+      .trim();
+  };
+
+  const downloadAsWord = async () => {
+    if (!generatedAssignment) return;
+
+    const children: any[] = [];
+
+    // Title
+    children.push(
+      new Paragraph({
+        text: cleanMarkdown(generatedAssignment.title),
+        heading: HeadingLevel.TITLE,
+        alignment: AlignmentType.CENTER,
+        spacing: { after: 400 }
+      })
+    );
+
+    // Subject info
+    children.push(
+      new Paragraph({
+        children: [
+          new TextRun({
+            text: `${generatedAssignment.subject} | ${generatedAssignment.gradeLevel} | ${generatedAssignment.difficultyLevel}`,
+            size: 24
+          })
+        ],
+        alignment: AlignmentType.CENTER,
+        spacing: { after: 600 }
+      })
+    );
+
+    // Overview
+    children.push(
+      new Paragraph({
+        text: 'Overview',
+        heading: HeadingLevel.HEADING_1,
+        spacing: { before: 400, after: 200 }
+      })
+    );
+    children.push(
+      new Paragraph({
+        text: cleanMarkdown(generatedAssignment.overview),
+        spacing: { after: 400 }
+      })
+    );
+
+    // Instructions
+    children.push(
+      new Paragraph({
+        text: 'Instructions',
+        heading: HeadingLevel.HEADING_1,
+        spacing: { before: 400, after: 200 }
+      })
+    );
+    const instructionLines = generatedAssignment.instructions.split('\n');
+    instructionLines.forEach(line => {
+      if (line.trim()) {
+        children.push(
+          new Paragraph({
+            text: cleanMarkdown(line),
+            spacing: { after: 100 }
+          })
+        );
+      }
+    });
+
+    // Questions
+    children.push(
+      new Paragraph({
+        text: 'Questions/Tasks',
+        heading: HeadingLevel.HEADING_1,
+        spacing: { before: 400, after: 200 }
+      })
+    );
+    generatedAssignment.questions.forEach((q) => {
+      children.push(
+        new Paragraph({
+          children: [
+            new TextRun({
+              text: `${q.number}. ${cleanMarkdown(q.question)}`,
+              bold: true
+            }),
+            new TextRun({
+              text: q.points ? ` (${q.points} points)` : '',
+              italics: true
+            })
+          ],
+          spacing: { after: 200 }
+        })
+      );
+    });
+
+    // Grading Rubric
+    children.push(
+      new Paragraph({
+        text: 'Grading Rubric',
+        heading: HeadingLevel.HEADING_1,
+        spacing: { before: 400, after: 200 }
+      })
+    );
+    const rubricLines = generatedAssignment.gradingRubric.split('\n');
+    rubricLines.forEach(line => {
+      if (line.trim()) {
+        children.push(
+          new Paragraph({
+            text: cleanMarkdown(line),
+            spacing: { after: 100 }
+          })
+        );
+      }
+    });
+
+    // Resources
+    children.push(
+      new Paragraph({
+        text: 'Resources',
+        heading: HeadingLevel.HEADING_1,
+        spacing: { before: 400, after: 200 }
+      })
+    );
+    const resourceLines = generatedAssignment.resources.split('\n');
+    resourceLines.forEach(line => {
+      if (line.trim()) {
+        children.push(
+          new Paragraph({
+            text: cleanMarkdown(line),
+            spacing: { after: 100 }
+          })
+        );
+      }
+    });
+
+    // Tips
+    children.push(
+      new Paragraph({
+        text: 'Tips for Success',
+        heading: HeadingLevel.HEADING_1,
+        spacing: { before: 400, after: 200 }
+      })
+    );
+    const tipLines = generatedAssignment.tips.split('\n');
+    tipLines.forEach(line => {
+      if (line.trim()) {
+        children.push(
+          new Paragraph({
+            text: cleanMarkdown(line),
+            spacing: { after: 100 }
+          })
+        );
+      }
+    });
+
+    const doc = new Document({
+      sections: [{
+        properties: {},
+        children: children
+      }]
+    });
+
+    const blob = await Packer.toBlob(doc);
+    saveAs(blob, `${generatedAssignment.title.replace(/\s+/g, '_')}.docx`);
   };
   
   return (
@@ -707,7 +878,16 @@ const AssignmentGenerator: React.FC = () => {
                     whileTap={{ scale: 0.95 }}
                   >
                     <Download size={16} className="mr-2" />
-                    Download Assignment
+                    Download PowerPoint
+                  </motion.button>
+                  <motion.button 
+                    className="px-8 py-3 bg-gradient-to-r from-blue-600 to-cyan-600 text-white rounded-xl hover:from-blue-700 hover:to-cyan-700 font-semibold shadow-lg flex items-center justify-center"
+                    onClick={downloadAsWord}
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
+                  >
+                    <FileText size={16} className="mr-2" />
+                    Download Word
                   </motion.button>
                   <motion.button 
                     className="px-8 py-3 border-2 border-gray-300 rounded-xl hover:bg-gray-50 font-medium flex items-center justify-center"
