@@ -1,65 +1,307 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Upload, Layers, Monitor, FileText, Download, Eye, Sparkles, Zap, Presentation, Palette, Settings, CheckCircle2, RefreshCw, Info } from 'lucide-react';
+import { Upload, FileText, Download, Sparkles, GraduationCap, CheckCircle2, RefreshCw, Info, Target, Eye, AlertCircle } from 'lucide-react';
 
-const PPTGenerator: React.FC = () => {
+interface GradingResults {
+  overallScore: number;
+  totalPoints: number;
+  letterGrade: string;
+  percentage: number;
+  criterionScores: {
+    contentAccuracy: number;
+    completeness: number;
+    clarity: number;
+    grammar: number;
+  };
+  questionBreakdown: Array<{
+    number: number;
+    title: string;
+    score: number;
+    maxScore: number;
+    feedback: string;
+  }>;
+  overallFeedback: string;
+  strengths: string[];
+  improvements: string[];
+}
+
+const AutoGrading: React.FC = () => {
   const [activeTab, setActiveTab] = useState('upload');
-  const [isGenerating, setIsGenerating] = useState(false);
+  const [isGrading, setIsGrading] = useState(false);
   const [isComplete, setIsComplete] = useState(false);
   const [progress, setProgress] = useState(0);
+  const [error, setError] = useState<string | null>(null);
+  const [uploadedFiles, setUploadedFiles] = useState<{answer: string | null, rubric: string | null}>({answer: null, rubric: null});
+  
+  // Form states
+  const [assignmentName, setAssignmentName] = useState('');
+  const [totalPoints, setTotalPoints] = useState(100);
+  const [studentAnswers, setStudentAnswers] = useState('');
+  const [answerKey, setAnswerKey] = useState('');
+  const [criteria, setCriteria] = useState({
+    contentAccuracy: 40,
+    completeness: 30,
+    clarity: 20,
+    grammar: 10
+  });
+  const [options, setOptions] = useState({
+    feedback: true,
+    suggestions: true,
+    plagiarism: false,
+    scoring: true
+  });
+  
+  // Results state
+  const [gradingResults, setGradingResults] = useState<GradingResults | null>(null);
+  const [exportFormats, setExportFormats] = useState({
+    pdf: true,
+    excel: false,
+    csv: false
+  });
+  const resultsRef = React.useRef<HTMLDivElement>(null);
 
-  const handleGenerate = () => {
-    setIsGenerating(true);
+  const handleGrade = async () => {
+    // Validation
+    if (!studentAnswers.trim()) {
+      setError('Please provide student answers');
+      return;
+    }
+    if (!answerKey.trim()) {
+      setError('Please provide an answer key or rubric');
+      return;
+    }
+
+    setError(null);
+    setIsGrading(true);
     setProgress(0);
+    setActiveTab('results');
     
-    const interval = setInterval(() => {
+    // Simulate progress
+    const progressInterval = setInterval(() => {
       setProgress(prev => {
-        if (prev >= 100) {
-          clearInterval(interval);
-          setIsGenerating(false);
-          setIsComplete(true);
-          return 100;
+        if (prev >= 90) {
+          clearInterval(progressInterval);
+          return 90;
         }
-        return prev + 5;
+        return prev + 10;
       });
-    }, 200);
+    }, 300);
+
+    try {
+      const response = await fetch('http://localhost:5000/api/grading/grade', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          assignmentName,
+          totalPoints,
+          studentAnswers,
+          answerKey,
+          criteria,
+          options
+        })
+      });
+
+      // Check if response is OK
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error('Server error:', errorText);
+        throw new Error(`Server error (${response.status}): ${response.statusText}`);
+      }
+
+      // Check if response is JSON
+      const contentType = response.headers.get('content-type');
+      if (!contentType || !contentType.includes('application/json')) {
+        const text = await response.text();
+        console.error('Non-JSON response:', text);
+        throw new Error('Server returned non-JSON response. Please check if backend is running correctly.');
+      }
+
+      const data = await response.json();
+      
+      clearInterval(progressInterval);
+      setProgress(100);
+
+      if (data.success) {
+        setGradingResults(data.results);
+        setTimeout(() => {
+          setIsGrading(false);
+          setIsComplete(true);
+        }, 500);
+      } else {
+        throw new Error(data.error || 'Failed to grade assignment');
+      }
+    } catch (err) {
+      clearInterval(progressInterval);
+      setIsGrading(false);
+      console.error('Grading error:', err);
+      setError(err instanceof Error ? err.message : 'Failed to grade assignment');
+      setActiveTab('rubric');
+    }
   };
 
-  const resetGenerator = () => {
+  const resetGrading = () => {
     setIsComplete(false);
     setProgress(0);
+    setGradingResults(null);
+    setError(null);
+    setUploadedFiles({answer: null, rubric: null});
+    setActiveTab('upload');
   };
 
-  const TabButton: React.FC<{ 
-    isActive: boolean; 
-    icon: React.ElementType; 
-    label: string; 
-    onClick: () => void;
-    gradient: string;
-  }> = ({ isActive, icon: Icon, label, onClick, gradient }) => {
-    return (
-      <motion.button
-        className={`flex items-center px-8 py-4 flex-1 text-sm font-semibold transition-all duration-300 ${
-          isActive 
-            ? `bg-white text-purple-600 border-b-4 border-purple-500` 
-            : 'bg-gray-50 bg-opacity-50 text-gray-600 hover:bg-gray-100 hover:text-gray-900'
-        }`}
-        onClick={onClick}
-        whileHover={{ scale: 1.02 }}
-        whileTap={{ scale: 0.98 }}
-      >
-        <Icon size={18} className="mr-3" />
-        {label}
-      </motion.button>
-    );
+  const exportResults = () => {
+    if (!gradingResults) return;
+
+    const exportData = {
+      assignment: assignmentName || 'Untitled Assignment',
+      date: new Date().toLocaleDateString(),
+      score: gradingResults.overallScore,
+      total: gradingResults.totalPoints,
+      grade: gradingResults.letterGrade,
+      percentage: gradingResults.percentage,
+      criteria: gradingResults.criterionScores,
+      questions: gradingResults.questionBreakdown,
+      feedback: gradingResults.overallFeedback,
+      strengths: gradingResults.strengths,
+      improvements: gradingResults.improvements
+    };
+
+    // Export TXT (always)
+    if (exportFormats.pdf || (!exportFormats.excel && !exportFormats.csv)) {
+      const exportText = `
+GRADING REPORT
+==============
+Assignment: ${exportData.assignment}
+Date: ${exportData.date}
+
+OVERALL RESULTS
+---------------
+Score: ${exportData.score}/${exportData.total}
+Letter Grade: ${exportData.grade}
+Percentage: ${exportData.percentage}%
+
+CRITERION BREAKDOWN
+-------------------
+Content Accuracy: ${exportData.criteria.contentAccuracy}/${criteria.contentAccuracy}
+Completeness: ${exportData.criteria.completeness}/${criteria.completeness}
+Clarity & Structure: ${exportData.criteria.clarity}/${criteria.clarity}
+Grammar & Spelling: ${exportData.criteria.grammar}/${criteria.grammar}
+
+${exportData.questions.length > 0 ? `
+QUESTION-BY-QUESTION FEEDBACK
+-----------------------------
+${exportData.questions.map(q => `
+Question ${q.number}: ${q.title}
+Score: ${q.score}/${q.maxScore}
+Feedback: ${q.feedback}
+`).join('\n')}
+` : ''}
+
+OVERALL FEEDBACK
+----------------
+${exportData.feedback}
+
+STRENGTHS
+---------
+${exportData.strengths.map(s => `• ${s}`).join('\n')}
+
+AREAS FOR IMPROVEMENT
+---------------------
+${exportData.improvements.map(i => `• ${i}`).join('\n')}
+      `.trim();
+
+      const blob = new Blob([exportText], { type: 'text/plain' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `grading-report-${assignmentName.replace(/\s+/g, '-') || 'assignment'}-${Date.now()}.txt`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // Export CSV
+    if (exportFormats.csv) {
+      const csvContent = [
+        ['Assignment', 'Score', 'Total', 'Grade', 'Percentage', 'Content Accuracy', 'Completeness', 'Clarity', 'Grammar'],
+        [exportData.assignment, exportData.score, exportData.total, exportData.grade, `${exportData.percentage}%`, 
+         exportData.criteria.contentAccuracy, exportData.criteria.completeness, exportData.criteria.clarity, exportData.criteria.grammar]
+      ].map(row => row.join(',')).join('\n');
+
+      const blob = new Blob([csvContent], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `grading-report-${assignmentName.replace(/\s+/g, '-') || 'assignment'}-${Date.now()}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // Export Excel (simulated as TSV)
+    if (exportFormats.excel) {
+      const tsvContent = [
+        ['Assignment', 'Score', 'Total', 'Grade', 'Percentage', 'Content Accuracy', 'Completeness', 'Clarity', 'Grammar'].join('\t'),
+        [exportData.assignment, exportData.score, exportData.total, exportData.grade, `${exportData.percentage}%`, 
+         exportData.criteria.contentAccuracy, exportData.criteria.completeness, exportData.criteria.clarity, exportData.criteria.grammar].join('\t')
+      ].join('\n');
+
+      const blob = new Blob([tsvContent], { type: 'application/vnd.ms-excel' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `grading-report-${assignmentName.replace(/\s+/g, '-') || 'assignment'}-${Date.now()}.xls`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+  };
+
+  const handleEmailResults = () => {
+    if (!gradingResults) return;
+    
+    const email = prompt('Enter student email address:');
+    if (!email) return;
+    
+    // Simulate email sending
+    alert(`Results will be emailed to: ${email}\n\nScore: ${gradingResults.overallScore}/${gradingResults.totalPoints} (${gradingResults.letterGrade})\n\nNote: Email functionality requires backend integration.`);
+  };
+
+  const handleSaveToGradeBook = () => {
+    if (!gradingResults) return;
+    
+    // Simulate saving to gradebook
+    alert(`Grading results saved to grade book!\n\nAssignment: ${assignmentName}\nScore: ${gradingResults.overallScore}/${gradingResults.totalPoints}\nGrade: ${gradingResults.letterGrade}\n\nNote: Grade book integration requires backend database.`);
+  };
+
+  const handleReEvaluation = () => {
+    if (!gradingResults) return;
+    
+    const reason = prompt('Enter reason for re-evaluation request:');
+    if (!reason) return;
+    
+    // Simulate re-evaluation request
+    alert(`Re-evaluation request submitted!\n\nAssignment: ${assignmentName}\nReason: ${reason}\n\nNote: Re-evaluation workflow requires instructor approval system.`);
+  };
+
+  const scrollToTop = () => {
+    if (resultsRef.current) {
+      resultsRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   };
 
   return (
-    <div className="p-6 min-h-screen bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50">
+    <div className="p-6 min-h-screen bg-gradient-to-br from-violet-50 via-purple-50 to-fuchsia-50">
       {/* Floating Background Elements */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
         <motion.div 
-          className="absolute top-20 left-10 w-32 h-32 bg-gradient-to-r from-indigo-200 to-purple-200 rounded-full blur-3xl opacity-30"
+          className="absolute top-20 left-10 w-32 h-32 bg-gradient-to-r from-violet-200 to-purple-200 rounded-full blur-3xl opacity-30"
           animate={{
             scale: [1, 1.2, 1],
             x: [0, 30, 0],
@@ -72,7 +314,7 @@ const PPTGenerator: React.FC = () => {
           }}
         />
         <motion.div 
-          className="absolute bottom-20 right-10 w-40 h-40 bg-gradient-to-r from-purple-200 to-pink-200 rounded-full blur-3xl opacity-30"
+          className="absolute bottom-20 right-10 w-40 h-40 bg-gradient-to-r from-purple-200 to-fuchsia-200 rounded-full blur-3xl opacity-30"
           animate={{
             scale: [1.2, 1, 1.2],
             x: [0, -25, 0],
@@ -93,7 +335,7 @@ const PPTGenerator: React.FC = () => {
         transition={{ duration: 0.6 }}
       >
         {/* Enhanced Header */}
-        <div className="bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 p-6 text-white relative overflow-hidden">
+        <div className="bg-gradient-to-r from-violet-500 via-purple-500 to-fuchsia-500 p-6 text-white relative overflow-hidden">
           <div className="absolute inset-0 bg-black bg-opacity-10" />
           <div className="relative z-10 flex items-center">
             <motion.div
@@ -101,42 +343,72 @@ const PPTGenerator: React.FC = () => {
               whileHover={{ scale: 1.1, rotate: 5 }}
               transition={{ type: "spring", stiffness: 400 }}
             >
-              <Presentation size={32} className="text-white" />
+              <GraduationCap size={32} className="text-white" />
             </motion.div>
             <div>
               <div className="flex items-center mb-2">
-                <Sparkles size={16} className="mr-2" />
-                <span className="text-sm font-semibold uppercase tracking-wider opacity-90">AI-Powered Creation</span>
+                <Target size={16} className="mr-2" />
+                <span className="text-sm font-semibold uppercase tracking-wider opacity-90">AI-Powered Evaluation</span>
               </div>
-              <h1 className="text-3xl font-bold">PPT Generator</h1>
-              <p className="text-white text-opacity-90 mt-1">Create stunning presentations with AI assistance</p>
+              <h1 className="text-3xl font-bold">Automated Grading</h1>
+              <p className="text-white text-opacity-90 mt-1">Intelligent assessment with instant feedback and detailed analysis</p>
             </div>
           </div>
         </div>
 
         {/* Enhanced Tabs */}
         <div className="flex border-b border-gray-200 bg-gray-50 bg-opacity-50">
-          <TabButton 
-            isActive={activeTab === 'upload'} 
-            icon={Upload} 
-            label="Upload Content" 
+          <button
+            className={`flex items-center px-8 py-4 font-semibold transition-all duration-300 relative ${
+              activeTab === 'upload'
+                ? 'text-violet-600'
+                : 'text-gray-500 hover:text-violet-600'
+            }`}
             onClick={() => setActiveTab('upload')}
-            gradient="from-indigo-500 to-purple-500"
-          />
-          <TabButton 
-            isActive={activeTab === 'templates'} 
-            icon={Layers} 
-            label="Choose Template" 
-            onClick={() => setActiveTab('templates')}
-            gradient="from-purple-500 to-pink-500"
-          />
-          <TabButton 
-            isActive={activeTab === 'preview'} 
-            icon={Monitor} 
-            label="Preview & Generate" 
-            onClick={() => setActiveTab('preview')}
-            gradient="from-pink-500 to-rose-500"
-          />
+          >
+            <Upload size={20} className="mr-3" />
+            Upload Submissions
+            {activeTab === 'upload' && (
+              <motion.div
+                className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-violet-500 to-purple-500"
+                layoutId="activeTab"
+              />
+            )}
+          </button>
+          <button
+            className={`flex items-center px-8 py-4 font-semibold transition-all duration-300 relative ${
+              activeTab === 'rubric'
+                ? 'text-purple-600'
+                : 'text-gray-500 hover:text-purple-600'
+            }`}
+            onClick={() => setActiveTab('rubric')}
+          >
+            <Target size={20} className="mr-3" />
+            Grading Rubric
+            {activeTab === 'rubric' && (
+              <motion.div
+                className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-purple-500 to-fuchsia-500"
+                layoutId="activeTab"
+              />
+            )}
+          </button>
+          <button
+            className={`flex items-center px-8 py-4 font-semibold transition-all duration-300 relative ${
+              activeTab === 'results'
+                ? 'text-fuchsia-600'
+                : 'text-gray-500 hover:text-fuchsia-600'
+            }`}
+            onClick={() => setActiveTab('results')}
+          >
+            <Eye size={20} className="mr-3" />
+            View Results
+            {activeTab === 'results' && (
+              <motion.div
+                className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-fuchsia-500 to-pink-500"
+                layoutId="activeTab"
+              />
+            )}
+          </button>
         </div>
         
         {/* Content */}
@@ -151,17 +423,17 @@ const PPTGenerator: React.FC = () => {
                 transition={{ duration: 0.3 }}
               >
                 <div className="flex items-center mb-6">
-                  <Zap size={20} className="text-indigo-500 mr-2" />
-                  <h3 className="text-2xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">
-                    Upload Your Content
+                  <Upload size={20} className="text-violet-500 mr-2" />
+                  <h3 className="text-2xl font-bold bg-gradient-to-r from-violet-600 to-purple-600 bg-clip-text text-transparent">
+                    Upload Student Submissions
                   </h3>
                 </div>
                 <p className="text-gray-600 mb-8 text-lg">
-                  Upload your lesson content as a document, or paste text directly to create your presentation.
+                  Upload student answer sheets or assignments to evaluate and grade automatically.
                 </p>
                 
                 <motion.div 
-                  className="border-4 border-dashed border-indigo-300 rounded-2xl p-12 text-center bg-gradient-to-br from-indigo-50 to-purple-50 hover:from-indigo-100 hover:to-purple-100 transition-all duration-300 cursor-pointer"
+                  className="border-4 border-dashed border-violet-300 rounded-2xl p-12 text-center bg-gradient-to-br from-violet-50 to-purple-50 hover:from-violet-100 hover:to-purple-100 transition-all duration-300 cursor-pointer"
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
                 >
@@ -169,16 +441,16 @@ const PPTGenerator: React.FC = () => {
                     animate={{ y: [0, -10, 0] }}
                     transition={{ duration: 2, repeat: Infinity }}
                   >
-                    <Upload size={48} className="mx-auto text-indigo-500 mb-4" />
+                    <Upload size={48} className="mx-auto text-violet-500 mb-4" />
                   </motion.div>
                   <p className="text-gray-700 mb-4 text-lg font-medium">
-                    Drag and drop your files here, or click to browse
+                    {uploadedFiles.answer ? `Uploaded: ${uploadedFiles.answer}` : 'Drag and drop student submissions here'}
                   </p>
                   <p className="text-gray-500 text-sm mb-6">
-                    Supported formats: .pdf, .doc, .docx, .txt, .ppt, .pptx (max 50MB)
+                    Supported formats: .pdf, .doc, .docx, .txt (max 50MB)
                   </p>
                   <motion.button 
-                    className="px-8 py-3 bg-gradient-to-r from-indigo-500 to-purple-500 text-white rounded-xl hover:from-indigo-600 hover:to-purple-600 font-semibold shadow-lg hover:shadow-xl transition-all duration-300"
+                    className="px-8 py-3 bg-gradient-to-r from-violet-500 to-purple-500 text-white rounded-xl hover:from-violet-600 hover:to-purple-600 font-semibold shadow-lg hover:shadow-xl transition-all duration-300"
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
                   >
@@ -187,70 +459,74 @@ const PPTGenerator: React.FC = () => {
                 </motion.div>
                 
                 <div className="mt-8">
-                  <h4 className="font-semibold mb-4 text-gray-800">Or paste your content directly</h4>
+                  <h4 className="font-semibold mb-4 text-gray-800">Or paste student answers directly</h4>
                   <motion.textarea
-                    className="w-full p-4 border-2 border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-300 h-32"
-                    placeholder="Paste your lesson content, notes, or outline here..."
+                    className="w-full p-4 border-2 border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent transition-all duration-300 h-32"
+                    placeholder="Paste student responses here..."
+                    value={studentAnswers}
+                    onChange={(e) => setStudentAnswers(e.target.value)}
                     whileFocus={{ scale: 1.02 }}
                   />
                 </div>
                 
                 <div className="mt-8">
-                  <h4 className="font-semibold mb-4 text-gray-800">Presentation Settings</h4>
+                  <h4 className="font-semibold mb-4 text-gray-800">Grading Settings</h4>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <motion.div
                       whileHover={{ scale: 1.02 }}
                       transition={{ type: "spring", stiffness: 300 }}
                     >
-                      <label className="block text-sm font-medium text-gray-700 mb-2">Presentation Title</label>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">Assignment Name</label>
                       <input 
                         type="text" 
-                        className="w-full p-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-300"
-                        placeholder="e.g., Introduction to Photosynthesis"
+                        className="w-full p-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent transition-all duration-300"
+                        placeholder="e.g., Midterm Exam - Chapter 5"
+                        value={assignmentName}
+                        onChange={(e) => setAssignmentName(e.target.value)}
                       />
                     </motion.div>
                     <motion.div
                       whileHover={{ scale: 1.02 }}
                       transition={{ type: "spring", stiffness: 300 }}
                     >
-                      <label className="block text-sm font-medium text-gray-700 mb-2">Target Audience</label>
-                      <select className="w-full p-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-300">
-                        <option>Elementary School (K-5)</option>
-                        <option>Middle School (6-8)</option>
-                        <option>High School (9-12)</option>
-                        <option>College/University</option>
-                        <option>Professional/Corporate</option>
-                      </select>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">Total Points</label>
+                      <input 
+                        type="number" 
+                        className="w-full p-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent transition-all duration-300"
+                        placeholder="100"
+                        value={totalPoints}
+                        onChange={(e) => setTotalPoints(parseInt(e.target.value) || 100)}
+                      />
                     </motion.div>
                   </div>
                 </div>
                 
                 <motion.div 
-                  className="mt-8 bg-gradient-to-r from-indigo-50 to-purple-50 rounded-2xl p-6 border border-indigo-200"
+                  className="mt-8 bg-gradient-to-r from-violet-50 to-purple-50 rounded-2xl p-6 border border-violet-200"
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.3 }}
                 >
                   <div className="flex items-start">
-                    <Sparkles size={24} className="text-indigo-600 mr-4 flex-shrink-0 mt-1" />
+                    <Sparkles size={24} className="text-violet-600 mr-4 flex-shrink-0 mt-1" />
                     <div>
-                      <h5 className="font-semibold text-indigo-800 mb-2">AI Enhancement Features</h5>
-                      <ul className="text-indigo-700 space-y-2">
+                      <h5 className="font-semibold text-violet-800 mb-2">AI Grading Features</h5>
+                      <ul className="text-violet-700 space-y-2">
                         <li className="flex items-center">
-                          <div className="w-2 h-2 bg-indigo-500 rounded-full mr-3" />
-                          Automatic slide structure and layout optimization
+                          <div className="w-2 h-2 bg-violet-500 rounded-full mr-3" />
+                          Intelligent answer evaluation and scoring
                         </li>
                         <li className="flex items-center">
                           <div className="w-2 h-2 bg-purple-500 rounded-full mr-3" />
-                          Smart content summarization and key point extraction
+                          Detailed feedback generation for each response
+                        </li>
+                        <li className="flex items-center">
+                          <div className="w-2 h-2 bg-fuchsia-500 rounded-full mr-3" />
+                          Rubric-based assessment with customizable criteria
                         </li>
                         <li className="flex items-center">
                           <div className="w-2 h-2 bg-pink-500 rounded-full mr-3" />
-                          Visual element suggestions and image recommendations
-                        </li>
-                        <li className="flex items-center">
-                          <div className="w-2 h-2 bg-rose-500 rounded-full mr-3" />
-                          Interactive elements and engagement features
+                          Automatic plagiarism detection and similarity checking
                         </li>
                       </ul>
                     </div>
@@ -259,114 +535,91 @@ const PPTGenerator: React.FC = () => {
                 
                 <div className="mt-8 flex justify-end">
                   <motion.button 
-                    className="px-8 py-3 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-xl hover:from-indigo-700 hover:to-purple-700 font-semibold shadow-lg flex items-center"
-                    onClick={() => setActiveTab('templates')}
+                    className="px-8 py-3 bg-gradient-to-r from-violet-600 to-purple-600 text-white rounded-xl hover:from-violet-700 hover:to-purple-700 font-semibold shadow-lg flex items-center"
+                    onClick={() => setActiveTab('rubric')}
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
                   >
-                    Next: Choose Template
-                    <Layers size={16} className="ml-2" />
+                    Next: Set Rubric
+                    <Target size={16} className="ml-2" />
                   </motion.button>
                 </div>
               </motion.div>
             )}
             
-            {activeTab === 'templates' && (
+            {activeTab === 'rubric' && (
               <motion.div
-                key="templates"
+                key="rubric"
                 initial={{ opacity: 0, x: -20 }}
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: 20 }}
                 transition={{ duration: 0.3 }}
               >
                 <div className="flex items-center mb-6">
-                  <Palette size={20} className="text-purple-500 mr-2" />
-                  <h3 className="text-2xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
-                    Choose Your Template
+                  <Target size={20} className="text-purple-500 mr-2" />
+                  <h3 className="text-2xl font-bold bg-gradient-to-r from-purple-600 to-fuchsia-600 bg-clip-text text-transparent">
+                    Configure Grading Rubric
                   </h3>
                 </div>
                 <p className="text-gray-600 mb-8 text-lg">
-                  Select a professional template that matches your presentation style and audience.
+                  Upload an answer key or define grading criteria for automated evaluation.
                 </p>
                 
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
-                  {[
-                    { name: 'Modern Academic', color: 'from-blue-500 to-cyan-500', selected: true },
-                    { name: 'Creative Colorful', color: 'from-purple-500 to-pink-500', selected: false },
-                    { name: 'Professional Clean', color: 'from-gray-600 to-gray-800', selected: false },
-                    { name: 'Science & Tech', color: 'from-green-500 to-teal-500', selected: false },
-                                        { name: 'Minimalist', color: 'from-indigo-500 to-purple-500', selected: false },
-                    { name: 'Educational Fun', color: 'from-orange-500 to-red-500', selected: false }
-                  ].map((template, index) => (
-                    <motion.div
-                      key={index}
-                      className={`relative rounded-2xl overflow-hidden cursor-pointer border-4 transition-all duration-300 ${
-                        template.selected ? 'border-purple-500 shadow-lg' : 'border-gray-200 hover:border-purple-300'
-                      }`}
-                      whileHover={{ scale: 1.05, y: -5 }}
-                      whileTap={{ scale: 0.95 }}
-                      initial={{ opacity: 0, y: 20 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: index * 0.1 }}
-                    >
-                      <div className={`h-32 bg-gradient-to-r ${template.color} relative`}>
-                        <div className="absolute inset-0 bg-black bg-opacity-10" />
-                        <div className="absolute top-2 right-2">
-                          {template.selected && (
-                            <motion.div
-                              initial={{ scale: 0 }}
-                              animate={{ scale: 1 }}
-                              className="bg-white rounded-full p-1"
-                            >
-                              <CheckCircle2 size={16} className="text-purple-500" />
-                            </motion.div>
-                          )}
-                        </div>
-                        <div className="absolute bottom-2 left-2 text-white">
-                          <div className="w-8 h-1 bg-white bg-opacity-60 rounded mb-1" />
-                          <div className="w-12 h-1 bg-white bg-opacity-40 rounded mb-1" />
-                          <div className="w-6 h-1 bg-white bg-opacity-30 rounded" />
-                        </div>
-                      </div>
-                      <div className="p-4 bg-white">
-                        <h4 className="font-semibold text-gray-800">{template.name}</h4>
-                        <p className="text-sm text-gray-500 mt-1">Perfect for educational content</p>
-                      </div>
-                    </motion.div>
-                  ))}
+                <motion.div 
+                  className="border-4 border-dashed border-purple-300 rounded-2xl p-12 text-center bg-gradient-to-br from-purple-50 to-fuchsia-50 hover:from-purple-100 hover:to-fuchsia-100 transition-all duration-300 cursor-pointer mb-8"
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
+                >
+                  <motion.div
+                    animate={{ y: [0, -10, 0] }}
+                    transition={{ duration: 2, repeat: Infinity }}
+                  >
+                    <Upload size={48} className="mx-auto text-purple-500 mb-4" />
+                  </motion.div>
+                  <p className="text-gray-700 mb-4 text-lg font-medium">
+                    {uploadedFiles.rubric ? `Uploaded: ${uploadedFiles.rubric}` : 'Upload Answer Key / Rubric'}
+                  </p>
+                  <p className="text-gray-500 text-sm mb-6">
+                    Supported formats: .pdf, .doc, .docx, .txt (max 50MB)
+                  </p>
+                  <motion.button 
+                    className="px-8 py-3 bg-gradient-to-r from-purple-500 to-fuchsia-500 text-white rounded-xl hover:from-purple-600 hover:to-fuchsia-600 font-semibold shadow-lg hover:shadow-xl transition-all duration-300"
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
+                  >
+                    Browse Files
+                  </motion.button>
+                </motion.div>
+                
+                <div className="mb-8">
+                  <h4 className="font-semibold mb-4 text-gray-800">Or paste answer key directly</h4>
+                  <motion.textarea
+                    className="w-full p-4 border-2 border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all duration-300 h-48"
+                    placeholder="Paste correct answers or grading criteria here..."
+                    value={answerKey}
+                    onChange={(e) => setAnswerKey(e.target.value)}
+                    whileFocus={{ scale: 1.02 }}
+                  />
                 </div>
                 
                 <div className="mb-8">
-                  <h4 className="font-semibold mb-4 text-gray-800">Customization Options</h4>
+                  <h4 className="font-semibold mb-4 text-gray-800">Grading Criteria Weights</h4>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <motion.div
                       className="bg-white rounded-2xl p-6 border border-gray-200 shadow-sm"
                       whileHover={{ scale: 1.02 }}
                       transition={{ type: "spring", stiffness: 300 }}
                     >
-                      <h5 className="font-medium mb-4 flex items-center">
-                        <Palette size={16} className="mr-2 text-purple-500" />
-                        Color Scheme
-                      </h5>
-                      <div className="grid grid-cols-4 gap-3">
-                        {[
-                          'bg-blue-500',
-                          'bg-purple-500',
-                          'bg-green-500',
-                          'bg-red-500',
-                          'bg-yellow-500',
-                          'bg-indigo-500',
-                          'bg-pink-500',
-                          'bg-gray-500'
-                        ].map((color, index) => (
-                          <motion.div
-                            key={index}
-                            className={`w-8 h-8 rounded-full ${color} cursor-pointer border-2 border-gray-200 hover:border-gray-400`}
-                            whileHover={{ scale: 1.2 }}
-                            whileTap={{ scale: 0.9 }}
-                          />
-                        ))}
-                      </div>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">Content Accuracy</label>
+                      <input 
+                        type="range" 
+                        min="0" 
+                        max="100" 
+                        value={criteria.contentAccuracy}
+                        onChange={(e) => setCriteria({...criteria, contentAccuracy: parseInt(e.target.value)})}
+                        className="w-full"
+                      />
+                      <div className="text-right text-sm text-gray-600 mt-1">{criteria.contentAccuracy}%</div>
                     </motion.div>
                     
                     <motion.div
@@ -374,36 +627,62 @@ const PPTGenerator: React.FC = () => {
                       whileHover={{ scale: 1.02 }}
                       transition={{ type: "spring", stiffness: 300 }}
                     >
-                      <h5 className="font-medium mb-4 flex items-center">
-                        <Settings size={16} className="mr-2 text-purple-500" />
-                        Layout Options
-                      </h5>
-                      <div className="space-y-3">
-                        <div className="flex items-center">
-                          <input type="radio" id="layout1" name="layout" defaultChecked className="mr-2" />
-                          <label htmlFor="layout1" className="text-sm">Title + Content</label>
-                        </div>
-                        <div className="flex items-center">
-                          <input type="radio" id="layout2" name="layout" className="mr-2" />
-                          <label htmlFor="layout2" className="text-sm">Two Column</label>
-                        </div>
-                        <div className="flex items-center">
-                          <input type="radio" id="layout3" name="layout" className="mr-2" />
-                          <label htmlFor="layout3" className="text-sm">Image Focus</label>
-                        </div>
-                      </div>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">Completeness</label>
+                      <input 
+                        type="range" 
+                        min="0" 
+                        max="100" 
+                        value={criteria.completeness}
+                        onChange={(e) => setCriteria({...criteria, completeness: parseInt(e.target.value)})}
+                        className="w-full"
+                      />
+                      <div className="text-right text-sm text-gray-600 mt-1">{criteria.completeness}%</div>
+                    </motion.div>
+                    
+                    <motion.div
+                      className="bg-white rounded-2xl p-6 border border-gray-200 shadow-sm"
+                      whileHover={{ scale: 1.02 }}
+                      transition={{ type: "spring", stiffness: 300 }}
+                    >
+                      <label className="block text-sm font-medium text-gray-700 mb-2">Clarity & Structure</label>
+                      <input 
+                        type="range" 
+                        min="0" 
+                        max="100" 
+                        value={criteria.clarity}
+                        onChange={(e) => setCriteria({...criteria, clarity: parseInt(e.target.value)})}
+                        className="w-full"
+                      />
+                      <div className="text-right text-sm text-gray-600 mt-1">{criteria.clarity}%</div>
+                    </motion.div>
+                    
+                    <motion.div
+                      className="bg-white rounded-2xl p-6 border border-gray-200 shadow-sm"
+                      whileHover={{ scale: 1.02 }}
+                      transition={{ type: "spring", stiffness: 300 }}
+                    >
+                      <label className="block text-sm font-medium text-gray-700 mb-2">Grammar & Spelling</label>
+                      <input 
+                        type="range" 
+                        min="0" 
+                        max="100" 
+                        value={criteria.grammar}
+                        onChange={(e) => setCriteria({...criteria, grammar: parseInt(e.target.value)})}
+                        className="w-full"
+                      />
+                      <div className="text-right text-sm text-gray-600 mt-1">{criteria.grammar}%</div>
                     </motion.div>
                   </div>
                 </div>
                 
                 <div className="mb-8">
-                  <h4 className="font-semibold mb-4 text-gray-800">Advanced Features</h4>
+                  <h4 className="font-semibold mb-4 text-gray-800">Grading Options</h4>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {[
-                      { id: 'animations', label: 'Add slide animations and transitions', icon: Zap },
-                      { id: 'charts', label: 'Auto-generate charts from data', icon: FileText },
-                      { id: 'images', label: 'AI-suggested relevant images', icon: Eye },
-                      { id: 'interactive', label: 'Interactive elements and quizzes', icon: Sparkles }
+                      { id: 'feedback', label: 'Generate detailed feedback for each answer', icon: FileText, checked: options.feedback },
+                      { id: 'suggestions', label: 'Provide improvement suggestions', icon: Sparkles, checked: options.suggestions },
+                      { id: 'plagiarism', label: 'Check for plagiarism and similarity', icon: AlertCircle, checked: options.plagiarism },
+                      { id: 'scoring', label: 'Show point breakdown per question', icon: Target, checked: options.scoring }
                     ].map((feature, index) => (
                       <motion.div
                         key={feature.id}
@@ -413,7 +692,13 @@ const PPTGenerator: React.FC = () => {
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: index * 0.1 }}
                       >
-                        <input type="checkbox" id={feature.id} defaultChecked className="mr-3 w-5 h-5 text-purple-500" />
+                        <input 
+                          type="checkbox" 
+                          id={feature.id} 
+                          checked={feature.checked}
+                          onChange={(e) => setOptions({...options, [feature.id]: e.target.checked})}
+                          className="mr-3 w-5 h-5 text-purple-500" 
+                        />
                         <feature.icon size={16} className="text-purple-500 mr-2" />
                         <label htmlFor={feature.id} className="font-medium text-gray-700">{feature.label}</label>
                       </motion.div>
@@ -421,6 +706,17 @@ const PPTGenerator: React.FC = () => {
                   </div>
                 </div>
                 
+                {error && (
+                  <motion.div 
+                    className="mb-6 p-4 bg-red-50 border border-red-200 rounded-xl flex items-center"
+                    initial={{ opacity: 0, y: -10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                  >
+                    <AlertCircle size={20} className="text-red-500 mr-3 flex-shrink-0" />
+                    <p className="text-red-700">{error}</p>
+                  </motion.div>
+                )}
+
                 <div className="flex justify-between">
                   <motion.button 
                     className="px-6 py-3 border-2 border-gray-300 rounded-xl hover:bg-gray-50 font-medium transition-all duration-300"
@@ -431,187 +727,113 @@ const PPTGenerator: React.FC = () => {
                     Back
                   </motion.button>
                   <motion.button 
-                    className="px-8 py-3 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-xl hover:from-purple-700 hover:to-pink-700 font-semibold shadow-lg flex items-center"
-                    onClick={() => setActiveTab('preview')}
+                    className="px-8 py-3 bg-gradient-to-r from-purple-600 to-fuchsia-600 text-white rounded-xl hover:from-purple-700 hover:to-fuchsia-700 font-semibold shadow-lg flex items-center disabled:opacity-50 disabled:cursor-not-allowed"
+                    onClick={handleGrade}
+                    disabled={!studentAnswers.trim() || !answerKey.trim()}
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
                   >
-                    Next: Preview & Generate
-                    <Monitor size={16} className="ml-2" />
+                    Start Grading
+                    <GraduationCap size={16} className="ml-2" />
                   </motion.button>
                 </div>
               </motion.div>
             )}
             
-            {activeTab === 'preview' && (
+            {activeTab === 'results' && (
               <motion.div
-                key="preview"
+                key="results"
                 initial={{ opacity: 0, x: -20 }}
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: 20 }}
                 transition={{ duration: 0.3 }}
               >
                 <div className="flex items-center mb-6">
-                  <Monitor size={20} className="text-pink-500 mr-2" />
-                  <h3 className="text-2xl font-bold bg-gradient-to-r from-pink-600 to-rose-600 bg-clip-text text-transparent">
-                    Preview & Generate
+                  <Eye size={20} className="text-fuchsia-500 mr-2" />
+                  <h3 className="text-2xl font-bold bg-gradient-to-r from-fuchsia-600 to-pink-600 bg-clip-text text-transparent">
+                    Grading Results
                   </h3>
                 </div>
                 
-                {!isGenerating && !isComplete ? (
+                {!isGrading && !isComplete ? (
                   <>
                     <p className="text-gray-600 mb-8 text-lg">
-                      Review your presentation settings and generate your AI-powered slides.
+                      Upload files and configure settings in the previous tabs to start grading.
                     </p>
                     
                     <div className="mb-8">
-                      <h4 className="font-semibold mb-4 text-gray-800">Presentation Summary</h4>
+                      <h4 className="font-semibold mb-4 text-gray-800">Ready to Grade</h4>
                       <motion.div 
-                        className="bg-gradient-to-r from-gray-50 to-pink-50 p-6 rounded-2xl border border-gray-200"
+                        className="bg-gradient-to-r from-gray-50 to-fuchsia-50 p-6 rounded-2xl border border-gray-200"
                         whileHover={{ scale: 1.01 }}
                         transition={{ type: "spring", stiffness: 300 }}
                       >
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                           <div>
-                            <h5 className="font-medium text-gray-700 mb-2">Content Source</h5>
-                            <p className="text-gray-600">Uploaded document: "Photosynthesis_Lesson.pdf"</p>
+                            <h5 className="font-medium text-gray-700 mb-2">Student Submission</h5>
+                            <p className="text-gray-600">{studentAnswers ? `${studentAnswers.substring(0, 50)}...` : 'Not provided yet'}</p>
                           </div>
                           <div>
-                            <h5 className="font-medium text-gray-700 mb-2">Template</h5>
-                            <p className="text-gray-600">Modern Academic (Blue theme)</p>
+                            <h5 className="font-medium text-gray-700 mb-2">Answer Key/Rubric</h5>
+                            <p className="text-gray-600">{answerKey ? `${answerKey.substring(0, 50)}...` : 'Not provided yet'}</p>
                           </div>
                           <div>
-                            <h5 className="font-medium text-gray-700 mb-2">Target Audience</h5>
-                            <p className="text-gray-600">High School (9-12)</p>
+                            <h5 className="font-medium text-gray-700 mb-2">Grading Criteria</h5>
+                            <p className="text-gray-600">Accuracy ({criteria.contentAccuracy}%), Completeness ({criteria.completeness}%), Clarity ({criteria.clarity}%)</p>
                           </div>
                           <div>
-                            <h5 className="font-medium text-gray-700 mb-2">Estimated Slides</h5>
-                            <p className="text-gray-600">12-15 slides</p>
+                            <h5 className="font-medium text-gray-700 mb-2">Total Points</h5>
+                            <p className="text-gray-600">{totalPoints} points</p>
                           </div>
                         </div>
                       </motion.div>
                     </div>
                     
-                    <div className="mb-8">
-                      <h4 className="font-semibold mb-4 text-gray-800">AI Generation Settings</h4>
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <motion.div
-                          whileHover={{ scale: 1.02 }}
-                          transition={{ type: "spring", stiffness: 300 }}
-                        >
-                          <label className="block text-sm font-medium text-gray-700 mb-2">Content Depth</label>
-                          <select className="w-full p-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-pink-500 focus:border-transparent transition-all duration-300">
-                            <option>Overview - Key points only</option>
-                            <option>Standard - Balanced detail</option>
-                            <option>Detailed - Comprehensive coverage</option>
-                          </select>
-                        </motion.div>
-                        <motion.div
-                          whileHover={{ scale: 1.02 }}
-                          transition={{ type: "spring", stiffness: 300 }}
-                        >
-                          <label className="block text-sm font-medium text-gray-700 mb-2">Slide Count</label>
-                          <select className="w-full p-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-pink-500 focus:border-transparent transition-all duration-300">
-                            <option>Auto-detect optimal count</option>
-                            <option>10 slides maximum</option>
-                            <option>15 slides maximum</option>
-                            <option>20 slides maximum</option>
-                          </select>
-                        </motion.div>
-                      </div>
-                    </div>
-                    
-                    <div className="mb-8">
-                      <h4 className="font-semibold mb-4 text-gray-800">Preview Structure</h4>
-                      <div className="space-y-3">
-                        {[
-                          { title: 'Title Slide', content: 'Introduction to Photosynthesis', type: 'title' },
-                          { title: 'Learning Objectives', content: 'What students will learn', type: 'content' },
-                          { title: 'What is Photosynthesis?', content: 'Definition and overview', type: 'content' },
-                          { title: 'The Process', content: 'Step-by-step breakdown', type: 'diagram' },
-                          { title: 'Key Components', content: 'Chloroplasts, sunlight, water', type: 'content' },
-                          { title: 'Summary & Review', content: 'Key takeaways', type: 'summary' }
-                        ].map((slide, index) => (
-                          <motion.div
-                            key={index}
-                            className="flex items-center p-4 bg-white rounded-xl border border-gray-200 hover:border-pink-300 transition-all duration-300"
-                            initial={{ opacity: 0, x: -20 }}
-                            animate={{ opacity: 1, x: 0 }}
-                            transition={{ delay: index * 0.1 }}
-                            whileHover={{ scale: 1.02 }}
-                          >
-                            <div className="w-8 h-8 rounded-full bg-gradient-to-r from-pink-500 to-rose-500 text-white flex items-center justify-center text-sm font-bold mr-4">
-                              {index + 1}
-                            </div>
-                            <div className="flex-1">
-                              <h5 className="font-medium text-gray-900">{slide.title}</h5>
-                              <p className="text-sm text-gray-600">{slide.content}</p>
-                            </div>
-                            <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-                              slide.type === 'title' ? 'bg-purple-100 text-purple-800' :
-                              slide.type === 'diagram' ? 'bg-blue-100 text-blue-800' :
-                              slide.type === 'summary' ? 'bg-green-100 text-green-800' :
-                              'bg-gray-100 text-gray-800'
-                            }`}>
-                              {slide.type}
-                            </span>
-                          </motion.div>
-                        ))}
-                      </div>
-                    </div>
-                                        <motion.div 
-                      className="mb-8 bg-gradient-to-r from-pink-50 to-rose-50 rounded-2xl p-6 border border-pink-200"
+                    <motion.div 
+                      className="mb-8 bg-gradient-to-r from-fuchsia-50 to-pink-50 rounded-2xl p-6 border border-fuchsia-200"
                       initial={{ opacity: 0, y: 20 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: 0.3 }}
                     >
                       <div className="flex items-start">
-                        <Info size={24} className="text-pink-600 mr-4 flex-shrink-0 mt-1" />
+                        <Info size={24} className="text-fuchsia-600 mr-4 flex-shrink-0 mt-1" />
                         <div>
-                          <h5 className="font-semibold text-pink-800 mb-2">Generation Process</h5>
-                          <ul className="text-pink-700 space-y-2">
+                          <h5 className="font-semibold text-fuchsia-800 mb-2">How It Works</h5>
+                          <ul className="text-fuchsia-700 space-y-2">
                             <li className="flex items-center">
-                              <div className="w-2 h-2 bg-pink-500 rounded-full mr-3" />
-                              AI analyzes your content and extracts key concepts
+                              <div className="w-2 h-2 bg-fuchsia-500 rounded-full mr-3" />
+                              Upload student answers and the answer key/rubric
                             </li>
                             <li className="flex items-center">
-                              <div className="w-2 h-2 bg-rose-500 rounded-full mr-3" />
-                              Creates logical slide structure and flow
+                              <div className="w-2 h-2 bg-pink-500 rounded-full mr-3" />
+                              Configure grading criteria and weights
+                            </li>
+                            <li className="flex items-center">
+                              <div className="w-2 h-2 bg-fuchsia-600 rounded-full mr-3" />
+                              AI evaluates responses and generates scores
                             </li>
                             <li className="flex items-center">
                               <div className="w-2 h-2 bg-pink-600 rounded-full mr-3" />
-                              Applies your chosen template and styling
-                            </li>
-                            <li className="flex items-center">
-                              <div className="w-2 h-2 bg-rose-600 rounded-full mr-3" />
-                              Generates engaging visuals and layouts
+                              Review detailed feedback and export results
                             </li>
                           </ul>
                         </div>
                       </div>
                     </motion.div>
                     
-                    <div className="flex justify-between">
+                    <div className="flex justify-center">
                       <motion.button 
-                        className="px-6 py-3 border-2 border-gray-300 rounded-xl hover:bg-gray-50 font-medium transition-all duration-300"
-                        onClick={() => setActiveTab('templates')}
+                        className="px-8 py-3 bg-gradient-to-r from-violet-600 to-purple-600 text-white rounded-xl hover:from-violet-700 hover:to-purple-700 font-semibold shadow-lg flex items-center"
+                        onClick={() => setActiveTab('upload')}
                         whileHover={{ scale: 1.05 }}
                         whileTap={{ scale: 0.95 }}
                       >
-                        Back
-                      </motion.button>
-                      <motion.button 
-                        className="px-8 py-3 bg-gradient-to-r from-pink-600 to-rose-600 text-white rounded-xl hover:from-pink-700 hover:to-rose-700 font-semibold shadow-lg flex items-center"
-                        onClick={handleGenerate}
-                        whileHover={{ scale: 1.05 }}
-                        whileTap={{ scale: 0.95 }}
-                      >
-                        Generate Presentation
+                        Get Started
                         <Sparkles size={16} className="ml-2" />
                       </motion.button>
                     </div>
                   </>
-                ) : isGenerating ? (
+                ) : isGrading ? (
                   <motion.div 
                     className="text-center py-16"
                     initial={{ opacity: 0, scale: 0.9 }}
@@ -619,17 +841,17 @@ const PPTGenerator: React.FC = () => {
                     transition={{ duration: 0.5 }}
                   >
                     <motion.div 
-                      className="mx-auto w-24 h-24 rounded-full border-4 border-pink-100 border-t-pink-600 mb-8"
+                      className="mx-auto w-24 h-24 rounded-full border-4 border-fuchsia-100 border-t-fuchsia-600 mb-8"
                       animate={{ rotate: 360 }}
                       transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
                     />
-                    <h4 className="text-2xl font-bold text-gray-900 mb-4">Creating Your Presentation</h4>
-                    <p className="text-gray-600 mb-8 text-lg">AI is crafting beautiful slides from your content...</p>
+                    <h4 className="text-2xl font-bold text-gray-900 mb-4">Evaluating Submissions</h4>
+                    <p className="text-gray-600 mb-8 text-lg">AI is analyzing responses and generating grades...</p>
                     
                     <div className="max-w-md mx-auto">
                       <div className="h-3 w-full bg-gray-200 rounded-full overflow-hidden">
                         <motion.div 
-                          className="h-full bg-gradient-to-r from-pink-500 to-rose-500 rounded-full"
+                          className="h-full bg-gradient-to-r from-fuchsia-500 to-pink-500 rounded-full"
                           initial={{ width: 0 }}
                           animate={{ width: `${progress}%` }}
                           transition={{ duration: 0.3 }}
@@ -659,13 +881,14 @@ const PPTGenerator: React.FC = () => {
                             delay: i * 0.2 
                           }}
                         >
-                          <Presentation size={20} className="text-gray-400" />
+                          <GraduationCap size={20} className="text-gray-400" />
                         </motion.div>
                       ))}
                     </div>
                   </motion.div>
                 ) : (
                   <motion.div 
+                    ref={resultsRef}
                     className="text-center py-16"
                     initial={{ opacity: 0, scale: 0.9 }}
                     animate={{ opacity: 1, scale: 1 }}
@@ -679,53 +902,131 @@ const PPTGenerator: React.FC = () => {
                     >
                       <CheckCircle2 size={48} className="text-green-600" />
                     </motion.div>
-                    <h4 className="text-2xl font-bold text-gray-900 mb-4">Presentation Ready!</h4>
-                    <p className="text-gray-600 mb-8 text-lg">Your AI-generated presentation has been created successfully.</p>
+                    <h4 className="text-2xl font-bold text-gray-900 mb-4">Grading Complete!</h4>
+                    <p className="text-gray-600 mb-8 text-lg">AI evaluation finished. Review detailed feedback and scores below.</p>
                     
                     <div className="mb-8">
-                      <h5 className="font-semibold mb-4 text-gray-800">Generated Presentation Details</h5>
+                      <h5 className="font-semibold mb-4 text-gray-800">Grading Summary</h5>
                       <motion.div 
-                        className="bg-gradient-to-r from-green-50 to-emerald-50 p-6 rounded-2xl border border-green-200 max-w-md mx-auto"
+                        className="bg-gradient-to-r from-violet-50 to-purple-50 p-6 rounded-2xl border border-violet-200 max-w-md mx-auto"
                         whileHover={{ scale: 1.02 }}
                         transition={{ type: "spring", stiffness: 300 }}
                       >
-                        <div className="grid grid-cols-2 gap-4 text-center">
-                          <div>
-                            <div className="text-2xl font-bold text-green-600">14</div>
-                            <div className="text-sm text-green-700">Total Slides</div>
+                        {gradingResults ? (
+                          <div className="grid grid-cols-2 gap-4 text-center">
+                            <div>
+                              <div className="text-2xl font-bold text-violet-600">{gradingResults.overallScore}/{gradingResults.totalPoints}</div>
+                              <div className="text-sm text-violet-700">Total Score</div>
+                            </div>
+                            <div>
+                              <div className="text-2xl font-bold text-purple-600">{gradingResults.letterGrade}</div>
+                              <div className="text-sm text-purple-700">Letter Grade</div>
+                            </div>
+                            <div>
+                              <div className="text-2xl font-bold text-fuchsia-600">{gradingResults.questionBreakdown.length || studentAnswers.split(/Question \d+:/i).length - 1 || 3}</div>
+                              <div className="text-sm text-fuchsia-700">Questions</div>
+                            </div>
+                            <div>
+                              <div className="text-2xl font-bold text-pink-600">{gradingResults.percentage}%</div>
+                              <div className="text-sm text-pink-700">Percentage</div>
+                            </div>
                           </div>
-                          <div>
-                            <div className="text-2xl font-bold text-emerald-600">8</div>
-                            <div className="text-sm text-emerald-700">Images Added</div>
-                          </div>
-                          <div>
-                            <div className="text-2xl font-bold text-teal-600">3</div>
-                            <div className="text-sm text-teal-700">Charts Created</div>
-                          </div>
-                          <div>
-                            <div className="text-2xl font-bold text-blue-600">5</div>
-                            <div className="text-sm text-blue-700">Animations</div>
-                          </div>
-                        </div>
+                        ) : (
+                          <p className="text-center text-gray-500">No results yet</p>
+                        )}
                       </motion.div>
                     </div>
                     
+                    {gradingResults && (
+                      <div className="mb-8">
+                        <h5 className="font-semibold mb-4 text-gray-800">Criterion Breakdown</h5>
+                        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                          <div className="bg-white p-4 rounded-xl border border-violet-200">
+                            <div className="text-lg font-bold text-violet-600">{gradingResults.criterionScores.contentAccuracy}/{criteria.contentAccuracy}</div>
+                            <div className="text-sm text-gray-600">Content Accuracy</div>
+                          </div>
+                          <div className="bg-white p-4 rounded-xl border border-purple-200">
+                            <div className="text-lg font-bold text-purple-600">{gradingResults.criterionScores.completeness}/{criteria.completeness}</div>
+                            <div className="text-sm text-gray-600">Completeness</div>
+                          </div>
+                          <div className="bg-white p-4 rounded-xl border border-fuchsia-200">
+                            <div className="text-lg font-bold text-fuchsia-600">{gradingResults.criterionScores.clarity}/{criteria.clarity}</div>
+                            <div className="text-sm text-gray-600">Clarity</div>
+                          </div>
+                          <div className="bg-white p-4 rounded-xl border border-pink-200">
+                            <div className="text-lg font-bold text-pink-600">{gradingResults.criterionScores.grammar}/{criteria.grammar}</div>
+                            <div className="text-sm text-gray-600">Grammar</div>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {gradingResults && gradingResults.overallFeedback && (
+                      <div className="mb-8">
+                        <h5 className="font-semibold mb-4 text-gray-800">Overall Feedback</h5>
+                        <div className="bg-white p-6 rounded-xl border border-gray-200">
+                          <p className="text-gray-700 whitespace-pre-wrap">{gradingResults.overallFeedback}</p>
+                        </div>
+                      </div>
+                    )}
+
+                    {gradingResults && gradingResults.strengths.length > 0 && (
+                      <div className="mb-8">
+                        <h5 className="font-semibold mb-4 text-gray-800 flex items-center">
+                          <CheckCircle2 size={20} className="text-green-500 mr-2" />
+                          Strengths
+                        </h5>
+                        <div className="bg-green-50 p-6 rounded-xl border border-green-200">
+                          <ul className="space-y-2">
+                            {gradingResults.strengths.map((strength, idx) => (
+                              <li key={idx} className="flex items-start text-green-800">
+                                <div className="w-2 h-2 bg-green-500 rounded-full mr-3 mt-2 flex-shrink-0" />
+                                <span>{strength}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      </div>
+                    )}
+
+                    {gradingResults && gradingResults.improvements.length > 0 && (
+                      <div className="mb-8">
+                        <h5 className="font-semibold mb-4 text-gray-800 flex items-center">
+                          <Target size={20} className="text-orange-500 mr-2" />
+                          Areas for Improvement
+                        </h5>
+                        <div className="bg-orange-50 p-6 rounded-xl border border-orange-200">
+                          <ul className="space-y-2">
+                            {gradingResults.improvements.map((improvement, idx) => (
+                              <li key={idx} className="flex items-start text-orange-800">
+                                <div className="w-2 h-2 bg-orange-500 rounded-full mr-3 mt-2 flex-shrink-0" />
+                                <span>{improvement}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      </div>
+                    )}
+
                     <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
                       <motion.button 
-                        className="px-8 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-xl hover:from-blue-700 hover:to-indigo-700 font-semibold shadow-lg flex items-center"
+                        className="px-8 py-3 bg-gradient-to-r from-violet-600 to-purple-600 text-white rounded-xl hover:from-violet-700 hover:to-purple-700 font-semibold shadow-lg flex items-center"
+                        onClick={scrollToTop}
                         whileHover={{ scale: 1.05 }}
                         whileTap={{ scale: 0.95 }}
                       >
                         <Eye size={16} className="mr-2" />
-                        Preview Slides
+                        Scroll to Top
                       </motion.button>
                       <motion.button 
                         className="px-8 py-3 bg-gradient-to-r from-green-600 to-emerald-600 text-white rounded-xl hover:from-green-700 hover:to-emerald-700 font-semibold shadow-lg flex items-center"
+                        onClick={exportResults}
+                        disabled={!gradingResults}
                         whileHover={{ scale: 1.05 }}
                         whileTap={{ scale: 0.95 }}
                       >
                         <Download size={16} className="mr-2" />
-                        Download PPT
+                        Export Results
                       </motion.button>
                     </div>
                     
@@ -736,21 +1037,36 @@ const PPTGenerator: React.FC = () => {
                         transition={{ type: "spring", stiffness: 300 }}
                       >
                         <div className="flex items-center mb-3">
-                          <FileText size={18} className="text-purple-600 mr-2" />
-                          <h6 className="font-medium">Export Options</h6>
+                          <FileText size={18} className="text-violet-600 mr-2" />
+                          <h6 className="font-medium">Export Format</h6>
                         </div>
                         <div className="space-y-2 text-sm text-gray-600">
                           <div className="flex items-center">
-                            <input type="checkbox" defaultChecked className="mr-2" />
-                            <span>PowerPoint (.pptx)</span>
+                            <input 
+                              type="checkbox" 
+                              checked={exportFormats.pdf} 
+                              onChange={(e) => setExportFormats({...exportFormats, pdf: e.target.checked})}
+                              className="mr-2 cursor-pointer" 
+                            />
+                            <span>PDF Report</span>
                           </div>
                           <div className="flex items-center">
-                            <input type="checkbox" className="mr-2" />
-                            <span>PDF Document</span>
+                            <input 
+                              type="checkbox" 
+                              checked={exportFormats.excel}
+                              onChange={(e) => setExportFormats({...exportFormats, excel: e.target.checked})}
+                              className="mr-2 cursor-pointer" 
+                            />
+                            <span>Excel Spreadsheet (.xlsx)</span>
                           </div>
                           <div className="flex items-center">
-                            <input type="checkbox" className="mr-2" />
-                            <span>Google Slides</span>
+                            <input 
+                              type="checkbox" 
+                              checked={exportFormats.csv}
+                              onChange={(e) => setExportFormats({...exportFormats, csv: e.target.checked})}
+                              className="mr-2 cursor-pointer" 
+                            />
+                            <span>CSV File</span>
                           </div>
                         </div>
                       </motion.div>
@@ -761,27 +1077,30 @@ const PPTGenerator: React.FC = () => {
                         transition={{ type: "spring", stiffness: 300 }}
                       >
                         <div className="flex items-center mb-3">
-                          <Settings size={18} className="text-purple-600 mr-2" />
+                          <Target size={18} className="text-violet-600 mr-2" />
                           <h6 className="font-medium">Additional Actions</h6>
                         </div>
                         <div className="space-y-2">
                           <motion.button 
-                            className="w-full text-left text-sm text-gray-600 hover:text-purple-600 transition-colors"
+                            className="w-full text-left text-sm text-gray-600 hover:text-violet-600 transition-colors cursor-pointer"
+                            onClick={handleEmailResults}
                             whileHover={{ x: 5 }}
                           >
-                            Edit slides manually
+                            📧 Email results to student
                           </motion.button>
                           <motion.button 
-                            className="w-full text-left text-sm text-gray-600 hover:text-purple-600 transition-colors"
+                            className="w-full text-left text-sm text-gray-600 hover:text-violet-600 transition-colors cursor-pointer"
+                            onClick={handleSaveToGradeBook}
                             whileHover={{ x: 5 }}
                           >
-                            Generate speaker notes
+                            💾 Save to grade book
                           </motion.button>
                           <motion.button 
-                            className="w-full text-left text-sm text-gray-600 hover:text-purple-600 transition-colors"
+                            className="w-full text-left text-sm text-gray-600 hover:text-violet-600 transition-colors cursor-pointer"
+                            onClick={handleReEvaluation}
                             whileHover={{ x: 5 }}
                           >
-                            Create handout version
+                            🔄 Request re-evaluation
                           </motion.button>
                         </div>
                       </motion.div>
@@ -790,12 +1109,12 @@ const PPTGenerator: React.FC = () => {
                     <div className="mt-8">
                       <motion.button 
                         className="px-6 py-3 border-2 border-gray-300 rounded-xl hover:bg-gray-50 font-medium transition-all duration-300 flex items-center mx-auto"
-                        onClick={resetGenerator}
+                        onClick={resetGrading}
                         whileHover={{ scale: 1.05 }}
                         whileTap={{ scale: 0.95 }}
                       >
                         <RefreshCw size={16} className="mr-2" />
-                        Create Another Presentation
+                        Grade Another Assignment
                       </motion.button>
                     </div>
                   </motion.div>
@@ -809,4 +1128,4 @@ const PPTGenerator: React.FC = () => {
   );
 };
 
-export default PPTGenerator;
+export default AutoGrading;
