@@ -45,6 +45,9 @@ const QuizGenerator: React.FC = () => {
       return;
     }
 
+    // Scroll to top immediately when generation starts
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    
     setIsGenerating(true);
     setProgress(0);
     setError(null);
@@ -108,13 +111,11 @@ const QuizGenerator: React.FC = () => {
       }
 
       setGeneratedQuiz(data.quiz);
-
-      setTimeout(() => {
-        setIsGenerating(false);
-        setIsComplete(true);
-        // Auto-hide success toast after 5 seconds
-        setTimeout(() => setIsComplete(false), 5000);
-      }, 500);
+      setIsGenerating(false);
+      setIsComplete(true);
+      
+      // Auto-hide success toast after 5 seconds
+      setTimeout(() => setIsComplete(false), 5000);
 
     } catch (err) {
       console.error('=== FRONTEND QUIZ GENERATION ERROR ===');
@@ -290,7 +291,7 @@ const QuizGenerator: React.FC = () => {
             </motion.div>
           )}
 
-          <AnimatePresence mode="wait">
+          <AnimatePresence>
             {!isGenerating ? (
               <motion.div
                 key="form"
@@ -489,13 +490,18 @@ const QuizGenerator: React.FC = () => {
                                   <div className="flex-1">
                                     <p className="text-gray-800 text-sm font-medium mb-2">{q.question}</p>
                                     {q.type === 'multiple-choice' && q.options && (
-                                      <div className="text-xs text-gray-500">
+                                      <div className="text-xs text-gray-500 mb-1">
                                         {q.options.length} options • Answer: {q.correctAnswer}
                                       </div>
                                     )}
                                     {q.type === 'true-false' && (
-                                      <div className="text-xs text-gray-500">
+                                      <div className="text-xs text-gray-500 mb-1">
                                         Answer: {q.correctAnswer}
+                                      </div>
+                                    )}
+                                    {q.explanation && includeExplanations && (
+                                      <div className="text-xs text-gray-600 italic mt-2 pl-3 border-l-2 border-blue-300 bg-blue-50 p-2 rounded">
+                                        <span className="font-semibold">Explanation:</span> {q.explanation}
                                       </div>
                                     )}
                                   </div>
