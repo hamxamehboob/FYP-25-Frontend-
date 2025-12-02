@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { FileQuestion, PenLine, ChevronsUpDown, Plus, List, Settings, Trash2, Sparkles, Target, Clock, Users, CheckCircle, XCircle } from 'lucide-react';
+import { FileQuestion, PenLine, ChevronsUpDown, Plus, List, Settings, Sparkles, Target, Clock, Users, CheckCircle, XCircle } from 'lucide-react';
+import PptxGenJS from 'pptxgenjs';
 
 interface QuizQuestion {
   question: string;
@@ -137,86 +138,169 @@ const QuizGenerator: React.FC = () => {
     setError(null);
   };
 
-  const exportAsText = () => {
+  const exportAsPowerPoint = async () => {
     if (!generatedQuiz) return;
-    
-    let content = `${generatedQuiz.subject.toUpperCase()} QUIZ\n`;
-    content += `Grade Level: ${generatedQuiz.gradeLevel} | Difficulty: ${generatedQuiz.difficultyLevel}\n`;
-    content += `Question Type: ${generatedQuiz.questionType}\n`;
-    if (addTimeLimits) {
-      content += `Time Limit: ${generatedQuiz.numberOfQuestions * 2} minutes\n`;
-    }
-    content += `\n${'='.repeat(60)}\n\n`;
 
+    const pptx = new PptxGenJS();
+    pptx.layout = 'LAYOUT_WIDE';
+    pptx.author = 'Smart Teach AI';
+    pptx.title = `${generatedQuiz.subject} Quiz`;
+
+    // Title Slide
+    const titleSlide = pptx.addSlide();
+    titleSlide.background = { color: '2563EB' };
+    titleSlide.addText(`${generatedQuiz.subject} Quiz`, {
+      x: 0.5, y: 2, w: 9, h: 1.5,
+      fontSize: 44, bold: true, color: 'FFFFFF',
+      align: 'center', valign: 'middle'
+    });
+    titleSlide.addText(`${generatedQuiz.gradeLevel} | ${generatedQuiz.difficultyLevel} | ${generatedQuiz.questionType}`, {
+      x: 0.5, y: 3.8, w: 9, h: 0.6,
+      fontSize: 20, color: 'DBEAFE',
+      align: 'center'
+    });
+    if (addTimeLimits) {
+      titleSlide.addText(`Time Limit: ${generatedQuiz.numberOfQuestions * 2} minutes`, {
+        x: 0.5, y: 4.5, w: 9, h: 0.4,
+        fontSize: 16, color: 'BFDBFE',
+        align: 'center'
+      });
+    }
+
+    // Question Slides
     generatedQuiz.questions.forEach((q, i) => {
-      content += `Question ${i + 1}:\n${q.question}\n\n`;
+      const questionSlide = pptx.addSlide();
       
+      // Question number and text
+      questionSlide.addText(`Question ${i + 1}`, {
+        x: 0.5, y: 0.4, w: 9, h: 0.5,
+        fontSize: 28, bold: true, color: '2563EB'
+      });
+      
+      questionSlide.addText(q.question, {
+        x: 0.5, y: 1.1, w: 9, h: 1.0,
+        fontSize: 18, color: '1F2937'
+      });
+
+      let yPos = 2.2;
+
+      // Options for multiple choice
       if (q.type === 'multiple-choice' && q.options) {
         q.options.forEach(opt => {
-          content += `${opt.label}) ${opt.text}\n`;
+          questionSlide.addText(`${opt.label}) ${opt.text}`, {
+            x: 1, y: yPos, w: 8, h: 0.4,
+            fontSize: 16, color: '374151'
+          });
+          yPos += 0.5;
         });
-        content += '\n';
       }
-      
+
+      // Answer section
       if (includeAnswers) {
-        content += `Correct Answer: ${q.correctAnswer}\n`;
+        questionSlide.addText(`Answer: ${q.correctAnswer}`, {
+          x: 0.5, y: yPos + 0.3, w: 9, h: 0.4,
+          fontSize: 16, bold: true, color: '059669',
+          fill: { color: 'D1FAE5' }
+        });
+        yPos += 0.8;
       }
-      
+
+      // Explanation
       if (includeExplanations && q.explanation) {
-        content += `Explanation: ${q.explanation}\n`;
+        questionSlide.addText('Explanation:', {
+          x: 0.5, y: yPos, w: 9, h: 0.3,
+          fontSize: 14, bold: true, color: '1F2937'
+        });
+        questionSlide.addText(q.explanation, {
+          x: 0.5, y: yPos + 0.35, w: 9, h: 1.5,
+          fontSize: 13, color: '4B5563', italic: true
+        });
       }
-      
-      content += `\n${'-'.repeat(60)}\n\n`;
     });
 
-    const blob = new Blob([content], { type: 'text/plain' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `${generatedQuiz.subject.replace(/\s+/g, '_')}_quiz.txt`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+    await pptx.writeFile({ fileName: `${generatedQuiz.subject.replace(/\s+/g, '_')}_quiz.pptx` });
   };
 
-  const exportAsStudentVersion = () => {
+  const exportAsStudentVersion = async () => {
     if (!generatedQuiz) return;
-    
-    let content = `${generatedQuiz.subject.toUpperCase()} QUIZ - STUDENT VERSION\n`;
-    content += `Name: _________________ Date: _________________\n`;
-    content += `Grade Level: ${generatedQuiz.gradeLevel} | Difficulty: ${generatedQuiz.difficultyLevel}\n`;
-    if (addTimeLimits) {
-      content += `Time Limit: ${generatedQuiz.numberOfQuestions * 2} minutes\n`;
-    }
-    content += `\n${'='.repeat(60)}\n\n`;
 
+    const pptx = new PptxGenJS();
+    pptx.layout = 'LAYOUT_WIDE';
+    pptx.author = 'Smart Teach AI';
+    pptx.title = `${generatedQuiz.subject} Quiz - Student Version`;
+
+    // Title Slide
+    const titleSlide = pptx.addSlide();
+    titleSlide.background = { color: '2563EB' };
+    titleSlide.addText(`${generatedQuiz.subject} Quiz`, {
+      x: 0.5, y: 1.8, w: 9, h: 1.2,
+      fontSize: 40, bold: true, color: 'FFFFFF',
+      align: 'center'
+    });
+    titleSlide.addText('Student Version', {
+      x: 0.5, y: 3.2, w: 9, h: 0.6,
+      fontSize: 24, color: 'FEF3C7',
+      align: 'center'
+    });
+    titleSlide.addText('Name: _________________ Date: _________________', {
+      x: 0.5, y: 4.2, w: 9, h: 0.4,
+      fontSize: 16, color: 'DBEAFE',
+      align: 'center'
+    });
+    if (addTimeLimits) {
+      titleSlide.addText(`Time Limit: ${generatedQuiz.numberOfQuestions * 2} minutes`, {
+        x: 0.5, y: 4.7, w: 9, h: 0.4,
+        fontSize: 16, color: 'BFDBFE',
+        align: 'center'
+      });
+    }
+
+    // Question Slides (without answers)
     generatedQuiz.questions.forEach((q, i) => {
-      content += `Question ${i + 1}:\n${q.question}\n\n`;
+      const questionSlide = pptx.addSlide();
       
+      questionSlide.addText(`Question ${i + 1}`, {
+        x: 0.5, y: 0.4, w: 9, h: 0.5,
+        fontSize: 28, bold: true, color: '2563EB'
+      });
+      
+      questionSlide.addText(q.question, {
+        x: 0.5, y: 1.1, w: 9, h: 1.0,
+        fontSize: 18, color: '1F2937'
+      });
+
+      let yPos = 2.2;
+
       if (q.type === 'multiple-choice' && q.options) {
         q.options.forEach(opt => {
-          content += `${opt.label}) ${opt.text}\n`;
+          questionSlide.addText(`${opt.label}) ${opt.text}`, {
+            x: 1, y: yPos, w: 8, h: 0.4,
+            fontSize: 16, color: '374151'
+          });
+          yPos += 0.5;
         });
-        content += '\nYour Answer: _____\n';
+        questionSlide.addText('Your Answer: _____', {
+          x: 0.5, y: yPos + 0.5, w: 9, h: 0.4,
+          fontSize: 16, bold: true, color: '059669'
+        });
       } else if (q.type === 'true-false') {
-        content += 'Your Answer: _____ (True/False)\n';
+        questionSlide.addText('Your Answer: _____ (True/False)', {
+          x: 0.5, y: yPos + 0.3, w: 9, h: 0.4,
+          fontSize: 16, bold: true, color: '059669'
+        });
       } else {
-        content += 'Your Answer:\n\n\n\n';
+        questionSlide.addText('Your Answer:', {
+          x: 0.5, y: yPos + 0.3, w: 9, h: 0.4,
+          fontSize: 16, bold: true, color: '059669'
+        });
+        questionSlide.addText('_'.repeat(80), {
+          x: 0.5, y: yPos + 0.8, w: 9, h: 2,
+          fontSize: 14, color: 'D1D5DB'
+        });
       }
-      
-      content += `\n${'-'.repeat(60)}\n\n`;
     });
 
-    const blob = new Blob([content], { type: 'text/plain' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `${generatedQuiz.subject.replace(/\s+/g, '_')}_quiz_student.txt`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+    await pptx.writeFile({ fileName: `${generatedQuiz.subject.replace(/\s+/g, '_')}_quiz_student.pptx` });
   };
   
   return (
@@ -653,10 +737,10 @@ const QuizGenerator: React.FC = () => {
                           className="p-3 border-2 border-gray-300 rounded-xl text-gray-700 hover:bg-gray-50 hover:border-gray-400 flex items-center justify-center font-medium transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
                           whileHover={{ scale: !generatedQuiz ? 1 : 1.05 }}
                           whileTap={{ scale: !generatedQuiz ? 1 : 0.95 }}
-                          onClick={exportAsText}
+                          onClick={exportAsPowerPoint}
                           disabled={!generatedQuiz}
                         >
-                          Download Quiz
+                          Download PowerPoint
                         </motion.button>
                         <motion.button 
                           className="p-3 border-2 border-gray-300 rounded-xl text-gray-700 hover:bg-gray-50 hover:border-gray-400 flex items-center justify-center font-medium transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
@@ -665,7 +749,7 @@ const QuizGenerator: React.FC = () => {
                           onClick={exportAsStudentVersion}
                           disabled={!generatedQuiz || !createStudentVersion}
                         >
-                          Student Version
+                          Student PowerPoint
                         </motion.button>
                       </div>
                       

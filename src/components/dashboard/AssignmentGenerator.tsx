@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { FileText, PenLine, BookOpen, Settings, Sparkles, Target, Clock, CheckCircle, XCircle, Download, Eye } from 'lucide-react';
+import { FileText, PenLine, BookOpen, Settings, Sparkles, Target, Clock, CheckCircle, XCircle, Download } from 'lucide-react';
+import PptxGenJS from 'pptxgenjs';
 
 interface GeneratedAssignment {
   title: string;
@@ -133,19 +134,120 @@ const AssignmentGenerator: React.FC = () => {
     setError(null);
   };
 
-  const downloadAssignment = () => {
+  const downloadAssignment = async () => {
     if (!generatedAssignment) return;
 
-    const content = generatedAssignment.fullContent;
-    const blob = new Blob([content], { type: 'text/plain' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `${generatedAssignment.title.replace(/\s+/g, '_')}.txt`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+    const pptx = new PptxGenJS();
+    
+    // Configure presentation
+    pptx.layout = 'LAYOUT_WIDE';
+    pptx.author = 'Smart Teach AI';
+    pptx.title = generatedAssignment.title;
+    
+    // Slide 1: Title Slide
+    const titleSlide = pptx.addSlide();
+    titleSlide.background = { color: '0F766E' }; // Teal color
+    titleSlide.addText(generatedAssignment.title, {
+      x: 0.5, y: 2, w: 9, h: 1.5,
+      fontSize: 44, bold: true, color: 'FFFFFF',
+      align: 'center', valign: 'middle'
+    });
+    titleSlide.addText(generatedAssignment.subject, {
+      x: 0.5, y: 3.8, w: 9, h: 0.6,
+      fontSize: 24, color: 'E0F2FE',
+      align: 'center'
+    });
+    titleSlide.addText(`${generatedAssignment.gradeLevel} | ${generatedAssignment.difficultyLevel} | ${generatedAssignment.assignmentType}`, {
+      x: 0.5, y: 4.5, w: 9, h: 0.4,
+      fontSize: 16, color: 'BAE6FD',
+      align: 'center'
+    });
+
+    // Slide 2: Overview
+    const overviewSlide = pptx.addSlide();
+    overviewSlide.addText('Assignment Overview', {
+      x: 0.5, y: 0.4, w: 9, h: 0.6,
+      fontSize: 32, bold: true, color: '0F766E'
+    });
+    overviewSlide.addText(generatedAssignment.overview, {
+      x: 0.5, y: 1.2, w: 9, h: 4,
+      fontSize: 16, color: '1F2937',
+      valign: 'top'
+    });
+
+    // Slide 3: Instructions
+    const instructionsSlide = pptx.addSlide();
+    instructionsSlide.addText('Instructions', {
+      x: 0.5, y: 0.4, w: 9, h: 0.6,
+      fontSize: 32, bold: true, color: '0F766E'
+    });
+    instructionsSlide.addText(generatedAssignment.instructions, {
+      x: 0.5, y: 1.2, w: 9, h: 4,
+      fontSize: 14, color: '1F2937',
+      valign: 'top'
+    });
+
+    // Questions Slides - 2-3 questions per slide
+    const questionsPerSlide = 3;
+    for (let i = 0; i < generatedAssignment.questions.length; i += questionsPerSlide) {
+      const questionsSlide = pptx.addSlide();
+      const slideQuestions = generatedAssignment.questions.slice(i, i + questionsPerSlide);
+      
+      questionsSlide.addText(`Questions ${i + 1}-${Math.min(i + questionsPerSlide, generatedAssignment.questions.length)}`, {
+        x: 0.5, y: 0.4, w: 9, h: 0.6,
+        fontSize: 32, bold: true, color: '0F766E'
+      });
+
+      let yPos = 1.3;
+      slideQuestions.forEach((q) => {
+        const questionText = `${q.number}. ${q.question}${q.points ? ` (${q.points} points)` : ''}`;
+        questionsSlide.addText(questionText, {
+          x: 0.5, y: yPos, w: 9, h: 1.0,
+          fontSize: 13, color: '1F2937',
+          bullet: false
+        });
+        yPos += 1.2;
+      });
+    }
+
+    // Slide: Grading Rubric
+    const rubricSlide = pptx.addSlide();
+    rubricSlide.addText('Grading Rubric', {
+      x: 0.5, y: 0.4, w: 9, h: 0.6,
+      fontSize: 32, bold: true, color: '0F766E'
+    });
+    rubricSlide.addText(generatedAssignment.gradingRubric, {
+      x: 0.5, y: 1.2, w: 9, h: 4,
+      fontSize: 14, color: '1F2937',
+      valign: 'top'
+    });
+
+    // Slide: Resources
+    const resourcesSlide = pptx.addSlide();
+    resourcesSlide.addText('Resources', {
+      x: 0.5, y: 0.4, w: 9, h: 0.6,
+      fontSize: 32, bold: true, color: '0F766E'
+    });
+    resourcesSlide.addText(generatedAssignment.resources, {
+      x: 0.5, y: 1.2, w: 9, h: 4,
+      fontSize: 14, color: '1F2937',
+      valign: 'top'
+    });
+
+    // Slide: Tips for Success
+    const tipsSlide = pptx.addSlide();
+    tipsSlide.addText('Tips for Success', {
+      x: 0.5, y: 0.4, w: 9, h: 0.6,
+      fontSize: 32, bold: true, color: '0F766E'
+    });
+    tipsSlide.addText(generatedAssignment.tips, {
+      x: 0.5, y: 1.2, w: 9, h: 4,
+      fontSize: 14, color: '1F2937',
+      valign: 'top'
+    });
+
+    // Generate and download
+    await pptx.writeFile({ fileName: `${generatedAssignment.title.replace(/\s+/g, '_')}.pptx` });
   };
   
   return (
