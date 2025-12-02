@@ -32,6 +32,12 @@ const QuizGenerator: React.FC = () => {
   const [progress, setProgress] = useState(0);
   const [generatedQuiz, setGeneratedQuiz] = useState<GeneratedQuiz | null>(null);
   const [error, setError] = useState<string | null>(null);
+  
+  // Export options state
+  const [includeAnswers, setIncludeAnswers] = useState(true);
+  const [includeExplanations, setIncludeExplanations] = useState(false);
+  const [createStudentVersion, setCreateStudentVersion] = useState(true);
+  const [addTimeLimits, setAddTimeLimits] = useState(false);
 
   const handleGenerate = async () => {
     if (!subject.trim()) {
@@ -106,6 +112,8 @@ const QuizGenerator: React.FC = () => {
       setTimeout(() => {
         setIsGenerating(false);
         setIsComplete(true);
+        // Auto-hide success toast after 5 seconds
+        setTimeout(() => setIsComplete(false), 5000);
       }, 500);
 
     } catch (err) {
@@ -126,6 +134,88 @@ const QuizGenerator: React.FC = () => {
     setProgress(0);
     setGeneratedQuiz(null);
     setError(null);
+  };
+
+  const exportAsText = () => {
+    if (!generatedQuiz) return;
+    
+    let content = `${generatedQuiz.subject.toUpperCase()} QUIZ\n`;
+    content += `Grade Level: ${generatedQuiz.gradeLevel} | Difficulty: ${generatedQuiz.difficultyLevel}\n`;
+    content += `Question Type: ${generatedQuiz.questionType}\n`;
+    if (addTimeLimits) {
+      content += `Time Limit: ${generatedQuiz.numberOfQuestions * 2} minutes\n`;
+    }
+    content += `\n${'='.repeat(60)}\n\n`;
+
+    generatedQuiz.questions.forEach((q, i) => {
+      content += `Question ${i + 1}:\n${q.question}\n\n`;
+      
+      if (q.type === 'multiple-choice' && q.options) {
+        q.options.forEach(opt => {
+          content += `${opt.label}) ${opt.text}\n`;
+        });
+        content += '\n';
+      }
+      
+      if (includeAnswers) {
+        content += `Correct Answer: ${q.correctAnswer}\n`;
+      }
+      
+      if (includeExplanations && q.explanation) {
+        content += `Explanation: ${q.explanation}\n`;
+      }
+      
+      content += `\n${'-'.repeat(60)}\n\n`;
+    });
+
+    const blob = new Blob([content], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${generatedQuiz.subject.replace(/\s+/g, '_')}_quiz.txt`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+
+  const exportAsStudentVersion = () => {
+    if (!generatedQuiz) return;
+    
+    let content = `${generatedQuiz.subject.toUpperCase()} QUIZ - STUDENT VERSION\n`;
+    content += `Name: _________________ Date: _________________\n`;
+    content += `Grade Level: ${generatedQuiz.gradeLevel} | Difficulty: ${generatedQuiz.difficultyLevel}\n`;
+    if (addTimeLimits) {
+      content += `Time Limit: ${generatedQuiz.numberOfQuestions * 2} minutes\n`;
+    }
+    content += `\n${'='.repeat(60)}\n\n`;
+
+    generatedQuiz.questions.forEach((q, i) => {
+      content += `Question ${i + 1}:\n${q.question}\n\n`;
+      
+      if (q.type === 'multiple-choice' && q.options) {
+        q.options.forEach(opt => {
+          content += `${opt.label}) ${opt.text}\n`;
+        });
+        content += '\nYour Answer: _____\n';
+      } else if (q.type === 'true-false') {
+        content += 'Your Answer: _____ (True/False)\n';
+      } else {
+        content += 'Your Answer:\n\n\n\n';
+      }
+      
+      content += `\n${'-'.repeat(60)}\n\n`;
+    });
+
+    const blob = new Blob([content], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${generatedQuiz.subject.replace(/\s+/g, '_')}_quiz_student.txt`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
   };
   
   return (
@@ -201,7 +291,7 @@ const QuizGenerator: React.FC = () => {
           )}
 
           <AnimatePresence mode="wait">
-            {!isGenerating && !isComplete ? (
+            {!isGenerating ? (
               <motion.div
                 key="form"
                 initial={{ opacity: 0, y: 20 }}
@@ -373,56 +463,90 @@ const QuizGenerator: React.FC = () => {
                       animate={{ opacity: 1, scale: 1 }}
                       transition={{ delay: 0.3 }}
                     >
-                      <div className="text-center py-8">
-                        <motion.div
-                          animate={{ 
-                            rotate: [0, 10, -10, 0],
-                            scale: [1, 1.1, 1]
-                          }}
-                          transition={{ 
-                            duration: 3, 
-                            repeat: Infinity,
-                            repeatType: "reverse"
-                          }}
-                        >
-                          <FileQuestion size={64} className="mx-auto text-gray-400 mb-6" />
-                        </motion.div>
-                        <h5 className="text-xl font-bold text-gray-900 mb-3">No Questions Yet</h5>
-                        <p className="text-gray-600 mb-8 text-lg">
-                          Configure your quiz settings and click "Generate Quiz" to create questions.
-                        </p>
-                        
-                        <div className="flex flex-col space-y-4 max-w-xs mx-auto">
-                          {[
-                            { type: 'Multiple Choice', color: 'blue' },
-                            { type: 'True/False', color: 'cyan' },
-                            { type: 'Short Answer', color: 'teal' }
-                          ].map((sample, index) => (
-                            <motion.div
-                              key={index}
-                              className="p-4 rounded-xl border-2 border-gray-300 bg-white flex items-center justify-between shadow-sm"
-                              initial={{ opacity: 0, x: -20 }}
-                              animate={{ opacity: 1, x: 0 }}
-                              transition={{ delay: 0.5 + (index * 0.1) }}
-                              whileHover={{ scale: 1.05 }}
-                            >
-                              <span className="text-gray-500 font-medium">{sample.type}</span>
-                              <span className={`text-xs bg-${sample.color}-100 text-${sample.color}-800 px-3 py-1 rounded-full font-medium`}>
-                                                                Sample
-                              </span>
-                            </motion.div>
-                          ))}
+                      {generatedQuiz && generatedQuiz.questions.length > 0 ? (
+                        <div>
+                          <div className="mb-6 flex items-center justify-between">
+                            <h5 className="text-lg font-bold text-gray-900">
+                              {generatedQuiz.questions.length} Questions Generated
+                            </h5>
+                            <span className="bg-green-100 text-green-800 text-sm font-medium px-3 py-1 rounded-full">
+                              Ready
+                            </span>
+                          </div>
+                          <div className="space-y-4 max-h-96 overflow-y-auto">
+                            {generatedQuiz.questions.map((q, index) => (
+                              <motion.div
+                                key={index}
+                                className="bg-white rounded-lg p-4 border border-gray-200 shadow-sm"
+                                initial={{ opacity: 0, x: -20 }}
+                                animate={{ opacity: 1, x: 0 }}
+                                transition={{ delay: index * 0.1 }}
+                              >
+                                <div className="flex items-start">
+                                  <span className="bg-blue-100 text-blue-800 text-xs font-bold px-2 py-1 rounded mr-3 flex-shrink-0">
+                                    Q{index + 1}
+                                  </span>
+                                  <div className="flex-1">
+                                    <p className="text-gray-800 text-sm font-medium mb-2">{q.question}</p>
+                                    {q.type === 'multiple-choice' && q.options && (
+                                      <div className="text-xs text-gray-500">
+                                        {q.options.length} options • Answer: {q.correctAnswer}
+                                      </div>
+                                    )}
+                                    {q.type === 'true-false' && (
+                                      <div className="text-xs text-gray-500">
+                                        Answer: {q.correctAnswer}
+                                      </div>
+                                    )}
+                                  </div>
+                                </div>
+                              </motion.div>
+                            ))}
+                          </div>
                         </div>
-                        
-                        <motion.button 
-                          className="mt-8 px-6 py-3 border-2 border-dashed border-gray-400 rounded-xl text-gray-600 flex items-center mx-auto hover:bg-gray-100 hover:border-gray-500 transition-all duration-300"
-                          whileHover={{ scale: 1.05 }}
-                          whileTap={{ scale: 0.95 }}
-                        >
-                          <Plus size={18} className="mr-2" />
-                          Add Custom Question
-                        </motion.button>
-                      </div>
+                      ) : (
+                        <div className="text-center py-8">
+                          <motion.div
+                            animate={{ 
+                              rotate: [0, 10, -10, 0],
+                              scale: [1, 1.1, 1]
+                            }}
+                            transition={{ 
+                              duration: 3, 
+                              repeat: Infinity,
+                              repeatType: "reverse"
+                            }}
+                          >
+                            <FileQuestion size={64} className="mx-auto text-gray-400 mb-6" />
+                          </motion.div>
+                          <h5 className="text-xl font-bold text-gray-900 mb-3">No Questions Yet</h5>
+                          <p className="text-gray-600 mb-8 text-lg">
+                            Configure your quiz settings and click "Generate Quiz" to create questions.
+                          </p>
+                          
+                          <div className="flex flex-col space-y-4 max-w-xs mx-auto">
+                            {[
+                              { type: 'Multiple Choice', color: 'blue' },
+                              { type: 'True/False', color: 'cyan' },
+                              { type: 'Short Answer', color: 'teal' }
+                            ].map((sample, index) => (
+                              <motion.div
+                                key={index}
+                                className="p-4 rounded-xl border-2 border-gray-300 bg-white flex items-center justify-between shadow-sm"
+                                initial={{ opacity: 0, x: -20 }}
+                                animate={{ opacity: 1, x: 0 }}
+                                transition={{ delay: 0.5 + (index * 0.1) }}
+                                whileHover={{ scale: 1.05 }}
+                              >
+                                <span className="text-gray-500 font-medium">{sample.type}</span>
+                                <span className={`text-xs bg-${sample.color}-100 text-${sample.color}-800 px-3 py-1 rounded-full font-medium`}>
+                                  Sample
+                                </span>
+                              </motion.div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
                     </motion.div>
                     
                     <motion.div 
@@ -437,48 +561,126 @@ const QuizGenerator: React.FC = () => {
                       </div>
                       
                       <div className="space-y-3 mb-6">
-                        {[
-                          { id: 'include-answers', label: 'Include answer key', icon: FileQuestion },
-                          { id: 'include-explanations', label: 'Include explanations', icon: PenLine },
-                          { id: 'student-version', label: 'Create student version', icon: Users },
-                          { id: 'time-limits', label: 'Add time limits', icon: Clock }
-                        ].map((option, index) => (
-                          <motion.div
-                            key={option.id}
-                            className="flex items-center p-3 bg-white rounded-lg hover:bg-blue-50 transition-all duration-300"
-                            initial={{ opacity: 0, x: -20 }}
-                            animate={{ opacity: 1, x: 0 }}
-                            transition={{ delay: 0.6 + (index * 0.1) }}
-                            whileHover={{ scale: 1.02 }}
-                          >
-                            <input type="checkbox" id={option.id} checked className="mr-3 w-5 h-5 text-blue-500" />
-                            <option.icon size={16} className="text-blue-500 mr-2" />
-                            <label htmlFor={option.id} className="font-medium text-gray-700">{option.label}</label>
-                          </motion.div>
-                        ))}
+                        <motion.div
+                          className="flex items-center p-3 bg-white rounded-lg hover:bg-blue-50 transition-all duration-300 cursor-pointer"
+                          initial={{ opacity: 0, x: -20 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          transition={{ delay: 0.6 }}
+                          whileHover={{ scale: 1.02 }}
+                          onClick={() => setIncludeAnswers(!includeAnswers)}
+                        >
+                          <input 
+                            type="checkbox" 
+                            id="include-answers" 
+                            checked={includeAnswers}
+                            onChange={(e) => setIncludeAnswers(e.target.checked)}
+                            className="mr-3 w-5 h-5 text-blue-500 cursor-pointer"
+                            onClick={(e) => e.stopPropagation()}
+                          />
+                          <FileQuestion size={16} className="text-blue-500 mr-2" />
+                          <label htmlFor="include-answers" className="font-medium text-gray-700 cursor-pointer flex-1">Include answer key</label>
+                        </motion.div>
+                        
+                        <motion.div
+                          className="flex items-center p-3 bg-white rounded-lg hover:bg-blue-50 transition-all duration-300 cursor-pointer"
+                          initial={{ opacity: 0, x: -20 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          transition={{ delay: 0.7 }}
+                          whileHover={{ scale: 1.02 }}
+                          onClick={() => setIncludeExplanations(!includeExplanations)}
+                        >
+                          <input 
+                            type="checkbox" 
+                            id="include-explanations" 
+                            checked={includeExplanations}
+                            onChange={(e) => setIncludeExplanations(e.target.checked)}
+                            className="mr-3 w-5 h-5 text-blue-500 cursor-pointer"
+                            onClick={(e) => e.stopPropagation()}
+                          />
+                          <PenLine size={16} className="text-blue-500 mr-2" />
+                          <label htmlFor="include-explanations" className="font-medium text-gray-700 cursor-pointer flex-1">Include explanations</label>
+                        </motion.div>
+                        
+                        <motion.div
+                          className="flex items-center p-3 bg-white rounded-lg hover:bg-blue-50 transition-all duration-300 cursor-pointer"
+                          initial={{ opacity: 0, x: -20 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          transition={{ delay: 0.8 }}
+                          whileHover={{ scale: 1.02 }}
+                          onClick={() => setCreateStudentVersion(!createStudentVersion)}
+                        >
+                          <input 
+                            type="checkbox" 
+                            id="student-version" 
+                            checked={createStudentVersion}
+                            onChange={(e) => setCreateStudentVersion(e.target.checked)}
+                            className="mr-3 w-5 h-5 text-blue-500 cursor-pointer"
+                            onClick={(e) => e.stopPropagation()}
+                          />
+                          <Users size={16} className="text-blue-500 mr-2" />
+                          <label htmlFor="student-version" className="font-medium text-gray-700 cursor-pointer flex-1">Create student version</label>
+                        </motion.div>
+                        
+                        <motion.div
+                          className="flex items-center p-3 bg-white rounded-lg hover:bg-blue-50 transition-all duration-300 cursor-pointer"
+                          initial={{ opacity: 0, x: -20 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          transition={{ delay: 0.9 }}
+                          whileHover={{ scale: 1.02 }}
+                          onClick={() => setAddTimeLimits(!addTimeLimits)}
+                        >
+                          <input 
+                            type="checkbox" 
+                            id="time-limits" 
+                            checked={addTimeLimits}
+                            onChange={(e) => setAddTimeLimits(e.target.checked)}
+                            className="mr-3 w-5 h-5 text-blue-500 cursor-pointer"
+                            onClick={(e) => e.stopPropagation()}
+                          />
+                          <Clock size={16} className="text-blue-500 mr-2" />
+                          <label htmlFor="time-limits" className="font-medium text-gray-700 cursor-pointer flex-1">Add time limits</label>
+                        </motion.div>
                       </div>
                       
                       <div className="grid grid-cols-2 gap-4">
                         <motion.button 
-                          className="p-3 border-2 border-gray-300 rounded-xl text-gray-700 hover:bg-gray-50 hover:border-gray-400 flex items-center justify-center font-medium transition-all duration-300"
-                          whileHover={{ scale: 1.05 }}
-                          whileTap={{ scale: 0.95 }}
+                          className="p-3 border-2 border-gray-300 rounded-xl text-gray-700 hover:bg-gray-50 hover:border-gray-400 flex items-center justify-center font-medium transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+                          whileHover={{ scale: !generatedQuiz ? 1 : 1.05 }}
+                          whileTap={{ scale: !generatedQuiz ? 1 : 0.95 }}
+                          onClick={exportAsText}
+                          disabled={!generatedQuiz}
                         >
-                          Export as PDF
+                          Download Quiz
                         </motion.button>
                         <motion.button 
-                          className="p-3 border-2 border-gray-300 rounded-xl text-gray-700 hover:bg-gray-50 hover:border-gray-400 flex items-center justify-center font-medium transition-all duration-300"
-                          whileHover={{ scale: 1.05 }}
-                          whileTap={{ scale: 0.95 }}
+                          className="p-3 border-2 border-gray-300 rounded-xl text-gray-700 hover:bg-gray-50 hover:border-gray-400 flex items-center justify-center font-medium transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+                          whileHover={{ scale: !generatedQuiz || !createStudentVersion ? 1 : 1.05 }}
+                          whileTap={{ scale: !generatedQuiz || !createStudentVersion ? 1 : 0.95 }}
+                          onClick={exportAsStudentVersion}
+                          disabled={!generatedQuiz || !createStudentVersion}
                         >
-                          Export as DOCX
+                          Student Version
                         </motion.button>
                       </div>
+                      
+                      {generatedQuiz && (
+                        <motion.button 
+                          className="mt-4 w-full p-3 bg-gradient-to-r from-blue-600 to-cyan-600 text-white rounded-xl hover:from-blue-700 hover:to-cyan-700 font-medium transition-all duration-300 flex items-center justify-center"
+                          initial={{ opacity: 0, y: 20 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          whileHover={{ scale: 1.02 }}
+                          whileTap={{ scale: 0.98 }}
+                          onClick={resetGenerator}
+                        >
+                          <Plus size={18} className="mr-2" />
+                          Create New Quiz
+                        </motion.button>
+                      )}
                     </motion.div>
                   </div>
                 </div>
               </motion.div>
-            ) : isGenerating ? (
+            ) : isGenerating && (
               <motion.div
                 key="generating"
                 className="text-center py-16"
@@ -512,170 +714,22 @@ const QuizGenerator: React.FC = () => {
                   </div>
                 </div>
               </motion.div>
-            ) : (
+            )}
+            {isComplete && generatedQuiz && (
               <motion.div
-                key="complete"
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.9 }}
+                className="fixed top-20 left-1/2 transform -translate-x-1/2 z-50"
+                initial={{ opacity: 0, y: -50 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -50 }}
                 transition={{ duration: 0.5 }}
               >
-                <div className="text-center mb-8">
-                  <motion.div
-                    className="w-24 h-24 rounded-full bg-gradient-to-r from-green-100 to-emerald-100 flex items-center justify-center mx-auto mb-8"
-                    initial={{ scale: 0 }}
-                    animate={{ scale: 1 }}
-                    transition={{ type: "spring", stiffness: 200, delay: 0.2 }}
-                  >
-                    <CheckCircle size={48} className="text-green-600" />
-                  </motion.div>
-                  <h4 className="text-2xl font-bold text-gray-900 mb-4">Quiz Generated Successfully!</h4>
-                  <p className="text-gray-600 mb-8 text-lg">
-                    Your customized quiz about "{generatedQuiz?.subject}" is ready with {generatedQuiz?.questions.length} questions.
-                  </p>
-                </div>
-
-                {/* Quiz Summary */}
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-4 max-w-4xl mx-auto mb-8">
-                  <motion.div
-                    className="p-4 bg-gradient-to-r from-blue-50 to-cyan-50 rounded-xl border border-blue-200 text-center"
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.3 }}
-                  >
-                    <div className="text-2xl font-bold text-blue-600 mb-1">{generatedQuiz?.questions.length}</div>
-                    <div className="text-sm text-blue-700">Questions</div>
-                  </motion.div>
-                  <motion.div
-                    className="p-4 bg-gradient-to-r from-cyan-50 to-teal-50 rounded-xl border border-cyan-200 text-center"
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.4 }}
-                  >
-                    <div className="text-2xl font-bold text-cyan-600 mb-1 capitalize">{generatedQuiz?.difficultyLevel}</div>
-                    <div className="text-sm text-cyan-700">Difficulty</div>
-                  </motion.div>
-                  <motion.div
-                    className="p-4 bg-gradient-to-r from-teal-50 to-green-50 rounded-xl border border-teal-200 text-center"
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.5 }}
-                  >
-                    <div className="text-2xl font-bold text-teal-600 mb-1 capitalize">{generatedQuiz?.questionType.replace('-', ' ')}</div>
-                    <div className="text-sm text-teal-700">Type</div>
-                  </motion.div>
-                  <motion.div
-                    className="p-4 bg-gradient-to-r from-purple-50 to-pink-50 rounded-xl border border-purple-200 text-center"
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.6 }}
-                  >
-                    <div className="text-2xl font-bold text-purple-600 mb-1 capitalize">{generatedQuiz?.gradeLevel}</div>
-                    <div className="text-sm text-purple-700">Level</div>
-                  </motion.div>
-                </div>
-
-                {/* Generated Questions */}
-                <div className="max-w-4xl mx-auto mb-8">
-                  <h5 className="text-xl font-bold text-gray-900 mb-6 flex items-center">
-                    <List size={20} className="mr-2 text-blue-600" />
-                    Generated Questions
-                  </h5>
-
-                  <div className="space-y-6">
-                    {generatedQuiz?.questions.map((question, index) => (
-                      <motion.div
-                        key={index}
-                        className="bg-white rounded-xl border border-gray-200 p-6 shadow-sm"
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.1 * index }}
-                      >
-                        <div className="flex items-start mb-4">
-                          <span className="bg-blue-100 text-blue-800 text-sm font-bold px-3 py-1 rounded-full mr-3">
-                            Q{index + 1}
-                          </span>
-                          <div className="flex-1">
-                            <p className="text-gray-900 font-medium mb-3">{question.question}</p>
-
-                            {question.type === 'multiple-choice' && question.options && (
-                              <div className="space-y-2 mb-3">
-                                {question.options.map((option) => (
-                                  <div
-                                    key={option.label}
-                                    className={`p-2 rounded-lg border ${
-                                      question.correctAnswer === option.label
-                                        ? 'bg-green-50 border-green-200 text-green-800'
-                                        : 'bg-gray-50 border-gray-200'
-                                    }`}
-                                  >
-                                    <span className="font-medium">{option.label})</span> {option.text}
-                                    {question.correctAnswer === option.label && (
-                                      <CheckCircle size={16} className="inline ml-2 text-green-600" />
-                                    )}
-                                  </div>
-                                ))}
-                              </div>
-                            )}
-
-                            {question.type === 'true-false' && (
-                              <div className="mb-3">
-                                <span className={`px-3 py-1 rounded-full text-sm font-medium ${
-                                  question.correctAnswer.toLowerCase() === 'true'
-                                    ? 'bg-green-100 text-green-800'
-                                    : 'bg-red-100 text-red-800'
-                                }`}>
-                                  Correct Answer: {question.correctAnswer}
-                                </span>
-                              </div>
-                            )}
-
-                            {(question.type === 'short-answer' || question.type === 'essay') && (
-                              <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-                                <p className="text-blue-800 text-sm">
-                                  <strong>Sample Answer:</strong> {question.correctAnswer}
-                                </p>
-                              </div>
-                            )}
-                          </div>
-                        </div>
-                      </motion.div>
-                    ))}
+                <div className="bg-gradient-to-r from-green-500 to-emerald-500 text-white px-6 py-4 rounded-xl shadow-2xl flex items-center space-x-3">
+                  <CheckCircle size={24} />
+                  <div>
+                    <p className="font-bold">Quiz Generated Successfully!</p>
+                    <p className="text-sm text-white/90">{generatedQuiz.questions.length} questions ready • Check preview and export options below</p>
                   </div>
                 </div>
-
-                <div className="flex justify-center space-x-4">
-                  <motion.button
-                    className="px-6 py-3 bg-gradient-to-r from-green-600 to-emerald-600 text-white rounded-xl hover:from-green-700 hover:to-emerald-700 font-semibold shadow-lg flex items-center"
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.95 }}
-                    onClick={() => {
-                      // Simple download functionality - could be enhanced
-                      const quizText = generatedQuiz?.questions.map((q, i) =>
-                        `Q${i + 1}: ${q.question}\n${q.correctAnswer ? `Answer: ${q.correctAnswer}` : ''}`
-                      ).join('\n\n');
-
-                      const blob = new Blob([quizText || ''], { type: 'text/plain' });
-                      const url = URL.createObjectURL(blob);
-                      const a = document.createElement('a');
-                      a.href = url;
-                      a.download = `${generatedQuiz?.subject}_quiz.txt`;
-                      a.click();
-                      URL.revokeObjectURL(url);
-                    }}
-                  >
-                    <FileQuestion size={16} className="mr-2" />
-                    Download Quiz
-                  </motion.button>
-                </div>
-
-                <motion.button
-                  className="mt-6 text-gray-600 hover:text-gray-800 underline font-medium block mx-auto"
-                  onClick={resetGenerator}
-                  whileHover={{ scale: 1.05 }}
-                >
-                  Create Another Quiz
-                </motion.button>
               </motion.div>
             )}
           </AnimatePresence>
