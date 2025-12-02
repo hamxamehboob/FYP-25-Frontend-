@@ -182,8 +182,8 @@ const QuizGenerator: React.FC = () => {
                 <Target size={16} className="mr-2" />
                 <span className="text-sm font-semibold uppercase tracking-wider opacity-90">Smart Assessment</span>
               </div>
-              <h1 className="text-3xl font-bold">Quiz & Assignment Generator</h1>
-              <p className="text-white/90 mt-1">Create customized quizzes, tests and assignments with AI assistance</p>
+              <h1 className="text-3xl font-bold">Quiz Generator</h1>
+              <p className="text-white/90 mt-1">Create customized quizzes and tests with AI assistance</p>
             </div>
           </div>
         </div>
