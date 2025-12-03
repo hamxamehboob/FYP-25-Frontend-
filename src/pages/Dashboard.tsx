@@ -185,9 +185,9 @@ const Dashboard: React.FC = () => {
                       : 'text-gray-700 hover:bg-gray-100'
                   }`}
                 >
-                  <tool.icon size={18} className="mr-2" />
-                  <span>{tool.name}</span>
-                  <ChevronRight size={16} className="ml-auto" />
+                  <tool.icon size={18} className="mr-2 flex-shrink-0" />
+                  <span className="truncate">{tool.name}</span>
+                  <ChevronRight size={16} className="ml-auto flex-shrink-0" />
                 </button>
               </li>
             ))}
