@@ -11,12 +11,20 @@ const PPTGenerator: React.FC = () => {
    const [textContent, setTextContent] = useState('');
    const [presentationTitle, setPresentationTitle] = useState('');
    const [targetAudience, setTargetAudience] = useState('High School (9-12)');
-   const [selectedTemplate, setSelectedTemplate] = useState('Modern Academic');
-   const [error, setError] = useState<string | null>(null);
-   const [generatedPresentation, setGeneratedPresentation] = useState<any>(null);
-   const fileInputRef = useRef<HTMLInputElement>(null);
-
-  const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+  const [selectedTemplate, setSelectedTemplate] = useState('Modern Academic');
+  const [error, setError] = useState<string | null>(null);
+  const [generatedPresentation, setGeneratedPresentation] = useState<any>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  
+  // Customization options
+  const [slideCount, setSlideCount] = useState(10);
+  const [contentDepth, setContentDepth] = useState('standard');
+  
+  // Advanced features
+  const [includeAnimations, setIncludeAnimations] = useState(true);
+  const [includeCharts, setIncludeCharts] = useState(false);
+  const [includeImages, setIncludeImages] = useState(true);
+  const [includeInteractive, setIncludeInteractive] = useState(false);  const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
       // Check for .doc files (not supported)
@@ -56,54 +64,11 @@ const PPTGenerator: React.FC = () => {
       try {
         const extractedText = await extractTextFromFile(file);
         setTextContent(extractedText);
-        
-        // Try to extract title from content
-        const detectedTitle = extractTitleFromContent(extractedText);
-        if (detectedTitle && !presentationTitle) {
-          setPresentationTitle(detectedTitle);
-        }
       } catch (err) {
         console.error('Text extraction error:', err);
         setError(err instanceof Error ? err.message : 'Failed to extract text from file');
       }
     }
-  };
-
-  const extractTitleFromContent = (content: string): string => {
-    // Try to find title patterns
-    const lines = content.split('\n').filter(line => line.trim().length > 0);
-    
-    if (lines.length === 0) return '';
-    
-    // Check for common title patterns with capturing group
-    const titlePatterns = [
-      /(?:sample\s+)?(?:lesson\s+)?(?:presentation\s+)?title[:\s]+(.+)/i,
-      /(?:sample\s+)?(?:lesson\s+)?presentation[:\s]+(.+)/i,
-      /(?:sample\s+)?(?:lesson\s+)?topic[:\s]+(.+)/i,
-      /(?:sample\s+)?(?:lesson\s+)?subject[:\s]+(.+)/i,
-      /(?:sample\s+)?lesson[:\s]+(.+)/i,
-    ];
-    
-    // Check first few lines for title patterns
-    for (let i = 0; i < Math.min(5, lines.length); i++) {
-      const line = lines[i].trim();
-      
-      // Check against patterns
-      for (const pattern of titlePatterns) {
-        const match = line.match(pattern);
-        if (match && match[1]) {
-          return match[1].trim();
-        }
-      }
-    }
-    
-    // If no pattern found, use first non-empty line if it's not too long (likely a title)
-    const firstLine = lines[0].trim();
-    if (firstLine.length > 5 && firstLine.length < 100 && !firstLine.endsWith('.')) {
-      return firstLine;
-    }
-    
-    return '';
   };
 
   const extractTextFromFile = async (file: File): Promise<string> => {
@@ -146,16 +111,37 @@ const PPTGenerator: React.FC = () => {
       return;
     }
 
+    if (textContent.trim().length < 50) {
+      setError('Content too short. Please provide at least 50 characters for presentation generation.');
+      return;
+    }
+
     setIsGenerating(true);
     setProgress(0);
     setError(null);
 
     try {
+      // Map template name to backend ID
+      const templateMap: { [key: string]: string } = {
+        'Modern Academic': 'modern_academic',
+        'Creative Colorful': 'creative_colorful',
+        'Professional Clean': 'professional_clean',
+        'Science & Tech': 'science_&_tech',
+        'Minimalist': 'minimalist',
+        'Educational Fun': 'educational_fun'
+      };
+      
+      const templateId = templateMap[selectedTemplate] || 'modern_academic';
+
       const requestBody = JSON.stringify({
         content: textContent,
         title: presentationTitle || 'Generated Presentation',
         audience: targetAudience,
-        template: selectedTemplate.toLowerCase().replace(/\s+/g, '_')
+        template: templateId,
+        slideCount: slideCount,
+        contentDepth: contentDepth,
+        includeImages: includeImages,
+        includeCharts: includeCharts
       });
       const headers = { 'Content-Type': 'application/json' };
       const endpoint = '/api/ppt/generate-from-text';
@@ -200,10 +186,25 @@ const PPTGenerator: React.FC = () => {
     setPresentationTitle('');
     setTargetAudience('High School (9-12)');
     setSelectedTemplate('Modern Academic');
+    setSlideCount(10);
+    setContentDepth('standard');
+    setIncludeAnimations(true);
+    setIncludeCharts(false);
+    setIncludeImages(true);
+    setIncludeInteractive(false);
     setError(null);
     setGeneratedPresentation(null);
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
+    }
+  };
+
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    // Also scroll the main container if it exists
+    const mainContainer = document.querySelector('.p-6.min-h-screen');
+    if (mainContainer) {
+      mainContainer.scrollTop = 0;
     }
   };
 
@@ -297,21 +298,21 @@ const PPTGenerator: React.FC = () => {
             isActive={activeTab === 'upload'} 
             icon={Upload} 
             label="Upload Content" 
-            onClick={() => setActiveTab('upload')}
+            onClick={() => { scrollToTop(); setActiveTab('upload'); }}
             gradient="from-indigo-500 to-purple-500"
           />
           <TabButton 
             isActive={activeTab === 'templates'} 
             icon={Layers} 
             label="Choose Template" 
-            onClick={() => setActiveTab('templates')}
+            onClick={() => { scrollToTop(); setActiveTab('templates'); }}
             gradient="from-purple-500 to-pink-500"
           />
           <TabButton 
             isActive={activeTab === 'preview'} 
             icon={Monitor} 
             label="Preview & Generate" 
-            onClick={() => setActiveTab('preview')}
+            onClick={() => { scrollToTop(); setActiveTab('preview'); }}
             gradient="from-pink-500 to-rose-500"
           />
         </div>
@@ -380,24 +381,20 @@ const PPTGenerator: React.FC = () => {
                   <h4 className="font-semibold mb-4 text-gray-800">
                     {uploadedFile ? 'Extracted Content (editable)' : 'Or paste your content directly'}
                   </h4>
-                  <motion.textarea
-                    className="w-full p-4 border-2 border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-300 h-32"
-                    placeholder="Paste your lesson content, notes, or outline here..."
-                    value={textContent}
-                    onChange={(e) => {
-                      const newContent = e.target.value;
-                      setTextContent(newContent);
-                      
-                      // Auto-detect title when user pastes content and title is empty
-                      if (!presentationTitle && newContent.length > 20) {
-                        const detectedTitle = extractTitleFromContent(newContent);
-                        if (detectedTitle) {
-                          setPresentationTitle(detectedTitle);
-                        }
-                      }
-                    }}
-                    whileFocus={{ scale: 1.02 }}
-                  />
+                  <div className="relative">
+                    <motion.textarea
+                      className="w-full p-4 border-2 border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-300 h-32"
+                      placeholder="Paste your lesson content, notes, or outline here..."
+                      value={textContent}
+                      onChange={(e) => setTextContent(e.target.value)}
+                      whileFocus={{ scale: 1.02 }}
+                    />
+                    <div className="absolute bottom-2 right-3 text-xs text-gray-500 bg-white px-2 py-1 rounded">
+                      {textContent.length} characters {textContent.length < 50 && textContent.length > 0 && (
+                        <span className="text-orange-500">(min. 50)</span>
+                      )}
+                    </div>
+                  </div>
                   {uploadedFile && textContent && (
                     <p className="text-sm text-green-600 mt-2 flex items-center">
                       <CheckCircle2 size={16} className="mr-1" />
@@ -488,7 +485,19 @@ const PPTGenerator: React.FC = () => {
                 <div className="mt-8 flex justify-end">
                   <motion.button
                     className="px-8 py-3 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-xl hover:from-indigo-700 hover:to-purple-700 font-semibold shadow-lg flex items-center"
-                    onClick={() => setActiveTab('templates')}
+                    onClick={() => {
+                      if (!textContent.trim()) {
+                        setError('Please upload a file or enter text content before proceeding.');
+                        return;
+                      }
+                      if (textContent.trim().length < 50) {
+                        setError('Content too short. Please provide at least 50 characters for presentation generation.');
+                        return;
+                      }
+                      setError(null);
+                      scrollToTop();
+                      setActiveTab('templates');
+                    }}
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
                   >
@@ -574,28 +583,19 @@ const PPTGenerator: React.FC = () => {
                       transition={{ type: "spring", stiffness: 300 }}
                     >
                       <h5 className="font-medium mb-4 flex items-center">
-                        <Palette size={16} className="mr-2 text-purple-500" />
-                        Color Scheme
+                        <Layers size={16} className="mr-2 text-purple-500" />
+                        Number of Slides
                       </h5>
-                      <div className="grid grid-cols-4 gap-3">
-                        {[
-                          'bg-blue-500',
-                          'bg-purple-500',
-                          'bg-green-500',
-                          'bg-red-500',
-                          'bg-yellow-500',
-                          'bg-indigo-500',
-                          'bg-pink-500',
-                          'bg-gray-500'
-                        ].map((color, index) => (
-                          <motion.div
-                            key={index}
-                            className={`w-8 h-8 rounded-full ${color} cursor-pointer border-2 border-gray-200 hover:border-gray-400`}
-                            whileHover={{ scale: 1.2 }}
-                            whileTap={{ scale: 0.9 }}
-                          />
-                        ))}
-                      </div>
+                      <select 
+                        value={slideCount}
+                        onChange={(e) => setSlideCount(Number(e.target.value))}
+                        className="w-full p-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all duration-300"
+                      >
+                        <option value={5}>5 slides</option>
+                        <option value={10}>10 slides</option>
+                        <option value={15}>15 slides</option>
+                        <option value={20}>20 slides</option>
+                      </select>
                     </motion.div>
                     
                     <motion.div
@@ -605,22 +605,17 @@ const PPTGenerator: React.FC = () => {
                     >
                       <h5 className="font-medium mb-4 flex items-center">
                         <Settings size={16} className="mr-2 text-purple-500" />
-                        Layout Options
+                        Content Depth
                       </h5>
-                      <div className="space-y-3">
-                        <div className="flex items-center">
-                          <input type="radio" id="layout1" name="layout" defaultChecked className="mr-2" />
-                          <label htmlFor="layout1" className="text-sm">Title + Content</label>
-                        </div>
-                        <div className="flex items-center">
-                          <input type="radio" id="layout2" name="layout" className="mr-2" />
-                          <label htmlFor="layout2" className="text-sm">Two Column</label>
-                        </div>
-                        <div className="flex items-center">
-                          <input type="radio" id="layout3" name="layout" className="mr-2" />
-                          <label htmlFor="layout3" className="text-sm">Image Focus</label>
-                        </div>
-                      </div>
+                      <select 
+                        value={contentDepth}
+                        onChange={(e) => setContentDepth(e.target.value)}
+                        className="w-full p-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all duration-300"
+                      >
+                        <option value="overview">Overview - Key points only</option>
+                        <option value="standard">Standard - Balanced detail</option>
+                        <option value="detailed">Detailed - Comprehensive coverage</option>
+                      </select>
                     </motion.div>
                   </div>
                 </div>
@@ -628,32 +623,83 @@ const PPTGenerator: React.FC = () => {
                 <div className="mb-8">
                   <h4 className="font-semibold mb-4 text-gray-800">Advanced Features</h4>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {[
-                      { id: 'animations', label: 'Add slide animations and transitions', icon: Zap },
-                      { id: 'charts', label: 'Auto-generate charts from data', icon: FileText },
-                      { id: 'images', label: 'AI-suggested relevant images', icon: Eye },
-                      { id: 'interactive', label: 'Interactive elements and quizzes', icon: Sparkles }
-                    ].map((feature, index) => (
-                      <motion.div
-                        key={feature.id}
-                        className="flex items-center p-4 bg-white rounded-xl border border-gray-200 hover:border-purple-300 transition-all duration-300"
-                        whileHover={{ scale: 1.02 }}
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: index * 0.1 }}
-                      >
-                        <input type="checkbox" id={feature.id} defaultChecked className="mr-3 w-5 h-5 text-purple-500" />
-                        <feature.icon size={16} className="text-purple-500 mr-2" />
-                        <label htmlFor={feature.id} className="font-medium text-gray-700">{feature.label}</label>
-                      </motion.div>
-                    ))}
+                    <motion.div
+                      className="flex items-center p-4 bg-white rounded-xl border border-gray-200 hover:border-purple-300 transition-all duration-300"
+                      whileHover={{ scale: 1.02 }}
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                    >
+                      <input 
+                        type="checkbox" 
+                        id="animations" 
+                        checked={includeAnimations}
+                        onChange={(e) => setIncludeAnimations(e.target.checked)}
+                        className="mr-3 w-5 h-5 text-purple-500" 
+                      />
+                      <Zap size={16} className="text-purple-500 mr-2" />
+                      <label htmlFor="animations" className="font-medium text-gray-700 cursor-pointer">Add slide animations and transitions</label>
+                    </motion.div>
+                    
+                    <motion.div
+                      className="flex items-center p-4 bg-white rounded-xl border border-gray-200 hover:border-purple-300 transition-all duration-300"
+                      whileHover={{ scale: 1.02 }}
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: 0.1 }}
+                    >
+                      <input 
+                        type="checkbox" 
+                        id="charts" 
+                        checked={includeCharts}
+                        onChange={(e) => setIncludeCharts(e.target.checked)}
+                        className="mr-3 w-5 h-5 text-purple-500" 
+                      />
+                      <FileText size={16} className="text-purple-500 mr-2" />
+                      <label htmlFor="charts" className="font-medium text-gray-700 cursor-pointer">Auto-generate charts from data</label>
+                    </motion.div>
+                    
+                    <motion.div
+                      className="flex items-center p-4 bg-white rounded-xl border border-gray-200 hover:border-purple-300 transition-all duration-300"
+                      whileHover={{ scale: 1.02 }}
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: 0.2 }}
+                    >
+                      <input 
+                        type="checkbox" 
+                        id="images" 
+                        checked={includeImages}
+                        onChange={(e) => setIncludeImages(e.target.checked)}
+                        className="mr-3 w-5 h-5 text-purple-500" 
+                      />
+                      <Eye size={16} className="text-purple-500 mr-2" />
+                      <label htmlFor="images" className="font-medium text-gray-700 cursor-pointer">AI-suggested relevant images</label>
+                    </motion.div>
+                    
+                    <motion.div
+                      className="flex items-center p-4 bg-white rounded-xl border border-gray-200 hover:border-purple-300 transition-all duration-300"
+                      whileHover={{ scale: 1.02 }}
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: 0.3 }}
+                    >
+                      <input 
+                        type="checkbox" 
+                        id="interactive" 
+                        checked={includeInteractive}
+                        onChange={(e) => setIncludeInteractive(e.target.checked)}
+                        className="mr-3 w-5 h-5 text-purple-500" 
+                      />
+                      <Sparkles size={16} className="text-purple-500 mr-2" />
+                      <label htmlFor="interactive" className="font-medium text-gray-700 cursor-pointer">Interactive elements and quizzes</label>
+                    </motion.div>
                   </div>
                 </div>
                 
                 <div className="flex justify-between">
                   <motion.button 
                     className="px-6 py-3 border-2 border-gray-300 rounded-xl hover:bg-gray-50 font-medium transition-all duration-300"
-                    onClick={() => setActiveTab('upload')}
+                    onClick={() => { scrollToTop(); setActiveTab('upload'); }}
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
                   >
@@ -661,7 +707,7 @@ const PPTGenerator: React.FC = () => {
                   </motion.button>
                   <motion.button 
                     className="px-8 py-3 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-xl hover:from-purple-700 hover:to-pink-700 font-semibold shadow-lg flex items-center"
-                    onClick={() => setActiveTab('preview')}
+                    onClick={() => { scrollToTop(); setActiveTab('preview'); }}
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
                   >
@@ -723,34 +769,7 @@ const PPTGenerator: React.FC = () => {
                       </motion.div>
                     </div>
                     
-                    <div className="mb-8">
-                      <h4 className="font-semibold mb-4 text-gray-800">AI Generation Settings</h4>
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <motion.div
-                          whileHover={{ scale: 1.02 }}
-                          transition={{ type: "spring", stiffness: 300 }}
-                        >
-                          <label className="block text-sm font-medium text-gray-700 mb-2">Content Depth</label>
-                          <select className="w-full p-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-pink-500 focus:border-transparent transition-all duration-300">
-                            <option>Overview - Key points only</option>
-                            <option>Standard - Balanced detail</option>
-                            <option>Detailed - Comprehensive coverage</option>
-                          </select>
-                        </motion.div>
-                        <motion.div
-                          whileHover={{ scale: 1.02 }}
-                          transition={{ type: "spring", stiffness: 300 }}
-                        >
-                          <label className="block text-sm font-medium text-gray-700 mb-2">Slide Count</label>
-                          <select className="w-full p-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-pink-500 focus:border-transparent transition-all duration-300">
-                            <option>Auto-detect optimal count</option>
-                            <option>10 slides maximum</option>
-                            <option>15 slides maximum</option>
-                            <option>20 slides maximum</option>
-                          </select>
-                        </motion.div>
-                      </div>
-                    </div>
+
                     
                     <div className="mb-8">
                       <h4 className="font-semibold mb-4 text-gray-800">Preview Structure</h4>
@@ -781,7 +800,7 @@ const PPTGenerator: React.FC = () => {
                           whileHover={{ scale: 1.02 }}
                         >
                           <div className="w-8 h-8 rounded-full bg-gradient-to-r from-pink-500 to-rose-500 text-white flex items-center justify-center text-sm font-bold mr-4">
-                            2-9
+                            2-{slideCount - 1}
                           </div>
                           <div className="flex-1">
                             <h5 className="font-medium text-gray-900">Content Slides</h5>
@@ -800,7 +819,7 @@ const PPTGenerator: React.FC = () => {
                           whileHover={{ scale: 1.02 }}
                         >
                           <div className="w-8 h-8 rounded-full bg-gradient-to-r from-pink-500 to-rose-500 text-white flex items-center justify-center text-sm font-bold mr-4">
-                            10
+                            {slideCount}
                           </div>
                           <div className="flex-1">
                             <h5 className="font-medium text-gray-900">Summary & Conclusion</h5>
@@ -826,7 +845,7 @@ const PPTGenerator: React.FC = () => {
                     <div className="flex justify-between">
                       <motion.button 
                         className="px-6 py-3 border-2 border-gray-300 rounded-xl hover:bg-gray-50 font-medium transition-all duration-300"
-                        onClick={() => setActiveTab('templates')}
+                        onClick={() => { scrollToTop(); setActiveTab('templates'); }}
                         whileHover={{ scale: 1.05 }}
                         whileTap={{ scale: 0.95 }}
                       >
@@ -922,53 +941,40 @@ const PPTGenerator: React.FC = () => {
                     <div className="mb-8">
                       <h5 className="font-semibold mb-4 text-gray-800">Generated Presentation Details</h5>
                       <motion.div
-                        className="bg-gradient-to-r from-green-50 to-emerald-50 p-6 rounded-2xl border border-green-200 max-w-2xl mx-auto"
+                        className="bg-gradient-to-r from-green-50 to-emerald-50 p-6 rounded-2xl border border-green-200 max-w-4xl mx-auto"
                         whileHover={{ scale: 1.02 }}
                         transition={{ type: "spring", stiffness: 300 }}
                       >
-                        <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
-                          <div>
-                            <div className="text-3xl font-bold text-green-600">
+                        <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+                          <div className="text-center">
+                            <div className="text-3xl font-bold text-green-600 mb-2">
                               {generatedPresentation?.slideCount || 10}
                             </div>
-                            <div className="text-sm text-green-700">Total Slides</div>
+                            <div className="text-sm text-green-700 font-medium">Total Slides</div>
                           </div>
-                          <div>
-                            <div className="text-3xl font-bold text-emerald-600">
+                          <div className="text-center">
+                            <div className="text-xl font-bold text-emerald-600 mb-2 break-words px-2">
                               {selectedTemplate}
                             </div>
-                            <div className="text-sm text-emerald-700">Template</div>
+                            <div className="text-sm text-emerald-700 font-medium">Template</div>
                           </div>
-                          <div>
-                            <div className="text-3xl font-bold text-teal-600">
-                              {targetAudience.split(' ')[0]}
+                          <div className="text-center">
+                            <div className="text-lg font-bold text-teal-600 mb-2 break-words px-2">
+                              {targetAudience}
                             </div>
-                            <div className="text-sm text-teal-700">Audience</div>
+                            <div className="text-sm text-teal-700 font-medium">Audience</div>
                           </div>
-                          <div>
-                            <div className="text-3xl font-bold text-blue-600">
+                          <div className="text-center">
+                            <div className="text-3xl font-bold text-blue-600 mb-2">
                               ✓
                             </div>
-                            <div className="text-sm text-blue-700">Ready to Use</div>
+                            <div className="text-sm text-blue-700 font-medium">Ready to Use</div>
                           </div>
                         </div>
                       </motion.div>
                     </div>
                     
                     <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-                      <motion.button
-                        className="px-8 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-xl hover:from-blue-700 hover:to-indigo-700 font-semibold shadow-lg flex items-center"
-                        whileHover={{ scale: 1.05 }}
-                        whileTap={{ scale: 0.95 }}
-                        onClick={() => {
-                          if (generatedPresentation?.preview_url) {
-                            window.open(generatedPresentation.preview_url, '_blank');
-                          }
-                        }}
-                      >
-                        <Eye size={16} className="mr-2" />
-                        Preview Slides
-                      </motion.button>
                       <motion.button
                         className="px-8 py-3 bg-gradient-to-r from-green-600 to-emerald-600 text-white rounded-xl hover:from-green-700 hover:to-emerald-700 font-semibold shadow-lg flex items-center"
                         whileHover={{ scale: 1.05 }}
@@ -982,7 +988,7 @@ const PPTGenerator: React.FC = () => {
                                 const url = window.URL.createObjectURL(blob);
                                 const a = document.createElement('a');
                                 a.href = url;
-                                a.download = `presentation_${generatedPresentation.id}.pptx`;
+                                a.download = `${presentationTitle.replace(/[^a-z0-9]/gi, '_').toLowerCase() || 'presentation'}.pptx`;
                                 document.body.appendChild(a);
                                 a.click();
                                 window.URL.revokeObjectURL(url);
@@ -999,64 +1005,6 @@ const PPTGenerator: React.FC = () => {
                         <Download size={16} className="mr-2" />
                         Download PPT
                       </motion.button>
-                    </div>
-                    
-                    <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-4 max-w-2xl mx-auto">
-                      <motion.div
-                        className="p-4 bg-white rounded-xl border border-gray-200 shadow-sm"
-                        whileHover={{ scale: 1.02 }}
-                        transition={{ type: "spring", stiffness: 300 }}
-                      >
-                        <div className="flex items-center mb-3">
-                          <FileText size={18} className="text-purple-600 mr-2" />
-                          <h6 className="font-medium">Export Options</h6>
-                        </div>
-                        <div className="space-y-2 text-sm text-gray-600">
-                          <div className="flex items-center">
-                            <input type="checkbox" defaultChecked className="mr-2" />
-                            <span>PowerPoint (.pptx)</span>
-                          </div>
-                          <div className="flex items-center">
-                            <input type="checkbox" className="mr-2" />
-                            <span>PDF Document</span>
-                          </div>
-                          <div className="flex items-center">
-                            <input type="checkbox" className="mr-2" />
-                            <span>Google Slides</span>
-                          </div>
-                        </div>
-                      </motion.div>
-                      
-                      <motion.div
-                        className="p-4 bg-white rounded-xl border border-gray-200 shadow-sm"
-                        whileHover={{ scale: 1.02 }}
-                        transition={{ type: "spring", stiffness: 300 }}
-                      >
-                        <div className="flex items-center mb-3">
-                          <Settings size={18} className="text-purple-600 mr-2" />
-                          <h6 className="font-medium">Additional Actions</h6>
-                        </div>
-                        <div className="space-y-2">
-                          <motion.button 
-                            className="w-full text-left text-sm text-gray-600 hover:text-purple-600 transition-colors"
-                            whileHover={{ x: 5 }}
-                          >
-                            Edit slides manually
-                          </motion.button>
-                          <motion.button 
-                            className="w-full text-left text-sm text-gray-600 hover:text-purple-600 transition-colors"
-                            whileHover={{ x: 5 }}
-                          >
-                            Generate speaker notes
-                          </motion.button>
-                          <motion.button 
-                            className="w-full text-left text-sm text-gray-600 hover:text-purple-600 transition-colors"
-                            whileHover={{ x: 5 }}
-                          >
-                            Create handout version
-                          </motion.button>
-                        </div>
-                      </motion.div>
                     </div>
                     
                     <div className="mt-8">

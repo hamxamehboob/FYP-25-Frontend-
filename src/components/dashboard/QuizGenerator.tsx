@@ -45,11 +45,13 @@ const QuizGenerator: React.FC = () => {
   const handleGenerate = async () => {
     if (!subject.trim()) {
       setError('Please enter a subject/topic');
+      // Scroll to top to show error message
+      window.scrollTo({ top: 0, behavior: 'instant' });
       return;
     }
 
     // Scroll to top immediately when generation starts
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: 'instant' });
     
     setIsGenerating(true);
     setProgress(0);
@@ -130,6 +132,8 @@ const QuizGenerator: React.FC = () => {
       setError(err instanceof Error ? err.message : 'An unexpected error occurred');
       setIsGenerating(false);
       setProgress(0);
+      // Scroll to top to show error message
+      window.scrollTo({ top: 0, behavior: 'instant' });
     }
   };
 
