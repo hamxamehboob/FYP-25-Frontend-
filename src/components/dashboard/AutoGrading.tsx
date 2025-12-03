@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Upload, FileText, Download, Sparkles, GraduationCap, CheckCircle2, RefreshCw, Info, Target, Eye, AlertCircle } from 'lucide-react';
 
@@ -59,10 +59,18 @@ const AutoGrading: React.FC = () => {
     csv: false
   });
   const resultsRef = React.useRef<HTMLDivElement>(null);
+  const errorRef = React.useRef<HTMLDivElement>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [isDraggingRubric, setIsDraggingRubric] = useState(false);
   const fileInputRef = React.useRef<HTMLInputElement>(null);
   const rubricInputRef = React.useRef<HTMLInputElement>(null);
+
+  // Scroll to error when it appears
+  useEffect(() => {
+    if (error && errorRef.current) {
+      errorRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }, [error]);
 
   const extractTextFromFile = async (file: File): Promise<string> => {
     // For .txt files, read directly in browser
@@ -188,6 +196,16 @@ const AutoGrading: React.FC = () => {
     if (files && files.length > 0) {
       handleFileUpload(files[0], type);
     }
+  };
+
+  const handleNextToRubric = () => {
+    if (!studentAnswers.trim()) {
+      setError('Please provide student answers before proceeding to set rubric');
+      return;
+    }
+
+    setError(null);
+    setActiveTab('rubric');
   };
 
   const handleGrade = async () => {
@@ -561,6 +579,18 @@ ${exportData.improvements.map(i => `• ${i}`).join('\n')}
                 <p className="text-gray-600 mb-8 text-lg">
                   Upload student answer sheets or assignments to evaluate and grade automatically.
                 </p>
+
+                {error && (
+                  <motion.div
+                    ref={errorRef}
+                    initial={{ opacity: 0, y: -20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="mb-6 p-4 bg-red-50 border border-red-200 rounded-xl flex items-center"
+                  >
+                    <AlertCircle size={20} className="text-red-500 mr-3" />
+                    <span className="text-red-700 font-medium">{error}</span>
+                  </motion.div>
+                )}
                 
                 <input
                   ref={fileInputRef}
@@ -689,9 +719,9 @@ ${exportData.improvements.map(i => `• ${i}`).join('\n')}
                 </motion.div>
                 
                 <div className="mt-8 flex justify-end">
-                  <motion.button 
+                  <motion.button
                     className="px-8 py-3 bg-gradient-to-r from-violet-600 to-purple-600 text-white rounded-xl hover:from-violet-700 hover:to-purple-700 font-semibold shadow-lg flex items-center"
-                    onClick={() => setActiveTab('rubric')}
+                    onClick={handleNextToRubric}
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
                   >

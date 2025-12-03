@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Upload, Layers, Monitor, FileText, Download, Eye, Sparkles, Zap, Presentation, Palette, Settings, CheckCircle2, RefreshCw, Info, AlertCircle } from 'lucide-react';
 
@@ -14,8 +14,16 @@ const PPTGenerator: React.FC = () => {
   const [selectedTemplate, setSelectedTemplate] = useState('Modern Academic');
   const [error, setError] = useState<string | null>(null);
   const [generatedPresentation, setGeneratedPresentation] = useState<any>(null);
+  const errorRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  
+
+  // Scroll to error when it appears
+  useEffect(() => {
+    if (error && errorRef.current) {
+      errorRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }, [error]);
+
   // Customization options
   const [slideCount, setSlideCount] = useState(10);
   const [contentDepth, setContentDepth] = useState('standard');
@@ -337,6 +345,18 @@ const PPTGenerator: React.FC = () => {
                 <p className="text-gray-600 mb-8 text-lg">
                   Upload your lesson content as a document, or paste text directly to create your presentation.
                 </p>
+
+                {error && (
+                  <motion.div
+                    ref={errorRef}
+                    initial={{ opacity: 0, y: -20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="mb-6 p-4 bg-red-50 border border-red-200 rounded-xl flex items-center"
+                  >
+                    <AlertCircle size={20} className="text-red-500 mr-3" />
+                    <span className="text-red-700 font-medium">{error}</span>
+                  </motion.div>
+                )}
                 
                 <motion.div
                   className="border-4 border-dashed border-indigo-300 rounded-2xl p-12 text-center bg-gradient-to-br from-indigo-50 to-purple-50 hover:from-indigo-100 hover:to-purple-100 transition-all duration-300 cursor-pointer"
@@ -471,16 +491,6 @@ const PPTGenerator: React.FC = () => {
                   </div>
                 </motion.div>
                 
-                {error && (
-                  <motion.div
-                    className="mt-6 p-4 bg-red-50 border border-red-200 rounded-xl flex items-center"
-                    initial={{ opacity: 0, y: -10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                  >
-                    <AlertCircle size={20} className="text-red-500 mr-3" />
-                    <span className="text-red-700">{error}</span>
-                  </motion.div>
-                )}
 
                 <div className="mt-8 flex justify-end">
                   <motion.button

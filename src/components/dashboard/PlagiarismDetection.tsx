@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Search, Upload, AlertTriangle, BarChart2, FileText, CheckCircle, AlertCircle, Sparkles, Zap, Shield, Eye, X, Loader2 } from 'lucide-react';
 
@@ -12,7 +12,15 @@ const PlagiarismDetection: React.FC = () => {
   const [error, setError] = useState<string>('');
   const [assignmentTitle, setAssignmentTitle] = useState('');
   const [courseName, setCourseName] = useState('');
+  const errorRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // Scroll to error when it appears
+  useEffect(() => {
+    if (error && errorRef.current) {
+      errorRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }, [error]);
 
   const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(event.target.files || []);
@@ -243,6 +251,18 @@ const PlagiarismDetection: React.FC = () => {
                   Upload student assignments to detect plagiarism and AI-generated content with advanced algorithms.
                 </p>
 
+                {error && (
+                  <motion.div
+                    ref={errorRef}
+                    className="mb-6 p-4 bg-red-50 border border-red-200 rounded-xl flex items-center"
+                    initial={{ opacity: 0, y: -20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                  >
+                    <AlertCircle size={20} className="text-red-500 mr-3" />
+                    <span className="text-red-700 font-medium">{error}</span>
+                  </motion.div>
+                )}
+
                 <div className="mb-8">
                   <h4 className="font-semibold mb-4 text-gray-800">Assignment Details</h4>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -347,18 +367,6 @@ const PlagiarismDetection: React.FC = () => {
                   </motion.div>
                 )}
 
-                {error && (
-                  <motion.div
-                    className="mt-6 bg-red-50 border border-red-200 rounded-xl p-4"
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                  >
-                    <div className="flex items-center">
-                      <AlertCircle size={20} className="text-red-500 mr-3" />
-                      <p className="text-red-700">{error}</p>
-                    </div>
-                  </motion.div>
-                )}
 
                 <motion.div
                   className="mt-8 bg-gradient-to-r from-amber-50 to-orange-50 rounded-2xl p-6 border border-amber-200"
