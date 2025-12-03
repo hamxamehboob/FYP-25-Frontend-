@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FileQuestion, PenLine, ChevronsUpDown, Plus, List, Settings, Sparkles, Target, Clock, Users, CheckCircle, XCircle, FileText } from 'lucide-react';
 import PptxGenJS from 'pptxgenjs';
@@ -35,7 +35,15 @@ const QuizGenerator: React.FC = () => {
   const [progress, setProgress] = useState(0);
   const [generatedQuiz, setGeneratedQuiz] = useState<GeneratedQuiz | null>(null);
   const [error, setError] = useState<string | null>(null);
-  
+  const errorRef = useRef<HTMLDivElement>(null);
+
+  // Scroll to error when it appears
+  useEffect(() => {
+    if (error && errorRef.current) {
+      errorRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }, [error]);
+
   // Export options state
   const [includeAnswers, setIncludeAnswers] = useState(true);
   const [includeExplanations, setIncludeExplanations] = useState(false);
@@ -45,13 +53,8 @@ const QuizGenerator: React.FC = () => {
   const handleGenerate = async () => {
     if (!subject.trim()) {
       setError('Please enter a subject/topic');
-      // Scroll to top to show error message
-      window.scrollTo({ top: 0, behavior: 'instant' });
       return;
     }
-
-    // Scroll to top immediately when generation starts
-    window.scrollTo({ top: 0, behavior: 'instant' });
     
     setIsGenerating(true);
     setProgress(0);
@@ -132,8 +135,6 @@ const QuizGenerator: React.FC = () => {
       setError(err instanceof Error ? err.message : 'An unexpected error occurred');
       setIsGenerating(false);
       setProgress(0);
-      // Scroll to top to show error message
-      window.scrollTo({ top: 0, behavior: 'instant' });
     }
   };
 
@@ -599,6 +600,7 @@ const QuizGenerator: React.FC = () => {
         <div className="p-8">
           {error && (
             <motion.div
+              ref={errorRef}
               initial={{ opacity: 0, y: -20 }}
               animate={{ opacity: 1, y: 0 }}
               className="mb-6 p-4 bg-red-50 border border-red-200 rounded-xl flex items-center"

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FileText, PenLine, BookOpen, Settings, Sparkles, Target, Clock, CheckCircle, XCircle, Download } from 'lucide-react';
 import PptxGenJS from 'pptxgenjs';
@@ -41,6 +41,14 @@ const AssignmentGenerator: React.FC = () => {
   const [progress, setProgress] = useState(0);
   const [generatedAssignment, setGeneratedAssignment] = useState<GeneratedAssignment | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const errorRef = useRef<HTMLDivElement>(null);
+
+  // Scroll to error when it appears
+  useEffect(() => {
+    if (error && errorRef.current) {
+      errorRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }, [error]);
 
   const handleGenerate = async () => {
     if (!subject.trim()) {
@@ -484,6 +492,7 @@ const AssignmentGenerator: React.FC = () => {
         <div className="p-8">
           {error && (
             <motion.div
+              ref={errorRef}
               initial={{ opacity: 0, y: -20 }}
               animate={{ opacity: 1, y: 0 }}
               className="mb-6 p-4 bg-red-50 border border-red-200 rounded-xl flex items-center"
