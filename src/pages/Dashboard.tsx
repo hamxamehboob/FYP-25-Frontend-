@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import Auth from '../pages/Auth';  // adjust path if different
 import {
@@ -19,6 +19,14 @@ const Dashboard: React.FC = () => {
   const [activeToolId, setActiveToolId] = useState<string | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const { user } = useAuth();
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+
+  // Scroll to top when switching between tools
+  useEffect(() => {
+    if (scrollContainerRef.current) {
+      scrollContainerRef.current.scrollTo({ top: 0, behavior: 'instant' });
+    }
+  }, [activeToolId]);
 
   const tools = [
     {
@@ -197,6 +205,7 @@ const Dashboard: React.FC = () => {
       </motion.div>
 
       <motion.div
+        ref={scrollContainerRef}
         className="flex-1 overflow-auto"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
