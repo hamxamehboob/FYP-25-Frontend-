@@ -59,6 +59,136 @@ const AutoGrading: React.FC = () => {
     csv: false
   });
   const resultsRef = React.useRef<HTMLDivElement>(null);
+  const [isDragging, setIsDragging] = useState(false);
+  const [isDraggingRubric, setIsDraggingRubric] = useState(false);
+  const fileInputRef = React.useRef<HTMLInputElement>(null);
+  const rubricInputRef = React.useRef<HTMLInputElement>(null);
+
+  const extractTextFromFile = async (file: File): Promise<string> => {
+    // For .txt files, read directly in browser
+    if (file.type === 'text/plain' || file.name.endsWith('.txt')) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const text = e.target?.result as string;
+          resolve(text);
+        };
+        reader.onerror = () => reject(new Error('Failed to read file'));
+        reader.readAsText(file);
+      });
+    }
+    
+    // For .docx files, send to backend for extraction
+    if (file.name.endsWith('.docx')) {
+      try {
+        const formData = new FormData();
+        formData.append('file', file);
+        
+        const response = await fetch('http://localhost:5000/api/files/extract-text', {
+          method: 'POST',
+          body: formData
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+          return data.text;
+        } else {
+          throw new Error(data.error || 'Failed to extract text from Word document');
+        }
+      } catch (error) {
+        throw new Error(`Error processing Word document: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      }
+    }
+    
+    throw new Error('Unsupported file type. Please use .txt, .doc, or .docx files');
+  };
+
+  const handleFileUpload = async (file: File, type: 'answer' | 'rubric') => {
+    try {
+      const text = await extractTextFromFile(file);
+      
+      if (type === 'answer') {
+        setStudentAnswers(text);
+        setUploadedFiles({...uploadedFiles, answer: file.name});
+      } else {
+        setAnswerKey(text);
+        setUploadedFiles({...uploadedFiles, rubric: file.name});
+      }
+    } catch (err) {
+      setError(`Failed to read file: ${err instanceof Error ? err.message : 'Unknown error'}`);
+    }
+  };
+
+  const handleDrop = (e: React.DragEvent<HTMLDivElement>, type: 'answer' | 'rubric') => {
+    e.preventDefault();
+    e.stopPropagation();
+    
+    if (type === 'answer') {
+      setIsDragging(false);
+    } else {
+      setIsDraggingRubric(false);
+    }
+    
+    const files = e.dataTransfer.files;
+    if (files && files.length > 0) {
+      const file = files[0];
+      
+      // Validate file type - support .txt and .docx only
+      const allowedTypes = ['text/plain', 
+                           'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
+      const allowedExtensions = ['.txt', '.docx'];
+      
+      const isValidType = allowedTypes.includes(file.type) || 
+                          allowedExtensions.some(ext => file.name.toLowerCase().endsWith(ext));
+      
+      // Special check for .doc files with helpful message
+      if (file.name.toLowerCase().endsWith('.doc')) {
+        setError('Old .doc format not supported.\n\nPlease:\n1. Open in Word\n2. Save As → .docx format\n3. Upload the .docx file');
+        return;
+      }
+      
+      if (!isValidType) {
+        setError('Only .txt and .docx files are supported');
+        return;
+      }
+      
+      // Validate file size (50MB max)
+      if (file.size > 50 * 1024 * 1024) {
+        setError('File size exceeds 50MB limit');
+        return;
+      }
+      
+      handleFileUpload(file, type);
+    }
+  };
+
+  const handleDragOver = (e: React.DragEvent<HTMLDivElement>, type: 'answer' | 'rubric') => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (type === 'answer') {
+      setIsDragging(true);
+    } else {
+      setIsDraggingRubric(true);
+    }
+  };
+
+  const handleDragLeave = (e: React.DragEvent<HTMLDivElement>, type: 'answer' | 'rubric') => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (type === 'answer') {
+      setIsDragging(false);
+    } else {
+      setIsDraggingRubric(false);
+    }
+  };
+
+  const handleFileInputChange = (e: React.ChangeEvent<HTMLInputElement>, type: 'answer' | 'rubric') => {
+    const files = e.target.files;
+    if (files && files.length > 0) {
+      handleFileUpload(files[0], type);
+    }
+  };
 
   const handleGrade = async () => {
     // Validation
@@ -432,27 +562,52 @@ ${exportData.improvements.map(i => `• ${i}`).join('\n')}
                   Upload student answer sheets or assignments to evaluate and grade automatically.
                 </p>
                 
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept=".txt,.docx"
+                  onChange={(e) => handleFileInputChange(e, 'answer')}
+                  className="hidden"
+                />
                 <motion.div 
-                  className="border-4 border-dashed border-violet-300 rounded-2xl p-12 text-center bg-gradient-to-br from-violet-50 to-purple-50 hover:from-violet-100 hover:to-purple-100 transition-all duration-300 cursor-pointer"
-                  whileHover={{ scale: 1.02 }}
+                  className={`border-4 border-dashed rounded-2xl p-12 text-center transition-all duration-300 cursor-pointer ${
+                    isDragging 
+                      ? 'border-violet-500 bg-violet-100 scale-105' 
+                      : 'border-violet-300 bg-gradient-to-br from-violet-50 to-purple-50 hover:from-violet-100 hover:to-purple-100'
+                  }`}
+                  onDrop={(e) => handleDrop(e, 'answer')}
+                  onDragOver={(e) => handleDragOver(e, 'answer')}
+                  onDragLeave={(e) => handleDragLeave(e, 'answer')}
+                  onClick={() => fileInputRef.current?.click()}
+                  whileHover={{ scale: isDragging ? 1.05 : 1.02 }}
                   whileTap={{ scale: 0.98 }}
                 >
                   <motion.div
-                    animate={{ y: [0, -10, 0] }}
+                    animate={{ y: isDragging ? 0 : [0, -10, 0] }}
                     transition={{ duration: 2, repeat: Infinity }}
                   >
-                    <Upload size={48} className="mx-auto text-violet-500 mb-4" />
+                    <Upload size={48} className={`mx-auto mb-4 ${
+                      isDragging ? 'text-violet-600' : 'text-violet-500'
+                    }`} />
                   </motion.div>
                   <p className="text-gray-700 mb-4 text-lg font-medium">
-                    {uploadedFiles.answer ? `Uploaded: ${uploadedFiles.answer}` : 'Drag and drop student submissions here'}
+                    {uploadedFiles.answer ? (
+                      <span className="text-green-600">✓ Uploaded: {uploadedFiles.answer}</span>
+                    ) : (
+                      isDragging ? 'Drop file here...' : 'Drag and drop student submissions here'
+                    )}
                   </p>
                   <p className="text-gray-500 text-sm mb-6">
-                    Supported formats: .pdf, .doc, .docx, .txt (max 50MB)
+                    Supported formats: .txt, .docx (max 50MB)
                   </p>
                   <motion.button 
                     className="px-8 py-3 bg-gradient-to-r from-violet-500 to-purple-500 text-white rounded-xl hover:from-violet-600 hover:to-purple-600 font-semibold shadow-lg hover:shadow-xl transition-all duration-300"
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      fileInputRef.current?.click();
+                    }}
                   >
                     Browse Files
                   </motion.button>
@@ -565,27 +720,52 @@ ${exportData.improvements.map(i => `• ${i}`).join('\n')}
                   Upload an answer key or define grading criteria for automated evaluation.
                 </p>
                 
+                <input
+                  ref={rubricInputRef}
+                  type="file"
+                  accept=".txt,.docx"
+                  onChange={(e) => handleFileInputChange(e, 'rubric')}
+                  className="hidden"
+                />
                 <motion.div 
-                  className="border-4 border-dashed border-purple-300 rounded-2xl p-12 text-center bg-gradient-to-br from-purple-50 to-fuchsia-50 hover:from-purple-100 hover:to-fuchsia-100 transition-all duration-300 cursor-pointer mb-8"
-                  whileHover={{ scale: 1.02 }}
+                  className={`border-4 border-dashed rounded-2xl p-12 text-center transition-all duration-300 cursor-pointer mb-8 ${
+                    isDraggingRubric 
+                      ? 'border-purple-500 bg-purple-100 scale-105' 
+                      : 'border-purple-300 bg-gradient-to-br from-purple-50 to-fuchsia-50 hover:from-purple-100 hover:to-fuchsia-100'
+                  }`}
+                  onDrop={(e) => handleDrop(e, 'rubric')}
+                  onDragOver={(e) => handleDragOver(e, 'rubric')}
+                  onDragLeave={(e) => handleDragLeave(e, 'rubric')}
+                  onClick={() => rubricInputRef.current?.click()}
+                  whileHover={{ scale: isDraggingRubric ? 1.05 : 1.02 }}
                   whileTap={{ scale: 0.98 }}
                 >
                   <motion.div
-                    animate={{ y: [0, -10, 0] }}
+                    animate={{ y: isDraggingRubric ? 0 : [0, -10, 0] }}
                     transition={{ duration: 2, repeat: Infinity }}
                   >
-                    <Upload size={48} className="mx-auto text-purple-500 mb-4" />
+                    <Upload size={48} className={`mx-auto mb-4 ${
+                      isDraggingRubric ? 'text-purple-600' : 'text-purple-500'
+                    }`} />
                   </motion.div>
                   <p className="text-gray-700 mb-4 text-lg font-medium">
-                    {uploadedFiles.rubric ? `Uploaded: ${uploadedFiles.rubric}` : 'Upload Answer Key / Rubric'}
+                    {uploadedFiles.rubric ? (
+                      <span className="text-green-600">✓ Uploaded: {uploadedFiles.rubric}</span>
+                    ) : (
+                      isDraggingRubric ? 'Drop file here...' : 'Upload Answer Key / Rubric'
+                    )}
                   </p>
                   <p className="text-gray-500 text-sm mb-6">
-                    Supported formats: .pdf, .doc, .docx, .txt (max 50MB)
+                    Supported formats: .txt, .docx (max 50MB)
                   </p>
                   <motion.button 
                     className="px-8 py-3 bg-gradient-to-r from-purple-500 to-fuchsia-500 text-white rounded-xl hover:from-purple-600 hover:to-fuchsia-600 font-semibold shadow-lg hover:shadow-xl transition-all duration-300"
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      rubricInputRef.current?.click();
+                    }}
                   >
                     Browse Files
                   </motion.button>
