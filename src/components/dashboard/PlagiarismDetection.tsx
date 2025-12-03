@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Search, Upload, AlertTriangle, BarChart2, FileText, CheckCircle, AlertCircle, Sparkles, Zap, Shield, Eye, X, Loader2 } from 'lucide-react';
+import { Search, Upload, AlertTriangle, BarChart2, FileText, CheckCircle, AlertCircle, Sparkles, Zap, Shield, Eye, X, XCircle } from 'lucide-react';
 
 const PlagiarismDetection: React.FC = () => {
   const [activeTab, setActiveTab] = useState('upload');
@@ -12,6 +12,9 @@ const PlagiarismDetection: React.FC = () => {
   const [error, setError] = useState<string>('');
   const [assignmentTitle, setAssignmentTitle] = useState('');
   const [courseName, setCourseName] = useState('');
+  const [selectedResult, setSelectedResult] = useState<any>(null);
+  const [showDetailModal, setShowDetailModal] = useState(false);
+  const [showAnalyticsModal, setShowAnalyticsModal] = useState(false);
   const errorRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -45,6 +48,7 @@ const PlagiarismDetection: React.FC = () => {
   const handleScan = async () => {
     if (uploadedFiles.length === 0) {
       setError('Please upload at least one file to scan.');
+      scrollToTop();
       return;
     }
 
@@ -52,13 +56,22 @@ const PlagiarismDetection: React.FC = () => {
     setProgress(0);
     setError('');
     setScanResults([]);
+    setScanComplete(false);
+    scrollToTop();
 
     try {
       const results = [];
+      const totalFiles = uploadedFiles.length;
 
-      for (let i = 0; i < uploadedFiles.length; i++) {
+      for (let i = 0; i < totalFiles; i++) {
         const file = uploadedFiles[i];
-        setProgress(Math.round((i / uploadedFiles.length) * 50)); // First 50% for uploads
+        
+        // Update progress at the start of processing each file
+        const startProgress = Math.round((i / totalFiles) * 100);
+        setProgress(startProgress);
+        
+        // Small delay to ensure UI updates
+        await new Promise(resolve => setTimeout(resolve, 100));
 
         const formData = new FormData();
         formData.append('file', file);
@@ -82,16 +95,21 @@ const PlagiarismDetection: React.FC = () => {
           fileSize: file.size,
         });
 
-        setProgress(Math.round(((i + 1) / uploadedFiles.length) * 100));
+        // Update progress after completing each file
+        const endProgress = Math.round(((i + 1) / totalFiles) * 100);
+        setProgress(endProgress);
+        await new Promise(resolve => setTimeout(resolve, 50));
       }
 
       setScanResults(results);
+      setProgress(100);
       setScanComplete(true);
       setIsScanning(false);
     } catch (error) {
       console.error('Scan error:', error);
       setError(error instanceof Error ? error.message : 'An error occurred during scanning');
       setIsScanning(false);
+      scrollToTop();
     }
   };
 
@@ -102,48 +120,185 @@ const PlagiarismDetection: React.FC = () => {
     return 'Mixed Content';
   };
 
-  const mockResults = [
-    {
-      title: 'Essay on Climate Change',
-      student: 'Michael Brown',
-      plagiarismScore: 12,
-      aiScore: 65,
-      status: 'High AI Content',
-      submittedAt: '2023-05-10'
-    },
-    {
-      title: 'Analysis of Hamlet',
-      student: 'Emma Johnson',
-      plagiarismScore: 34,
-      aiScore: 28,
-      status: 'Potential Plagiarism',
-      submittedAt: '2023-05-11'
-    },
-    {
-      title: 'The French Revolution',
-      student: 'James Wilson',
-      plagiarismScore: 5,
-      aiScore: 18,
-      status: 'Original Content',
-      submittedAt: '2023-05-12'
-    },
-    {
-      title: 'Economics Research Paper',
-      student: 'Sarah Davis',
-      plagiarismScore: 2,
-      aiScore: 8,
-      status: 'Original Content',
-      submittedAt: '2023-05-13'
-    },
-    {
-      title: 'Technology Impact Study',
-      student: 'David Wilson',
-      plagiarismScore: 22,
-      aiScore: 45,
-      status: 'Mixed Content',
-      submittedAt: '2023-05-14'
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  };
+
+  const exportSingleReport = (result: any) => {
+    const reportContent = `
+PLAGIARISM & AI CONTENT DETECTION REPORT
+========================================
+
+Document: ${result.fileName}
+File Size: ${(result.fileSize / 1024 / 1024).toFixed(2)} MB
+Analysis Date: ${result.processedAt ? new Date(result.processedAt).toLocaleString() : new Date().toLocaleString()}
+Assignment: ${assignmentTitle || 'N/A'}
+Course: ${courseName || 'N/A'}
+
+DETECTION SCORES
+================
+Plagiarism Score: ${result.result?.plagiarismScore || 0}%
+AI Content Score: ${result.result?.aiScore || 0}%
+Overall Status: ${getStatusFromScore(result.result?.plagiarismScore || 0, result.result?.aiScore || 0)}
+
+PLAGIARISM ANALYSIS
+===================
+Confidence: ${result.result?.plagiarismConfidence || 0}%
+Suspicious Sources Found: ${result.sources?.length || 0}
+Details: ${result.result?.plagiarismDetails || 'No details available'}
+
+AI CONTENT ANALYSIS
+===================
+Confidence: ${result.result?.aiConfidence || 0}%
+Details: ${result.result?.aiDetails || 'No details available'}
+
+AI INDICATORS:
+${result.result?.aiIndicators ? Object.entries(result.result.aiIndicators)
+  .map(([key, value]) => `- ${key.replace(/([A-Z])/g, ' $1').trim()}: ${value ? 'YES' : 'NO'}`)
+  .join('\n') : 'No indicators available'}
+
+SUSPICIOUS CONTENT SEGMENTS
+============================
+${result.sources && result.sources.length > 0 
+  ? result.sources.map((source: any, index: number) => `
+${index + 1}. ${source.url}
+   Text: "${source.text?.substring(0, 200) || 'N/A'}"
+   Reason: ${source.reason || 'N/A'}
+`).join('\n')
+  : 'No suspicious segments found'}
+
+========================================
+Report generated by Smart Teach AI
+${new Date().toLocaleString()}
+    `.trim();
+
+    const blob = new Blob([reportContent], { type: 'text/plain' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `plagiarism_report_${result.fileName.replace(/\.[^/.]+$/, '')}_${Date.now()}.txt`;
+    document.body.appendChild(a);
+    a.click();
+    window.URL.revokeObjectURL(url);
+    document.body.removeChild(a);
+  };
+
+  const exportAllReports = () => {
+    const reportContent = `
+PLAGIARISM & AI CONTENT DETECTION - BATCH REPORT
+================================================
+
+Assignment: ${assignmentTitle || 'N/A'}
+Course: ${courseName || 'N/A'}
+Total Documents Analyzed: ${scanResults.length}
+Analysis Date: ${new Date().toLocaleString()}
+
+SUMMARY
+=======
+Original Content: ${scanResults.filter(r => getStatusFromScore(r.result?.plagiarismScore || 0, r.result?.aiScore || 0) === 'Original Content').length}
+Mixed Content: ${scanResults.filter(r => getStatusFromScore(r.result?.plagiarismScore || 0, r.result?.aiScore || 0) === 'Mixed Content').length}
+Potential Issue: ${scanResults.filter(r => getStatusFromScore(r.result?.plagiarismScore || 0, r.result?.aiScore || 0) === 'Potential Issue').length}
+High Risk: ${scanResults.filter(r => getStatusFromScore(r.result?.plagiarismScore || 0, r.result?.aiScore || 0) === 'High Risk').length}
+
+DETAILED RESULTS
+================
+
+${scanResults.map((result, index) => `
+Document ${index + 1}: ${result.fileName}
+--------------------------------------------------
+File Size: ${(result.fileSize / 1024 / 1024).toFixed(2)} MB
+Plagiarism Score: ${result.result?.plagiarismScore || 0}%
+AI Content Score: ${result.result?.aiScore || 0}%
+Status: ${getStatusFromScore(result.result?.plagiarismScore || 0, result.result?.aiScore || 0)}
+Suspicious Sources: ${result.sources?.length || 0}
+Plagiarism Confidence: ${result.result?.plagiarismConfidence || 0}%
+AI Confidence: ${result.result?.aiConfidence || 0}%
+`).join('\n')}
+
+================================================
+Report generated by Smart Teach AI
+${new Date().toLocaleString()}
+    `.trim();
+
+    const blob = new Blob([reportContent], { type: 'text/plain' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `plagiarism_batch_report_${Date.now()}.txt`;
+    document.body.appendChild(a);
+    a.click();
+    window.URL.revokeObjectURL(url);
+    document.body.removeChild(a);
+  };
+
+  const resetScan = () => {
+    setUploadedFiles([]);
+    setScanResults([]);
+    setScanComplete(false);
+    setProgress(0);
+    setError('');
+    setActiveTab('upload');
+    setAssignmentTitle('');
+    setCourseName('');
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
     }
-  ];
+    scrollToTop();
+  };
+
+  const validateAndProceedToScan = () => {
+    setError('');
+
+    // Validation 1: Check if files are uploaded
+    if (uploadedFiles.length === 0) {
+      setError('Please upload at least one document before proceeding to scan.');
+      scrollToTop();
+      return;
+    }
+
+    // Validation 2: Check if assignment title is provided
+    if (!assignmentTitle.trim()) {
+      setError('Please enter an assignment title before proceeding.');
+      scrollToTop();
+      return;
+    }
+
+    // Validation 3: Check if course name is provided (optional but recommended)
+    if (!courseName.trim()) {
+      setError('Please enter a course name. This helps organize your results.');
+      scrollToTop();
+      return;
+    }
+
+    // Validation 4: Check file content is not empty (basic size check)
+    const tooSmallFiles = uploadedFiles.filter(file => file.size < 100); // Less than 100 bytes
+    if (tooSmallFiles.length > 0) {
+      setError(`The following file(s) appear to be empty or too small: ${tooSmallFiles.map(f => f.name).join(', ')}. Please upload files with actual content.`);
+      scrollToTop();
+      return;
+    }
+
+    // Validation 5: Check for excessively large files
+    const tooLargeFiles = uploadedFiles.filter(file => file.size > 50 * 1024 * 1024); // Over 50MB
+    if (tooLargeFiles.length > 0) {
+      setError(`The following file(s) exceed the 50MB limit: ${tooLargeFiles.map(f => f.name).join(', ')}. Please upload smaller files.`);
+      scrollToTop();
+      return;
+    }
+
+    // Validation 6: Check for duplicate filenames
+    const fileNames = uploadedFiles.map(f => f.name);
+    const duplicates = fileNames.filter((name, index) => fileNames.indexOf(name) !== index);
+    if (duplicates.length > 0) {
+      setError(`Duplicate file names detected: ${[...new Set(duplicates)].join(', ')}. Please rename or remove duplicate files.`);
+      scrollToTop();
+      return;
+    }
+
+    // All validations passed, proceed to scan tab
+    setActiveTab('scan');
+    scrollToTop();
+  };
 
   return (
     <div className="p-6 min-h-screen bg-gradient-to-br from-amber-50 via-orange-50 to-red-50">
@@ -403,10 +558,9 @@ const PlagiarismDetection: React.FC = () => {
                 <div className="mt-8 flex justify-end">
                   <motion.button
                     className="px-8 py-3 bg-gradient-to-r from-amber-600 to-orange-600 text-white rounded-xl hover:from-amber-700 hover:to-orange-700 font-semibold shadow-lg flex items-center"
-                    onClick={() => setActiveTab('scan')}
+                    onClick={validateAndProceedToScan}
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
-                    disabled={uploadedFiles.length === 0}
                   >
                     Next: Scan Content
                     <Search size={16} className="ml-2" />
@@ -599,15 +753,26 @@ const PlagiarismDetection: React.FC = () => {
                     <h4 className="text-2xl font-bold text-gray-900 mb-4">Scan Complete!</h4>
                     <p className="text-gray-600 mb-8 text-lg">All {scanResults.length} documents have been analyzed for plagiarism and AI content.</p>
 
-                    <motion.button
-                      className="px-8 py-3 bg-gradient-to-r from-green-600 to-emerald-600 text-white rounded-xl hover:from-green-700 hover:to-emerald-700 font-semibold shadow-lg flex items-center mx-auto"
-                      onClick={() => setActiveTab('results')}
-                      whileHover={{ scale: 1.05 }}
-                      whileTap={{ scale: 0.95 }}
-                    >
-                      View Results
-                      <AlertTriangle size={16} className="ml-2" />
-                    </motion.button>
+                    <div className="flex items-center justify-center space-x-4">
+                      <motion.button
+                        className="px-8 py-3 bg-gradient-to-r from-green-600 to-emerald-600 text-white rounded-xl hover:from-green-700 hover:to-emerald-700 font-semibold shadow-lg flex items-center"
+                        onClick={() => setActiveTab('results')}
+                        whileHover={{ scale: 1.05 }}
+                        whileTap={{ scale: 0.95 }}
+                      >
+                        View Results
+                        <AlertTriangle size={16} className="ml-2" />
+                      </motion.button>
+                      <motion.button
+                        className="px-8 py-3 bg-gradient-to-r from-blue-600 to-cyan-600 text-white rounded-xl hover:from-blue-700 hover:to-cyan-700 font-semibold shadow-lg flex items-center"
+                        onClick={resetScan}
+                        whileHover={{ scale: 1.05 }}
+                        whileTap={{ scale: 0.95 }}
+                      >
+                        <Upload size={16} className="mr-2" />
+                        New Scan
+                      </motion.button>
+                    </div>
                   </motion.div>
                 )}
               </motion.div>
@@ -639,27 +804,76 @@ const PlagiarismDetection: React.FC = () => {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.2 }}
                   >
-                    <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-                      {[
-                        { count: scanResults.filter(r => getStatusFromScore(r.result?.score || 0, 0) === 'Original Content').length, label: 'Original Content', color: 'green', gradient: 'from-green-500 to-emerald-500' },
-                        { count: scanResults.filter(r => getStatusFromScore(r.result?.score || 0, 0) === 'Mixed Content').length, label: 'Mixed Content', color: 'amber', gradient: 'from-amber-500 to-orange-500' },
-                        { count: scanResults.filter(r => getStatusFromScore(r.result?.score || 0, 0) === 'Potential Issue').length, label: 'Potential Issue', color: 'red', gradient: 'from-red-500 to-rose-500' },
-                        { count: scanResults.filter(r => getStatusFromScore(r.result?.score || 0, 0) === 'High Risk').length, label: 'High Risk', color: 'purple', gradient: 'from-purple-500 to-pink-500' }
-                      ].map((stat, index) => (
-                        <motion.div
-                          key={index}
-                          className="text-center p-6 bg-white rounded-xl shadow-sm border border-gray-100"
-                          initial={{ opacity: 0, scale: 0.9 }}
-                          animate={{ opacity: 1, scale: 1 }}
-                          transition={{ delay: 0.3 + (index * 0.1) }}
-                          whileHover={{ scale: 1.05 }}
-                        >
-                          <div className={`text-4xl font-bold bg-gradient-to-r ${stat.gradient} bg-clip-text text-transparent mb-2`}>
-                            {stat.count}
-                          </div>
-                          <div className="text-sm text-gray-600 font-medium">{stat.label}</div>
-                        </motion.div>
-                      ))}
+                    <div className="grid grid-cols-2 md:grid-cols-5 gap-6">
+                      <motion.div
+                        className="text-center p-6 bg-white rounded-xl shadow-sm border border-gray-100"
+                        initial={{ opacity: 0, scale: 0.9 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        transition={{ delay: 0.3 }}
+                        whileHover={{ scale: 1.05 }}
+                      >
+                        <div className="text-4xl font-bold bg-gradient-to-r from-blue-500 to-cyan-500 bg-clip-text text-transparent mb-2">
+                          {scanResults.length}
+                        </div>
+                        <div className="text-sm text-gray-600 font-medium">Total Documents</div>
+                      </motion.div>
+
+                      <motion.div
+                        className="text-center p-6 bg-white rounded-xl shadow-sm border border-gray-100"
+                        initial={{ opacity: 0, scale: 0.9 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        transition={{ delay: 0.4 }}
+                        whileHover={{ scale: 1.05 }}
+                      >
+                        <div className="text-4xl font-bold bg-gradient-to-r from-green-500 to-emerald-500 bg-clip-text text-transparent mb-2">
+                          {Math.round(scanResults.reduce((sum, r) => {
+                            const plagiarism = r.result?.plagiarismScore || 0;
+                            const ai = r.result?.aiScore || 0;
+                            const original = Math.max(0, 100 - plagiarism - ai);
+                            return sum + original;
+                          }, 0) / scanResults.length)}%
+                        </div>
+                        <div className="text-sm text-gray-600 font-medium">Original Content</div>
+                      </motion.div>
+
+                      <motion.div
+                        className="text-center p-6 bg-white rounded-xl shadow-sm border border-gray-100"
+                        initial={{ opacity: 0, scale: 0.9 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        transition={{ delay: 0.5 }}
+                        whileHover={{ scale: 1.05 }}
+                      >
+                        <div className="text-4xl font-bold bg-gradient-to-r from-red-500 to-rose-500 bg-clip-text text-transparent mb-2">
+                          {Math.round(scanResults.reduce((sum, r) => sum + (r.result?.plagiarismScore || 0), 0) / scanResults.length)}%
+                        </div>
+                        <div className="text-sm text-gray-600 font-medium">Plagiarism</div>
+                      </motion.div>
+
+                      <motion.div
+                        className="text-center p-6 bg-white rounded-xl shadow-sm border border-gray-100"
+                        initial={{ opacity: 0, scale: 0.9 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        transition={{ delay: 0.6 }}
+                        whileHover={{ scale: 1.05 }}
+                      >
+                        <div className="text-4xl font-bold bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent mb-2">
+                          {Math.round(scanResults.reduce((sum, r) => sum + (r.result?.aiScore || 0), 0) / scanResults.length)}%
+                        </div>
+                        <div className="text-sm text-gray-600 font-medium">AI Content</div>
+                      </motion.div>
+
+                      <motion.div
+                        className="text-center p-6 bg-white rounded-xl shadow-sm border border-gray-100"
+                        initial={{ opacity: 0, scale: 0.9 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        transition={{ delay: 0.7 }}
+                        whileHover={{ scale: 1.05 }}
+                      >
+                        <div className="text-4xl font-bold bg-gradient-to-r from-amber-500 to-orange-500 bg-clip-text text-transparent mb-2">
+                          {scanResults.reduce((sum, r) => sum + (r.sources?.length || 0), 0)}
+                        </div>
+                        <div className="text-sm text-gray-600 font-medium">Total Sources</div>
+                      </motion.div>
                     </div>
                   </motion.div>
                 </div>
@@ -673,13 +887,13 @@ const PlagiarismDetection: React.FC = () => {
                     transition={{ delay: 0.4 }}
                   >
                     <div className="bg-gradient-to-r from-gray-50 to-red-50 px-6 py-4 border-b border-gray-200">
-                      <div className="grid grid-cols-6 gap-4 font-semibold text-gray-700 text-sm">
-                        <div>Document</div>
-                        <div>Plagiarism Score</div>
-                        <div>AI Score</div>
-                        <div>Sources Found</div>
-                        <div>Status</div>
-                        <div>Actions</div>
+                      <div className="grid grid-cols-12 gap-4 font-semibold text-gray-700 text-sm">
+                        <div className="col-span-3">Document</div>
+                        <div className="col-span-2">Plagiarism Score</div>
+                        <div className="col-span-2">AI Score</div>
+                        <div className="col-span-2">Sources Found</div>
+                        <div className="col-span-2">Status</div>
+                        <div className="col-span-1">Actions</div>
                       </div>
                     </div>
                     <div className="divide-y divide-gray-100">
@@ -691,56 +905,71 @@ const PlagiarismDetection: React.FC = () => {
                           animate={{ opacity: 1, x: 0 }}
                           transition={{ delay: 0.5 + (index * 0.1) }}
                         >
-                          <div className="grid grid-cols-6 gap-4 items-center">
-                            <div className="font-medium text-gray-900">{result.fileName}</div>
-                            <div className="flex items-center">
+                          <div className="grid grid-cols-12 gap-4 items-center">
+                            <div className="col-span-3 font-medium text-gray-900 truncate" title={result.fileName}>{result.fileName}</div>
+                            <div className="col-span-2 flex items-center">
                               <span className={`font-semibold ${
-                                (result.result?.score || 0) < 10 ? 'text-green-600' :
-                                (result.result?.score || 0) < 20 ? 'text-amber-600' :
+                                (result.result?.plagiarismScore || 0) < 10 ? 'text-green-600' :
+                                (result.result?.plagiarismScore || 0) < 20 ? 'text-amber-600' :
                                 'text-red-600'
                               }`}>
-                                {result.result?.score || 0}%
+                                {result.result?.plagiarismScore || 0}%
                               </span>
                               <div className="ml-2 w-16 h-2 bg-gray-200 rounded-full overflow-hidden">
                                 <div
                                   className={`h-full rounded-full ${
-                                    (result.result?.score || 0) < 10 ? 'bg-green-500' :
-                                    (result.result?.score || 0) < 20 ? 'bg-amber-500' :
+                                    (result.result?.plagiarismScore || 0) < 10 ? 'bg-green-500' :
+                                    (result.result?.plagiarismScore || 0) < 20 ? 'bg-amber-500' :
                                     'bg-red-500'
                                   }`}
-                                  style={{ width: `${result.result?.score || 0}%` }}
+                                  style={{ width: `${Math.min(result.result?.plagiarismScore || 0, 100)}%` }}
                                 />
                               </div>
                             </div>
-                            <div className="flex items-center">
-                              <span className={`font-semibold text-purple-600`}>
-                                N/A
+                            <div className="col-span-2 flex items-center">
+                              <span className={`font-semibold ${
+                                (result.result?.aiScore || 0) < 20 ? 'text-green-600' :
+                                (result.result?.aiScore || 0) < 60 ? 'text-amber-600' :
+                                'text-purple-600'
+                              }`}>
+                                {result.result?.aiScore || 0}%
                               </span>
                               <div className="ml-2 w-16 h-2 bg-gray-200 rounded-full overflow-hidden">
-                                <div className="h-full rounded-full bg-purple-500" style={{ width: '0%' }} />
+                                <div 
+                                  className={`h-full rounded-full ${
+                                    (result.result?.aiScore || 0) < 20 ? 'bg-green-500' :
+                                    (result.result?.aiScore || 0) < 60 ? 'bg-amber-500' :
+                                    'bg-purple-500'
+                                  }`}
+                                  style={{ width: `${Math.min(result.result?.aiScore || 0, 100)}%` }} 
+                                />
                               </div>
                             </div>
-                            <div className="text-gray-600">{result.sources?.length || 0} sources</div>
-                            <div>
+                            <div className="col-span-2 text-gray-600">{result.sources?.length || 0} sources</div>
+                            <div className="col-span-2">
                               <span className={`px-3 py-1 rounded-full text-xs font-semibold ${
-                                getStatusFromScore(result.result?.score || 0, 0) === 'Original Content'
+                                getStatusFromScore(result.result?.plagiarismScore || 0, result.result?.aiScore || 0) === 'Original Content'
                                   ? 'bg-green-100 text-green-800' :
-                                getStatusFromScore(result.result?.score || 0, 0) === 'Mixed Content'
+                                getStatusFromScore(result.result?.plagiarismScore || 0, result.result?.aiScore || 0) === 'Mixed Content'
                                   ? 'bg-amber-100 text-amber-800' :
-                                getStatusFromScore(result.result?.score || 0, 0) === 'Potential Issue'
+                                getStatusFromScore(result.result?.plagiarismScore || 0, result.result?.aiScore || 0) === 'Potential Issue'
                                   ? 'bg-red-100 text-red-800' :
                                 'bg-purple-100 text-purple-800'
                               }`}>
-                                {getStatusFromScore(result.result?.score || 0, 0)}
+                                {getStatusFromScore(result.result?.plagiarismScore || 0, result.result?.aiScore || 0)}
                               </span>
                             </div>
-                            <div>
+                            <div className="col-span-1">
                               <motion.button
-                                className="text-blue-600 hover:text-blue-800 font-medium"
+                                className="text-blue-600 hover:text-blue-800 font-medium text-sm"
                                 whileHover={{ scale: 1.05 }}
                                 whileTap={{ scale: 0.95 }}
+                                onClick={() => {
+                                  setSelectedResult(result);
+                                  setShowDetailModal(true);
+                                }}
                               >
-                                View Report
+                                View
                               </motion.button>
                             </div>
                           </div>
@@ -752,18 +981,20 @@ const PlagiarismDetection: React.FC = () => {
 
                 <div className="flex justify-between">
                   <motion.button
-                    className="px-6 py-3 border-2 border-gray-300 rounded-xl hover:bg-gray-50 font-medium transition-all duration-300"
-                    onClick={() => setActiveTab('scan')}
+                    className="px-6 py-3 bg-gradient-to-r from-blue-600 to-cyan-600 text-white rounded-xl hover:from-blue-700 hover:to-cyan-700 font-semibold shadow-lg flex items-center"
+                    onClick={resetScan}
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
                   >
-                    Back
+                    <Upload size={16} className="mr-2" />
+                    New Scan
                   </motion.button>
                   <div className="flex space-x-4">
                     <motion.button
                       className="px-6 py-3 border-2 border-gray-300 rounded-xl hover:bg-gray-50 font-medium flex items-center transition-all duration-300"
                       whileHover={{ scale: 1.05 }}
                       whileTap={{ scale: 0.95 }}
+                      onClick={exportAllReports}
                     >
                       <FileText size={16} className="mr-2" />
                       Export Reports
@@ -772,6 +1003,7 @@ const PlagiarismDetection: React.FC = () => {
                       className="px-6 py-3 bg-gradient-to-r from-red-600 to-pink-600 text-white rounded-xl hover:from-red-700 hover:to-pink-700 font-semibold shadow-lg flex items-center"
                       whileHover={{ scale: 1.05 }}
                       whileTap={{ scale: 0.95 }}
+                      onClick={() => setShowAnalyticsModal(true)}
                     >
                       <BarChart2 size={16} className="mr-2" />
                       Detailed Analytics
@@ -783,6 +1015,227 @@ const PlagiarismDetection: React.FC = () => {
           </AnimatePresence>
         </div>
       </motion.div>
+
+      {/* Detailed Report Modal */}
+      <AnimatePresence>
+        {showDetailModal && selectedResult && (
+          <motion.div
+            className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setShowDetailModal(false)}
+          >
+            <motion.div
+              className="bg-white rounded-3xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto"
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.9, opacity: 0 }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              {/* Modal Header */}
+              <div className="bg-gradient-to-r from-amber-500 via-orange-500 to-red-500 p-6 text-white sticky top-0 z-10">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h3 className="text-2xl font-bold mb-2">Detailed Analysis Report</h3>
+                    <p className="text-white/90">{selectedResult.fileName}</p>
+                  </div>
+                  <motion.button
+                    onClick={() => setShowDetailModal(false)}
+                    className="bg-white/20 hover:bg-white/30 rounded-full p-2"
+                    whileHover={{ scale: 1.1 }}
+                    whileTap={{ scale: 0.9 }}
+                  >
+                    <X size={24} />
+                  </motion.button>
+                </div>
+              </div>
+
+              {/* Modal Content */}
+              <div className="p-6 space-y-6">
+                {/* Score Summary */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <motion.div
+                    className="bg-gradient-to-br from-red-50 to-orange-50 rounded-2xl p-6 border-2 border-red-200"
+                    whileHover={{ scale: 1.02 }}
+                  >
+                    <div className="flex items-center justify-between mb-4">
+                      <h4 className="font-semibold text-gray-800">Plagiarism Detection</h4>
+                      <AlertTriangle size={20} className="text-red-500" />
+                    </div>
+                    <div className="text-4xl font-bold text-red-600 mb-2">
+                      {selectedResult.result?.plagiarismScore || 0}%
+                    </div>
+                    <div className="w-full h-3 bg-gray-200 rounded-full overflow-hidden mb-3">
+                      <div
+                        className="h-full bg-gradient-to-r from-red-500 to-rose-500 rounded-full transition-all duration-500"
+                        style={{ width: `${Math.min(selectedResult.result?.plagiarismScore || 0, 100)}%` }}
+                      />
+                    </div>
+                    <p className="text-sm text-gray-600">
+                      {selectedResult.sources?.length || 0} matching sources found
+                    </p>
+                  </motion.div>
+
+                  <motion.div
+                    className="bg-gradient-to-br from-purple-50 to-pink-50 rounded-2xl p-6 border-2 border-purple-200"
+                    whileHover={{ scale: 1.02 }}
+                  >
+                    <div className="flex items-center justify-between mb-4">
+                      <h4 className="font-semibold text-gray-800">AI Content Detection</h4>
+                      <Zap size={20} className="text-purple-500" />
+                    </div>
+                    <div className="text-4xl font-bold text-purple-600 mb-2">
+                      {selectedResult.result?.aiScore || 0}%
+                    </div>
+                    <div className="w-full h-3 bg-gray-200 rounded-full overflow-hidden mb-3">
+                      <div
+                        className="h-full bg-gradient-to-r from-purple-500 to-pink-500 rounded-full transition-all duration-500"
+                        style={{ width: `${Math.min(selectedResult.result?.aiScore || 0, 100)}%` }}
+                      />
+                    </div>
+                    <p className="text-sm text-gray-600">
+                      Confidence: {selectedResult.result?.aiConfidence || 0}%
+                    </p>
+                  </motion.div>
+                </div>
+
+                {/* AI Indicators */}
+                {selectedResult.result?.aiIndicators && (
+                  <div className="bg-gradient-to-br from-purple-50 to-indigo-50 rounded-2xl p-6 border border-purple-200">
+                    <h4 className="font-semibold text-gray-800 mb-4 flex items-center">
+                      <Eye size={18} className="mr-2 text-purple-600" />
+                      AI Content Indicators
+                    </h4>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                      {Object.entries(selectedResult.result.aiIndicators).map(([key, value]) => (
+                        <div
+                          key={key}
+                          className={`flex items-center p-3 rounded-xl ${
+                            value ? 'bg-purple-100 border border-purple-300' : 'bg-gray-50 border border-gray-200'
+                          }`}
+                        >
+                          {value ? (
+                            <CheckCircle size={16} className="text-purple-600 mr-2" />
+                          ) : (
+                            <XCircle size={16} className="text-gray-400 mr-2" />
+                          )}
+                          <span className={`text-sm font-medium ${value ? 'text-purple-900' : 'text-gray-600'}`}>
+                            {key.replace(/([A-Z])/g, ' $1').trim().replace(/^./, str => str.toUpperCase())}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                    {selectedResult.result?.aiDetails && (
+                      <div className="mt-4 p-4 bg-white rounded-xl border border-purple-200">
+                        <p className="text-sm text-gray-700">
+                          <strong>Analysis:</strong> {selectedResult.result.aiDetails}
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* Suspicious Segments */}
+                {selectedResult.sources && selectedResult.sources.length > 0 && (
+                  <div className="bg-gradient-to-br from-red-50 to-rose-50 rounded-2xl p-6 border border-red-200">
+                    <h4 className="font-semibold text-gray-800 mb-4 flex items-center">
+                      <Search size={18} className="mr-2 text-red-600" />
+                      Suspicious Content Segments
+                    </h4>
+                    <div className="space-y-3">
+                      {selectedResult.sources.map((source: any, index: number) => (
+                        <motion.div
+                          key={index}
+                          className="bg-white p-4 rounded-xl border border-red-200"
+                          initial={{ opacity: 0, x: -20 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          transition={{ delay: index * 0.1 }}
+                        >
+                          <div className="flex items-center justify-between mb-2">
+                            <span className="font-medium text-gray-900">{source.url}</span>
+                            <span className="px-3 py-1 bg-red-100 text-red-800 rounded-full text-xs font-semibold">
+                              Suspicious
+                            </span>
+                          </div>
+                          {source.text && (
+                            <p className="text-sm text-gray-700 bg-red-50 p-3 rounded-lg mb-2 italic">
+                              "{source.text.substring(0, 150)}{source.text.length > 150 ? '...' : ''}"
+                            </p>
+                          )}
+                          {source.reason && (
+                            <p className="text-xs text-gray-600">
+                              <strong>Reason:</strong> {source.reason}
+                            </p>
+                          )}
+                        </motion.div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Document Information */}
+                <div className="bg-gradient-to-br from-gray-50 to-slate-50 rounded-2xl p-6 border border-gray-200">
+                  <h4 className="font-semibold text-gray-800 mb-4 flex items-center">
+                    <FileText size={18} className="mr-2 text-gray-600" />
+                    Document Information
+                  </h4>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <p className="text-sm text-gray-600">File Name</p>
+                      <p className="font-medium text-gray-900">{selectedResult.fileName}</p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-gray-600">File Size</p>
+                      <p className="font-medium text-gray-900">
+                        {(selectedResult.fileSize / 1024 / 1024).toFixed(2)} MB
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-gray-600">Status</p>
+                      <p className="font-medium text-gray-900">
+                        {getStatusFromScore(
+                          selectedResult.result?.plagiarismScore || 0,
+                          selectedResult.result?.aiScore || 0
+                        )}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-gray-600">Analysis Date</p>
+                      <p className="font-medium text-gray-900">
+                        {selectedResult.processedAt
+                          ? new Date(selectedResult.processedAt).toLocaleDateString()
+                          : new Date().toLocaleDateString()}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Action Buttons */}
+                <div className="flex justify-end space-x-4 pt-4 border-t">
+                  <motion.button
+                    className="px-6 py-3 border-2 border-gray-300 rounded-xl hover:bg-gray-50 font-medium"
+                    onClick={() => setShowDetailModal(false)}
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
+                  >
+                    Close
+                  </motion.button>
+                  <motion.button
+                    className="px-6 py-3 bg-gradient-to-r from-amber-600 to-orange-600 text-white rounded-xl hover:from-amber-700 hover:to-orange-700 font-semibold shadow-lg flex items-center"
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
+                    onClick={() => exportSingleReport(selectedResult)}
+                  >
+                    <FileText size={16} className="mr-2" />
+                    Export Report
+                  </motion.button>
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 };
