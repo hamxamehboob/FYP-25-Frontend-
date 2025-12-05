@@ -47,7 +47,6 @@ const AutoGrading: React.FC = () => {
   const [options, setOptions] = useState({
     feedback: true,
     suggestions: true,
-    plagiarism: false,
     scoring: true
   });
   
@@ -436,14 +435,6 @@ ${exportData.improvements.map(i => `• ${i}`).join('\n')}
     alert(`Re-evaluation request submitted!\n\nAssignment: ${assignmentName}\nReason: ${reason}\n\nNote: Re-evaluation workflow requires instructor approval system.`);
   };
 
-  const scrollToTop = () => {
-    if (resultsRef.current) {
-      resultsRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    } else {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-  };
-
   return (
     <div className="p-6 min-h-screen bg-gradient-to-br from-violet-50 via-purple-50 to-fuchsia-50">
       {/* Floating Background Elements */}
@@ -709,10 +700,6 @@ ${exportData.improvements.map(i => `• ${i}`).join('\n')}
                           <div className="w-2 h-2 bg-fuchsia-500 rounded-full mr-3" />
                           Rubric-based assessment with customizable criteria
                         </li>
-                        <li className="flex items-center">
-                          <div className="w-2 h-2 bg-pink-500 rounded-full mr-3" />
-                          Automatic plagiarism detection and similarity checking
-                        </li>
                       </ul>
                     </div>
                   </div>
@@ -891,7 +878,6 @@ ${exportData.improvements.map(i => `• ${i}`).join('\n')}
                     {[
                       { id: 'feedback', label: 'Generate detailed feedback for each answer', icon: FileText, checked: options.feedback },
                       { id: 'suggestions', label: 'Provide improvement suggestions', icon: Sparkles, checked: options.suggestions },
-                      { id: 'plagiarism', label: 'Check for plagiarism and similarity', icon: AlertCircle, checked: options.plagiarism },
                       { id: 'scoring', label: 'Show point breakdown per question', icon: Target, checked: options.scoring }
                     ].map((feature, index) => (
                       <motion.div
@@ -1219,15 +1205,6 @@ ${exportData.improvements.map(i => `• ${i}`).join('\n')}
                     )}
 
                     <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-                      <motion.button 
-                        className="px-8 py-3 bg-gradient-to-r from-violet-600 to-purple-600 text-white rounded-xl hover:from-violet-700 hover:to-purple-700 font-semibold shadow-lg flex items-center"
-                        onClick={scrollToTop}
-                        whileHover={{ scale: 1.05 }}
-                        whileTap={{ scale: 0.95 }}
-                      >
-                        <Eye size={16} className="mr-2" />
-                        Scroll to Top
-                      </motion.button>
                       <motion.button 
                         className="px-8 py-3 bg-gradient-to-r from-green-600 to-emerald-600 text-white rounded-xl hover:from-green-700 hover:to-emerald-700 font-semibold shadow-lg flex items-center"
                         onClick={exportResults}
