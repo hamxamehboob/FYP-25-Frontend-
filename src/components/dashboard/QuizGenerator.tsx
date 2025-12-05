@@ -145,170 +145,7 @@ const QuizGenerator: React.FC = () => {
     setError(null);
   };
 
-  const exportAsPowerPoint = async () => {
-    if (!generatedQuiz) return;
 
-    const pptx = new PptxGenJS();
-    pptx.layout = 'LAYOUT_WIDE';
-    pptx.author = 'Smart Teach AI';
-    pptx.title = `${generatedQuiz.subject} Quiz`;
-
-    // Title Slide
-    const titleSlide = pptx.addSlide();
-    titleSlide.background = { color: '2563EB' };
-    titleSlide.addText(`${generatedQuiz.subject} Quiz`, {
-      x: 0.5, y: 2, w: 9, h: 1.5,
-      fontSize: 44, bold: true, color: 'FFFFFF',
-      align: 'center', valign: 'middle'
-    });
-    titleSlide.addText(`${generatedQuiz.gradeLevel} | ${generatedQuiz.difficultyLevel} | ${generatedQuiz.questionType}`, {
-      x: 0.5, y: 3.8, w: 9, h: 0.6,
-      fontSize: 20, color: 'DBEAFE',
-      align: 'center'
-    });
-    if (addTimeLimits) {
-      titleSlide.addText(`Time Limit: ${generatedQuiz.numberOfQuestions * 2} minutes`, {
-        x: 0.5, y: 4.5, w: 9, h: 0.4,
-        fontSize: 16, color: 'BFDBFE',
-        align: 'center'
-      });
-    }
-
-    // Question Slides
-    generatedQuiz.questions.forEach((q, i) => {
-      const questionSlide = pptx.addSlide();
-      
-      // Question number and text
-      questionSlide.addText(`Question ${i + 1}`, {
-        x: 0.5, y: 0.4, w: 9, h: 0.5,
-        fontSize: 28, bold: true, color: '2563EB'
-      });
-      
-      questionSlide.addText(q.question, {
-        x: 0.5, y: 1.1, w: 9, h: 1.0,
-        fontSize: 18, color: '1F2937'
-      });
-
-      let yPos = 2.2;
-
-      // Options for multiple choice
-      if (q.type === 'multiple-choice' && q.options) {
-        q.options.forEach(opt => {
-          questionSlide.addText(`${opt.label}) ${opt.text}`, {
-            x: 1, y: yPos, w: 8, h: 0.4,
-            fontSize: 16, color: '374151'
-          });
-          yPos += 0.5;
-        });
-      }
-
-      // Answer section
-      if (includeAnswers) {
-        questionSlide.addText(`Answer: ${q.correctAnswer}`, {
-          x: 0.5, y: yPos + 0.3, w: 9, h: 0.4,
-          fontSize: 16, bold: true, color: '059669',
-          fill: { color: 'D1FAE5' }
-        });
-        yPos += 0.8;
-      }
-
-      // Explanation
-      if (includeExplanations && q.explanation) {
-        questionSlide.addText('Explanation:', {
-          x: 0.5, y: yPos, w: 9, h: 0.3,
-          fontSize: 14, bold: true, color: '1F2937'
-        });
-        questionSlide.addText(q.explanation, {
-          x: 0.5, y: yPos + 0.35, w: 9, h: 1.5,
-          fontSize: 13, color: '4B5563', italic: true
-        });
-      }
-    });
-
-    await pptx.writeFile({ fileName: `${generatedQuiz.subject.replace(/\s+/g, '_')}_quiz.pptx` });
-  };
-
-  const exportAsStudentVersion = async () => {
-    if (!generatedQuiz) return;
-
-    const pptx = new PptxGenJS();
-    pptx.layout = 'LAYOUT_WIDE';
-    pptx.author = 'Smart Teach AI';
-    pptx.title = `${generatedQuiz.subject} Quiz - Student Version`;
-
-    // Title Slide
-    const titleSlide = pptx.addSlide();
-    titleSlide.background = { color: '2563EB' };
-    titleSlide.addText(`${generatedQuiz.subject} Quiz`, {
-      x: 0.5, y: 1.8, w: 9, h: 1.2,
-      fontSize: 40, bold: true, color: 'FFFFFF',
-      align: 'center'
-    });
-    titleSlide.addText('Student Version', {
-      x: 0.5, y: 3.2, w: 9, h: 0.6,
-      fontSize: 24, color: 'FEF3C7',
-      align: 'center'
-    });
-    titleSlide.addText('Name: _________________ Date: _________________', {
-      x: 0.5, y: 4.2, w: 9, h: 0.4,
-      fontSize: 16, color: 'DBEAFE',
-      align: 'center'
-    });
-    if (addTimeLimits) {
-      titleSlide.addText(`Time Limit: ${generatedQuiz.numberOfQuestions * 2} minutes`, {
-        x: 0.5, y: 4.7, w: 9, h: 0.4,
-        fontSize: 16, color: 'BFDBFE',
-        align: 'center'
-      });
-    }
-
-    // Question Slides (without answers)
-    generatedQuiz.questions.forEach((q, i) => {
-      const questionSlide = pptx.addSlide();
-      
-      questionSlide.addText(`Question ${i + 1}`, {
-        x: 0.5, y: 0.4, w: 9, h: 0.5,
-        fontSize: 28, bold: true, color: '2563EB'
-      });
-      
-      questionSlide.addText(q.question, {
-        x: 0.5, y: 1.1, w: 9, h: 1.0,
-        fontSize: 18, color: '1F2937'
-      });
-
-      let yPos = 2.2;
-
-      if (q.type === 'multiple-choice' && q.options) {
-        q.options.forEach(opt => {
-          questionSlide.addText(`${opt.label}) ${opt.text}`, {
-            x: 1, y: yPos, w: 8, h: 0.4,
-            fontSize: 16, color: '374151'
-          });
-          yPos += 0.5;
-        });
-        questionSlide.addText('Your Answer: _____', {
-          x: 0.5, y: yPos + 0.5, w: 9, h: 0.4,
-          fontSize: 16, bold: true, color: '059669'
-        });
-      } else if (q.type === 'true-false') {
-        questionSlide.addText('Your Answer: _____ (True/False)', {
-          x: 0.5, y: yPos + 0.3, w: 9, h: 0.4,
-          fontSize: 16, bold: true, color: '059669'
-        });
-      } else {
-        questionSlide.addText('Your Answer:', {
-          x: 0.5, y: yPos + 0.3, w: 9, h: 0.4,
-          fontSize: 16, bold: true, color: '059669'
-        });
-        questionSlide.addText('_'.repeat(80), {
-          x: 0.5, y: yPos + 0.8, w: 9, h: 2,
-          fontSize: 14, color: 'D1D5DB'
-        });
-      }
-    });
-
-    await pptx.writeFile({ fileName: `${generatedQuiz.subject.replace(/\s+/g, '_')}_quiz_student.pptx` });
-  };
 
   const exportAsWord = async () => {
     if (!generatedQuiz) return;
@@ -422,8 +259,26 @@ const QuizGenerator: React.FC = () => {
       }]
     });
 
+    // Create clean filename with question type
+    const questionTypeMap: Record<string, string> = {
+      'multiple-choice': 'MCQ',
+      'true-false': 'TrueFalse',
+      'short-answer': 'ShortAnswer',
+      'essay': 'Essay'
+    };
+    
+    const cleanSubject = generatedQuiz.subject
+      .replace(/^(create|make|generate)\s+(a\s+)?(quiz\s+on\s+)?/gi, '') // Remove common prefixes
+      .trim()
+      .replace(/[^a-zA-Z0-9\s]/g, '') // Remove special characters
+      .replace(/\s+/g, '_') // Replace spaces with underscores
+      .substring(0, 30); // Limit length
+    
+    const questionTypeLabel = questionTypeMap[generatedQuiz.questionType] || 'Quiz';
+    const filename = `${cleanSubject}_${questionTypeLabel}_AnswerKey.docx`;
+
     const blob = await Packer.toBlob(doc);
-    saveAs(blob, `${generatedQuiz.subject.replace(/\s+/g, '_')}_quiz.docx`);
+    saveAs(blob, filename);
   };
 
   const exportAsWordStudent = async () => {
@@ -533,8 +388,26 @@ const QuizGenerator: React.FC = () => {
       }]
     });
 
+    // Create clean filename with question type
+    const questionTypeMap: Record<string, string> = {
+      'multiple-choice': 'MCQ',
+      'true-false': 'TrueFalse',
+      'short-answer': 'ShortAnswer',
+      'essay': 'Essay'
+    };
+    
+    const cleanSubject = generatedQuiz.subject
+      .replace(/^(create|make|generate)\s+(a\s+)?(quiz\s+on\s+)?/gi, '') // Remove common prefixes
+      .trim()
+      .replace(/[^a-zA-Z0-9\s]/g, '') // Remove special characters
+      .replace(/\s+/g, '_') // Replace spaces with underscores
+      .substring(0, 30); // Limit length
+    
+    const questionTypeLabel = questionTypeMap[generatedQuiz.questionType] || 'Quiz';
+    const filename = `${cleanSubject}_${questionTypeLabel}_Student.docx`;
+
     const blob = await Packer.toBlob(doc);
-    saveAs(blob, `${generatedQuiz.subject.replace(/\s+/g, '_')}_quiz_student.docx`);
+    saveAs(blob, filename);
   };
   
   return (
@@ -968,29 +841,7 @@ const QuizGenerator: React.FC = () => {
                       </div>
                       
                       <div className="space-y-3">
-                        <div className="text-sm font-semibold text-gray-600 mb-2">PowerPoint Export</div>
-                        <div className="grid grid-cols-2 gap-3">
-                          <motion.button 
-                            className="p-2.5 border-2 border-blue-300 bg-blue-50 rounded-xl text-blue-700 hover:bg-blue-100 hover:border-blue-400 flex items-center justify-center text-sm font-medium transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
-                            whileHover={{ scale: !generatedQuiz ? 1 : 1.05 }}
-                            whileTap={{ scale: !generatedQuiz ? 1 : 0.95 }}
-                            onClick={exportAsPowerPoint}
-                            disabled={!generatedQuiz}
-                          >
-                            Teacher Version
-                          </motion.button>
-                          <motion.button 
-                            className="p-2.5 border-2 border-blue-300 bg-blue-50 rounded-xl text-blue-700 hover:bg-blue-100 hover:border-blue-400 flex items-center justify-center text-sm font-medium transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
-                            whileHover={{ scale: !generatedQuiz || !createStudentVersion ? 1 : 1.05 }}
-                            whileTap={{ scale: !generatedQuiz || !createStudentVersion ? 1 : 0.95 }}
-                            onClick={exportAsStudentVersion}
-                            disabled={!generatedQuiz || !createStudentVersion}
-                          >
-                            Student Version
-                          </motion.button>
-                        </div>
-
-                        <div className="text-sm font-semibold text-gray-600 mb-2 mt-4">Word Export</div>
+                        <div className="text-sm font-semibold text-gray-600 mb-2">Export Options</div>
                         <div className="grid grid-cols-2 gap-3">
                           <motion.button 
                             className="p-2.5 border-2 border-green-300 bg-green-50 rounded-xl text-green-700 hover:bg-green-100 hover:border-green-400 flex items-center justify-center text-sm font-medium transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"

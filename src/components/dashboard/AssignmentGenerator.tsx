@@ -1,7 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { FileText, PenLine, BookOpen, Settings, Sparkles, Target, Clock, CheckCircle, XCircle, Download } from 'lucide-react';
-import PptxGenJS from 'pptxgenjs';
+import { FileText, PenLine, BookOpen, Settings, Sparkles, Target, Clock, CheckCircle, XCircle } from 'lucide-react';
 import { Document, Paragraph, TextRun, HeadingLevel, AlignmentType, Packer } from 'docx';
 import { saveAs } from 'file-saver';
 
@@ -144,121 +143,7 @@ const AssignmentGenerator: React.FC = () => {
     setError(null);
   };
 
-  const downloadAssignment = async () => {
-    if (!generatedAssignment) return;
 
-    const pptx = new PptxGenJS();
-    
-    // Configure presentation
-    pptx.layout = 'LAYOUT_WIDE';
-    pptx.author = 'Smart Teach AI';
-    pptx.title = generatedAssignment.title;
-    
-    // Slide 1: Title Slide
-    const titleSlide = pptx.addSlide();
-    titleSlide.background = { color: '0F766E' }; // Teal color
-    titleSlide.addText(cleanMarkdown(generatedAssignment.title), {
-      x: 0.5, y: 2, w: 9, h: 1.5,
-      fontSize: 44, bold: true, color: 'FFFFFF',
-      align: 'center', valign: 'middle'
-    });
-    titleSlide.addText(generatedAssignment.subject, {
-      x: 0.5, y: 3.8, w: 9, h: 0.6,
-      fontSize: 24, color: 'E0F2FE',
-      align: 'center'
-    });
-    titleSlide.addText(`${generatedAssignment.gradeLevel} | ${generatedAssignment.difficultyLevel} | ${generatedAssignment.assignmentType}`, {
-      x: 0.5, y: 4.5, w: 9, h: 0.4,
-      fontSize: 16, color: 'BAE6FD',
-      align: 'center'
-    });
-
-    // Slide 2: Overview
-    const overviewSlide = pptx.addSlide();
-    overviewSlide.addText('Assignment Overview', {
-      x: 0.5, y: 0.4, w: 9, h: 0.6,
-      fontSize: 32, bold: true, color: '0F766E'
-    });
-    overviewSlide.addText(cleanMarkdown(generatedAssignment.overview), {
-      x: 0.5, y: 1.2, w: 9, h: 4,
-      fontSize: 16, color: '1F2937',
-      valign: 'top'
-    });
-
-    // Slide 3: Instructions
-    const instructionsSlide = pptx.addSlide();
-    instructionsSlide.addText('Instructions', {
-      x: 0.5, y: 0.4, w: 9, h: 0.6,
-      fontSize: 32, bold: true, color: '0F766E'
-    });
-    instructionsSlide.addText(cleanMarkdown(generatedAssignment.instructions), {
-      x: 0.5, y: 1.2, w: 9, h: 4,
-      fontSize: 14, color: '1F2937',
-      valign: 'top'
-    });
-
-    // Questions Slides - 2-3 questions per slide
-    const questionsPerSlide = 3;
-    for (let i = 0; i < generatedAssignment.questions.length; i += questionsPerSlide) {
-      const questionsSlide = pptx.addSlide();
-      const slideQuestions = generatedAssignment.questions.slice(i, i + questionsPerSlide);
-      
-      questionsSlide.addText(`Questions ${i + 1}-${Math.min(i + questionsPerSlide, generatedAssignment.questions.length)}`, {
-        x: 0.5, y: 0.4, w: 9, h: 0.6,
-        fontSize: 32, bold: true, color: '0F766E'
-      });
-
-      let yPos = 1.3;
-      slideQuestions.forEach((q) => {
-        const questionText = `${q.number}. ${cleanMarkdown(q.question)}${q.points ? ` (${q.points} points)` : ''}`;
-        questionsSlide.addText(questionText, {
-          x: 0.5, y: yPos, w: 9, h: 1.0,
-          fontSize: 13, color: '1F2937',
-          bullet: false
-        });
-        yPos += 1.2;
-      });
-    }
-
-    // Slide: Grading Rubric
-    const rubricSlide = pptx.addSlide();
-    rubricSlide.addText('Grading Rubric', {
-      x: 0.5, y: 0.4, w: 9, h: 0.6,
-      fontSize: 32, bold: true, color: '0F766E'
-    });
-    rubricSlide.addText(cleanMarkdown(generatedAssignment.gradingRubric), {
-      x: 0.5, y: 1.2, w: 9, h: 4,
-      fontSize: 14, color: '1F2937',
-      valign: 'top'
-    });
-
-    // Slide: Resources
-    const resourcesSlide = pptx.addSlide();
-    resourcesSlide.addText('Resources', {
-      x: 0.5, y: 0.4, w: 9, h: 0.6,
-      fontSize: 32, bold: true, color: '0F766E'
-    });
-    resourcesSlide.addText(cleanMarkdown(generatedAssignment.resources), {
-      x: 0.5, y: 1.2, w: 9, h: 4,
-      fontSize: 14, color: '1F2937',
-      valign: 'top'
-    });
-
-    // Slide: Tips for Success
-    const tipsSlide = pptx.addSlide();
-    tipsSlide.addText('Tips for Success', {
-      x: 0.5, y: 0.4, w: 9, h: 0.6,
-      fontSize: 32, bold: true, color: '0F766E'
-    });
-    tipsSlide.addText(cleanMarkdown(generatedAssignment.tips), {
-      x: 0.5, y: 1.2, w: 9, h: 4,
-      fontSize: 14, color: '1F2937',
-      valign: 'top'
-    });
-
-    // Generate and download
-    await pptx.writeFile({ fileName: `${generatedAssignment.title.replace(/\s+/g, '_')}.pptx` });
-  };
 
   const cleanMarkdown = (text: string): string => {
     return text
@@ -880,15 +765,6 @@ const AssignmentGenerator: React.FC = () => {
                 </div>
 
                 <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                  <motion.button 
-                    className="px-8 py-3 bg-gradient-to-r from-emerald-600 to-teal-600 text-white rounded-xl hover:from-emerald-700 hover:to-teal-700 font-semibold shadow-lg flex items-center justify-center"
-                    onClick={downloadAssignment}
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.95 }}
-                  >
-                    <Download size={16} className="mr-2" />
-                    Download PowerPoint
-                  </motion.button>
                   <motion.button 
                     className="px-8 py-3 bg-gradient-to-r from-blue-600 to-cyan-600 text-white rounded-xl hover:from-blue-700 hover:to-cyan-700 font-semibold shadow-lg flex items-center justify-center"
                     onClick={downloadAsWord}
