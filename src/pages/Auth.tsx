@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { useAuth } from '../context/AuthContext';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { ArrowLeft } from 'lucide-react';
 
 const Auth: React.FC = () => {
   const [isLogin, setIsLogin] = useState(true);
@@ -14,10 +15,24 @@ const Auth: React.FC = () => {
   const { login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const from = (location.state as any)?.from?.pathname || '/dashboard';
+  const from = (location.state as any)?.returnTo || (location.state as any)?.from?.pathname || '/dashboard';
 
   return (
     <div className="relative min-h-screen flex items-center justify-center bg-gradient-to-tr from-purple-600 to-pink-600 overflow-hidden">
+      {/* Back Button */}
+      <motion.button
+        onClick={() => navigate('/')}
+        className="absolute top-6 left-6 flex items-center gap-2 text-white/90 hover:text-white bg-white/10 hover:bg-white/20 backdrop-blur-sm px-4 py-2 rounded-xl border border-white/20 transition-all duration-300 shadow-lg z-10"
+        whileHover={{ scale: 1.05, x: -5 }}
+        whileTap={{ scale: 0.95 }}
+        initial={{ opacity: 0, x: -20 }}
+        animate={{ opacity: 1, x: 0 }}
+        transition={{ duration: 0.5, delay: 0.2 }}
+      >
+        <ArrowLeft size={20} />
+        <span className="font-medium">Back to Home</span>
+      </motion.button>
+
       {/* Background animation using morphing blobs */}
       <div className="absolute w-full h-full -z-10 overflow-hidden">
         <motion.div

@@ -54,7 +54,7 @@ const ContactSection = () => {
     {
       icon: <Phone size={24} className="text-white" />,
       title: 'Call Us',
-      content: '+1 (555) 123-4567',
+      content: '+92-315-2105167',
       subContent: 'Mon-Fri, 9AM-6PM EST',
       gradient: 'from-purple-500 to-pink-600'
     },
@@ -184,7 +184,7 @@ const ContactSection = () => {
                     </div>
                     <div>
                       <h4 className="font-semibold text-lg">Phone Support</h4>
-                      <p className="text-indigo-100 mt-1">+1 (555) 123-4567</p>
+                      <p className="text-indigo-100 mt-1">+92-315-2105167</p>
                       <p className="text-indigo-200 text-sm mt-1">Available during business hours</p>
                     </div>
                   </motion.div>
@@ -300,7 +300,7 @@ const ContactSection = () => {
                             value={formState.phone}
                             onChange={handleChange}
                             className="w-full pl-12 pr-4 py-4 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-300 bg-gray-50 focus:bg-white"
-                            placeholder="+1 (555) 123-4567"
+                            placeholder="+92-315-2105167"
                           />
                         </div>
                       </div>

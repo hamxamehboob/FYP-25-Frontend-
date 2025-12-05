@@ -117,16 +117,22 @@ const Navbar: React.FC = () => {
                         animate={{ opacity: 1, x: 0 }}
                         transition={{ delay: index * 0.05 }}
                       >
-                        <Link
-                          to={`/tool/${tool.id}`}
-                          className="block px-4 py-3 text-sm font-medium text-gray-700 hover:text-indigo-600 hover:bg-gradient-to-r hover:from-indigo-50 hover:to-purple-50 rounded-xl transition-all duration-300 group"
-                          onClick={() => setToolsOpen(false)}
+                        <button
+                          onClick={() => {
+                            setToolsOpen(false);
+                            if (isAuthenticated) {
+                              navigate(`/tool/${tool.id}`);
+                            } else {
+                              navigate('/auth', { state: { returnTo: `/tool/${tool.id}` } });
+                            }
+                          }}
+                          className="w-full text-left block px-4 py-3 text-sm font-medium text-gray-700 hover:text-indigo-600 hover:bg-gradient-to-r hover:from-indigo-50 hover:to-purple-50 rounded-xl transition-all duration-300 group"
                         >
                           <div className="flex items-center">
                             <div className="w-2 h-2 rounded-full bg-gradient-to-r from-indigo-500 to-purple-500 mr-3 opacity-60 group-hover:opacity-100 transition-opacity" />
                             {tool.name}
                           </div>
-                        </Link>
+                        </button>
                       </motion.div>
                     ))}
                   </div>
@@ -224,13 +230,19 @@ const Navbar: React.FC = () => {
                       animate={{ opacity: 1, x: 0 }}
                       transition={{ delay: index * 0.1 }}
                     >
-                      <Link
-                        to={`/tool/${tool.id}`}
-                        className="block py-2 text-gray-700 hover:text-indigo-600 font-medium transition-colors duration-300"
-                        onClick={() => setIsOpen(false)}
+                      <button
+                        onClick={() => {
+                          setIsOpen(false);
+                          if (isAuthenticated) {
+                            navigate(`/tool/${tool.id}`);
+                          } else {
+                            navigate('/auth', { state: { returnTo: `/tool/${tool.id}` } });
+                          }
+                        }}
+                        className="w-full text-left block py-2 text-gray-700 hover:text-indigo-600 font-medium transition-colors duration-300"
                       >
                         {tool.name}
-                      </Link>
+                      </button>
                     </motion.div>
                   ))}
                 </div>

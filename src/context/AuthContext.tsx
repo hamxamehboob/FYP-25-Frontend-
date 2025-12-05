@@ -23,19 +23,53 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const token = localStorage.getItem('auth:token');
-    const userData = localStorage.getItem('auth:user');
+    const initializeAuth = async () => {
+      const token = localStorage.getItem('auth:token');
+      const userData = localStorage.getItem('auth:user');
 
-    if (token && userData) {
-      try {
-        const parsedUser = JSON.parse(userData);
-        setUser(parsedUser);
-      } catch {
-        localStorage.removeItem('auth:token');
-        localStorage.removeItem('auth:user');
+      if (token && userData) {
+        try {
+          const parsedUser = JSON.parse(userData);
+          
+          // Validate token with backend
+          const response = await fetch(`${API_BASE_URL}/auth/validate`, {
+            method: 'GET',
+            headers: {
+              'Authorization': `Bearer ${token}`,
+              'Content-Type': 'application/json',
+            },
+          });
+
+          if (response.ok) {
+            const data = await response.json();
+            // Update user data from backend to ensure it's current
+            setUser(data.user || parsedUser);
+            localStorage.setItem('auth:user', JSON.stringify(data.user || parsedUser));
+          } else {
+            // Token is invalid, clear storage
+            console.log('AuthContext: Token validation failed, clearing auth data');
+            localStorage.removeItem('auth:token');
+            localStorage.removeItem('auth:user');
+            setUser(null);
+          }
+        } catch (error) {
+          console.error('AuthContext: Token validation error:', error);
+          // On network error, keep the user logged in (offline support)
+          // Only clear if there's a parsing error
+          try {
+            const parsedUser = JSON.parse(userData);
+            setUser(parsedUser);
+          } catch {
+            localStorage.removeItem('auth:token');
+            localStorage.removeItem('auth:user');
+            setUser(null);
+          }
+        }
       }
-    }
-    setLoading(false);
+      setLoading(false);
+    };
+
+    initializeAuth();
   }, []);
 
   const login = async (email: string, password: string, name?: string) => {

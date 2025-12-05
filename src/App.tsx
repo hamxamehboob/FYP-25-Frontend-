@@ -20,7 +20,14 @@ function App() {
               </ProtectedRoute>
             }
           />
-          <Route path="/tool/:toolId" element={<ToolPage />} />
+          <Route
+            path="/tool/:toolId"
+            element={
+              <ProtectedRoute>
+                <ToolPage />
+              </ProtectedRoute>
+            }
+          />
           <Route path="/auth" element={<Auth />} />
         </Routes>
       </Router>

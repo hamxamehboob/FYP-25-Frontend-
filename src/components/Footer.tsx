@@ -1,10 +1,13 @@
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, Heart, Sparkles, Zap } from 'lucide-react';
 import { motion } from 'framer-motion';
 import Logo from '../components/logo';
+import { useAuth } from '../context/AuthContext';
 
 const Footer = () => {
   const currentYear = new Date().getFullYear();
+  const { isAuthenticated } = useAuth();
+  const navigate = useNavigate();
 
   const quickLinks = [
     { href: '/', label: 'Home' },
@@ -16,9 +19,19 @@ const Footer = () => {
   const tools = [
     { href: '/tool/ppt-generator', label: 'PPT Generator' },
     { href: '/tool/quiz-generator', label: 'Quiz Creator' },
+    { href: '/tool/assignment-generator', label: 'Assignment Generator' },
     { href: '/tool/auto-grading', label: 'Auto Grading' },
     { href: '/tool/plagiarism-detection', label: 'Plagiarism Detection' }
   ];
+
+  const handleToolClick = (e: React.MouseEvent, href: string) => {
+    e.preventDefault();
+    if (isAuthenticated) {
+      navigate(href);
+    } else {
+      navigate('/auth', { state: { returnTo: href } });
+    }
+  };
 
   return (
     <footer className="relative bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-white overflow-hidden">
@@ -187,16 +200,17 @@ const Footer = () => {
                   whileHover={{ x: 5 }}
                   transition={{ type: "spring", stiffness: 300 }}
                 >
-                  <Link
-                    to={tool.href}
-                    className="group flex items-center text-slate-300 hover:text-white transition-all duration-300"
+                  <a
+                    href={tool.href}
+                    onClick={(e) => handleToolClick(e, tool.href)}
+                    className="group flex items-center text-slate-300 hover:text-white transition-all duration-300 cursor-pointer"
                   >
                     <Zap size={14} className="mr-2 text-yellow-400 opacity-60 group-hover:opacity-100 transition-opacity" />
                     <span className="relative">
                       {tool.label}
                       <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-gradient-to-r from-purple-400 to-pink-400 group-hover:w-full transition-all duration-300" />
                     </span>
-                  </Link>
+                  </a>
                 </motion.li>
               ))}
             </ul>

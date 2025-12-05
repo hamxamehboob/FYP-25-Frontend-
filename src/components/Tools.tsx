@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Presentation, FileQuestion, ScrollText, Search, ShieldCheck, Sparkles, Zap, ArrowRight } from 'lucide-react';
+import { Presentation, FileQuestion, ScrollText, Search, ShieldCheck, Sparkles, Zap, ArrowRight, ClipboardList } from 'lucide-react';
 
 interface Tool {
   id: string;
@@ -33,6 +33,15 @@ const ToolsSection: React.FC = () => {
       color: 'from-blue-500 to-cyan-600',
       gradient: 'from-blue-500/10 to-cyan-500/10',
       features: ['Multiple Choice', 'Auto Grading', 'Analytics']
+    },
+    {
+      id: 'assignment-generator',
+      title: 'Assignment Generator',
+      description: 'Create comprehensive assignments and homework with AI',
+      icon: <ClipboardList size={32} className="text-white" />,
+      color: 'from-emerald-500 to-teal-600',
+      gradient: 'from-emerald-500/10 to-teal-500/10',
+      features: ['Custom Topics', 'Multiple Formats', 'Difficulty Levels']
     },
     {
       id: 'auto-grading',
