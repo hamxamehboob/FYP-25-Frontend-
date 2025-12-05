@@ -202,18 +202,39 @@ const PPTGenerator: React.FC = () => {
     setIncludeInteractive(false);
     setError(null);
     setGeneratedPresentation(null);
+    setActiveTab('upload'); // Reset to first tab
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
     }
+    
+    // Scroll to top of the page
+    scrollToTop();
   };
 
   const scrollToTop = () => {
+    // Scroll window to top
     window.scrollTo({ top: 0, behavior: 'instant' });
-    // Also scroll the main container if it exists
+    
+    // Scroll main container to top if it exists
     const mainContainer = document.querySelector('.p-6.min-h-screen');
     if (mainContainer) {
       mainContainer.scrollTop = 0;
     }
+    
+    // Scroll any scrollable parent containers
+    const scrollableContainers = document.querySelectorAll('[style*="overflow"]');
+    scrollableContainers.forEach(container => {
+      if (container instanceof HTMLElement) {
+        container.scrollTop = 0;
+      }
+    });
+    
+    // Use requestAnimationFrame to ensure scroll happens after render
+    requestAnimationFrame(() => {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
+    });
   };
 
   const TabButton: React.FC<{ 
