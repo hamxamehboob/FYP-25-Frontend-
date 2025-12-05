@@ -17,6 +17,7 @@ const PlagiarismDetection: React.FC = () => {
   const [showAnalyticsModal, setShowAnalyticsModal] = useState(false);
   const errorRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const containerRef = React.useRef<HTMLDivElement>(null);
 
   // Scroll to error when it appears
   useEffect(() => {
@@ -24,6 +25,21 @@ const PlagiarismDetection: React.FC = () => {
       errorRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
   }, [error]);
+
+  // Scroll to top when switching tabs
+  useEffect(() => {
+    // Try to scroll the container first, then fallback to window
+    if (containerRef.current) {
+      const scrollableParent = containerRef.current.closest('.overflow-auto, .overflow-y-auto, [style*="overflow"]');
+      if (scrollableParent) {
+        scrollableParent.scrollTo({ top: 0, behavior: 'instant' });
+      } else {
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      }
+    } else {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+  }, [activeTab]);
 
   const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(event.target.files || []);

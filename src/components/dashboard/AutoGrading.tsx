@@ -32,6 +32,7 @@ const AutoGrading: React.FC = () => {
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [uploadedFiles, setUploadedFiles] = useState<{answer: string | null, rubric: string | null}>({answer: null, rubric: null});
+  const containerRef = React.useRef<HTMLDivElement>(null);
   
   // Form states
   const [assignmentName, setAssignmentName] = useState('');
@@ -70,6 +71,21 @@ const AutoGrading: React.FC = () => {
       errorRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
   }, [error]);
+
+  // Scroll to top when switching tabs
+  useEffect(() => {
+    // Try to scroll the container first, then fallback to window
+    if (containerRef.current) {
+      const scrollableParent = containerRef.current.closest('.overflow-auto, .overflow-y-auto, [style*="overflow"]');
+      if (scrollableParent) {
+        scrollableParent.scrollTo({ top: 0, behavior: 'instant' });
+      } else {
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      }
+    } else {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+  }, [activeTab]);
 
   const extractTextFromFile = async (file: File): Promise<string> => {
     // For .txt files, read directly in browser
@@ -436,7 +452,7 @@ ${exportData.improvements.map(i => `• ${i}`).join('\n')}
   };
 
   return (
-    <div className="p-6 min-h-screen bg-gradient-to-br from-violet-50 via-purple-50 to-fuchsia-50">
+    <div ref={containerRef} className="p-6 min-h-screen bg-gradient-to-br from-violet-50 via-purple-50 to-fuchsia-50">
       {/* Floating Background Elements */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
         <motion.div 

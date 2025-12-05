@@ -21,12 +21,19 @@ const Dashboard: React.FC = () => {
   const { user } = useAuth();
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
-  // Scroll to top when switching between tools
+  // Scroll to top when component mounts or switching between tools
   useEffect(() => {
     if (scrollContainerRef.current) {
       scrollContainerRef.current.scrollTo({ top: 0, behavior: 'instant' });
     }
   }, [activeToolId]);
+
+  // Scroll to top when component mounts
+  useEffect(() => {
+    if (scrollContainerRef.current) {
+      scrollContainerRef.current.scrollTo({ top: 0, behavior: 'instant' });
+    }
+  }, []);
 
   const tools = [
     {
