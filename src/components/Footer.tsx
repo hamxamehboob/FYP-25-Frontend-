@@ -1,13 +1,17 @@
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, Heart, Sparkles, Zap } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { ArrowRight, Heart, Sparkles, Zap, X } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
 import Logo from '../components/logo';
 import { useAuth } from '../context/AuthContext';
+import { useState } from 'react';
 
 const Footer = () => {
   const currentYear = new Date().getFullYear();
   const { isAuthenticated } = useAuth();
   const navigate = useNavigate();
+  const [showPrivacy, setShowPrivacy] = useState(false);
+  const [showTerms, setShowTerms] = useState(false);
+  const [showSupport, setShowSupport] = useState(false);
 
   const quickLinks = [
     { href: '/', label: 'Home' },
@@ -270,18 +274,33 @@ const Footer = () => {
             </div>
             
             <div className="flex space-x-6">
-              {['Privacy', 'Terms', 'Support'].map((link, index) => (
-                <motion.a
-                  key={index}
-                  href="#"
-                  className="text-slate-400 hover:text-white text-sm transition-colors duration-300 relative group"
-                  whileHover={{ y: -2 }}
-                  transition={{ type: "spring", stiffness: 300 }}
-                >
-                  {link}
-                  <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-gradient-to-r from-indigo-400 to-purple-400 group-hover:w-full transition-all duration-300" />
-                </motion.a>
-              ))}
+              <motion.button
+                onClick={() => setShowPrivacy(true)}
+                className="text-slate-400 hover:text-white text-sm transition-colors duration-300 relative group"
+                whileHover={{ y: -2 }}
+                transition={{ type: "spring", stiffness: 300 }}
+              >
+                Privacy
+                <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-gradient-to-r from-indigo-400 to-purple-400 group-hover:w-full transition-all duration-300" />
+              </motion.button>
+              <motion.button
+                onClick={() => setShowTerms(true)}
+                className="text-slate-400 hover:text-white text-sm transition-colors duration-300 relative group"
+                whileHover={{ y: -2 }}
+                transition={{ type: "spring", stiffness: 300 }}
+              >
+                Terms
+                <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-gradient-to-r from-indigo-400 to-purple-400 group-hover:w-full transition-all duration-300" />
+              </motion.button>
+              <motion.button
+                onClick={() => setShowSupport(true)}
+                className="text-slate-400 hover:text-white text-sm transition-colors duration-300 relative group"
+                whileHover={{ y: -2 }}
+                transition={{ type: "spring", stiffness: 300 }}
+              >
+                Support
+                <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-gradient-to-r from-indigo-400 to-purple-400 group-hover:w-full transition-all duration-300" />
+              </motion.button>
             </div>
           </div>
         </motion.div>
@@ -296,6 +315,326 @@ const Footer = () => {
         viewport={{ once: true }}
         style={{ transformOrigin: "left" }}
       />
+
+      {/* Privacy Policy Modal */}
+      <AnimatePresence>
+        {showPrivacy && (
+          <motion.div
+            className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setShowPrivacy(false)}
+          >
+            <motion.div
+              className="bg-white rounded-3xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto"
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.9, opacity: 0 }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="bg-gradient-to-r from-indigo-600 to-purple-600 p-6 text-white sticky top-0 z-10">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-2xl font-bold">Privacy Policy</h3>
+                  <button
+                    onClick={() => setShowPrivacy(false)}
+                    className="bg-white/20 hover:bg-white/30 rounded-full p-2 transition-colors"
+                  >
+                    <X size={24} />
+                  </button>
+                </div>
+              </div>
+              <div className="p-8 space-y-6">
+                <div>
+                  <p className="text-gray-600 mb-4">Last updated: December 5, 2025</p>
+                  <p className="text-gray-700 leading-relaxed">
+                    At Smart-Teach-AI, we are committed to protecting your privacy and ensuring the security of your personal information. 
+                    This Privacy Policy explains how we collect, use, and safeguard your data.
+                  </p>
+                </div>
+
+                <div>
+                  <h4 className="text-xl font-bold text-gray-800 mb-3">Information We Collect</h4>
+                  <ul className="list-disc list-inside space-y-2 text-gray-700">
+                    <li>Personal information (name, email, phone number) provided during registration</li>
+                    <li>Usage data and analytics to improve our services</li>
+                    <li>Educational content and files you upload to our platform</li>
+                    <li>Technical information such as IP address and device details</li>
+                  </ul>
+                </div>
+
+                <div>
+                  <h4 className="text-xl font-bold text-gray-800 mb-3">How We Use Your Information</h4>
+                  <ul className="list-disc list-inside space-y-2 text-gray-700">
+                    <li>To provide and improve our AI-powered educational tools</li>
+                    <li>To personalize your experience and content recommendations</li>
+                    <li>To communicate important updates and support information</li>
+                    <li>To ensure platform security and prevent fraudulent activities</li>
+                  </ul>
+                </div>
+
+                <div>
+                  <h4 className="text-xl font-bold text-gray-800 mb-3">Data Security</h4>
+                  <p className="text-gray-700 leading-relaxed">
+                    We implement industry-standard security measures including encryption, secure servers, and regular security audits 
+                    to protect your data. All sensitive information is encrypted both in transit and at rest.
+                  </p>
+                </div>
+
+                <div>
+                  <h4 className="text-xl font-bold text-gray-800 mb-3">Your Rights</h4>
+                  <p className="text-gray-700 leading-relaxed mb-2">You have the right to:</p>
+                  <ul className="list-disc list-inside space-y-2 text-gray-700">
+                    <li>Access, update, or delete your personal information</li>
+                    <li>Opt-out of marketing communications at any time</li>
+                    <li>Request a copy of your data in a portable format</li>
+                    <li>Withdraw consent for data processing</li>
+                  </ul>
+                </div>
+
+                <div>
+                  <h4 className="text-xl font-bold text-gray-800 mb-3">Contact Us</h4>
+                  <p className="text-gray-700 leading-relaxed">
+                    For any privacy-related questions or concerns, please contact us at{' '}
+                    <a href="mailto:privacy@smart-teach-ai.com" className="text-indigo-600 hover:text-indigo-800 font-medium">
+                      privacy@smart-teach-ai.com
+                    </a>
+                  </p>
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Terms of Service Modal */}
+      <AnimatePresence>
+        {showTerms && (
+          <motion.div
+            className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setShowTerms(false)}
+          >
+            <motion.div
+              className="bg-white rounded-3xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto"
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.9, opacity: 0 }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="bg-gradient-to-r from-purple-600 to-pink-600 p-6 text-white sticky top-0 z-10">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-2xl font-bold">Terms of Service</h3>
+                  <button
+                    onClick={() => setShowTerms(false)}
+                    className="bg-white/20 hover:bg-white/30 rounded-full p-2 transition-colors"
+                  >
+                    <X size={24} />
+                  </button>
+                </div>
+              </div>
+              <div className="p-8 space-y-6">
+                <div>
+                  <p className="text-gray-600 mb-4">Last updated: December 5, 2025</p>
+                  <p className="text-gray-700 leading-relaxed">
+                    Welcome to Smart-Teach-AI. By accessing and using our platform, you agree to be bound by these Terms of Service. 
+                    Please read them carefully.
+                  </p>
+                </div>
+
+                <div>
+                  <h4 className="text-xl font-bold text-gray-800 mb-3">Acceptance of Terms</h4>
+                  <p className="text-gray-700 leading-relaxed">
+                    By creating an account or using our services, you acknowledge that you have read, understood, and agree to be bound 
+                    by these Terms of Service and our Privacy Policy.
+                  </p>
+                </div>
+
+                <div>
+                  <h4 className="text-xl font-bold text-gray-800 mb-3">Use of Services</h4>
+                  <ul className="list-disc list-inside space-y-2 text-gray-700">
+                    <li>You must be at least 18 years old or have parental consent to use our services</li>
+                    <li>You are responsible for maintaining the confidentiality of your account credentials</li>
+                    <li>You agree to use our platform only for lawful educational purposes</li>
+                    <li>You will not upload malicious content or attempt to compromise our systems</li>
+                  </ul>
+                </div>
+
+                <div>
+                  <h4 className="text-xl font-bold text-gray-800 mb-3">Intellectual Property</h4>
+                  <p className="text-gray-700 leading-relaxed">
+                    All content, features, and functionality on Smart-Teach-AI are owned by us and protected by international copyright, 
+                    trademark, and other intellectual property laws. Content generated using our AI tools belongs to you, but you grant 
+                    us a license to use it for service improvement.
+                  </p>
+                </div>
+
+                <div>
+                  <h4 className="text-xl font-bold text-gray-800 mb-3">Limitation of Liability</h4>
+                  <p className="text-gray-700 leading-relaxed">
+                    Smart-Teach-AI is provided "as is" without warranties of any kind. We are not liable for any indirect, incidental, 
+                    or consequential damages arising from your use of our services. Our AI-generated content should be reviewed and 
+                    verified before use in educational settings.
+                  </p>
+                </div>
+
+                <div>
+                  <h4 className="text-xl font-bold text-gray-800 mb-3">Termination</h4>
+                  <p className="text-gray-700 leading-relaxed">
+                    We reserve the right to suspend or terminate your account if you violate these terms or engage in activities that 
+                    may harm our platform or other users. You may also terminate your account at any time by contacting us.
+                  </p>
+                </div>
+
+                <div>
+                  <h4 className="text-xl font-bold text-gray-800 mb-3">Changes to Terms</h4>
+                  <p className="text-gray-700 leading-relaxed">
+                    We may update these Terms of Service from time to time. Continued use of our services after changes are posted 
+                    constitutes acceptance of the modified terms.
+                  </p>
+                </div>
+
+                <div>
+                  <h4 className="text-xl font-bold text-gray-800 mb-3">Contact Information</h4>
+                  <p className="text-gray-700 leading-relaxed">
+                    For questions about these Terms, please contact us at{' '}
+                    <a href="mailto:legal@smart-teach-ai.com" className="text-purple-600 hover:text-purple-800 font-medium">
+                      legal@smart-teach-ai.com
+                    </a>
+                  </p>
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Support Modal */}
+      <AnimatePresence>
+        {showSupport && (
+          <motion.div
+            className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setShowSupport(false)}
+          >
+            <motion.div
+              className="bg-white rounded-3xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto"
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.9, opacity: 0 }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="bg-gradient-to-r from-green-600 to-emerald-600 p-6 text-white sticky top-0 z-10">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-2xl font-bold">Support & Help Center</h3>
+                  <button
+                    onClick={() => setShowSupport(false)}
+                    className="bg-white/20 hover:bg-white/30 rounded-full p-2 transition-colors"
+                  >
+                    <X size={24} />
+                  </button>
+                </div>
+              </div>
+              <div className="p-8 space-y-6">
+                <div>
+                  <p className="text-gray-700 leading-relaxed mb-6">
+                    Need help? We're here to support you! Find answers to common questions or reach out to our team.
+                  </p>
+                </div>
+
+                <div>
+                  <h4 className="text-xl font-bold text-gray-800 mb-3">Contact Support</h4>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="p-4 bg-blue-50 rounded-xl border border-blue-200">
+                      <h5 className="font-semibold text-blue-900 mb-2">Email Support</h5>
+                      <a href="mailto:support@smart-teach-ai.com" className="text-blue-600 hover:text-blue-800">
+                        support@smart-teach-ai.com
+                      </a>
+                      <p className="text-sm text-gray-600 mt-1">Response within 24 hours</p>
+                    </div>
+                    <div className="p-4 bg-purple-50 rounded-xl border border-purple-200">
+                      <h5 className="font-semibold text-purple-900 mb-2">Phone Support</h5>
+                      <a href="tel:+923152105167" className="text-purple-600 hover:text-purple-800">
+                        +92-315-2105167
+                      </a>
+                      <p className="text-sm text-gray-600 mt-1">Mon-Fri, 9AM-6PM EST</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <h4 className="text-xl font-bold text-gray-800 mb-3">Frequently Asked Questions</h4>
+                  <div className="space-y-4">
+                    <div className="p-4 bg-gray-50 rounded-xl">
+                      <h5 className="font-semibold text-gray-800 mb-2">How do I get started with Smart-Teach-AI?</h5>
+                      <p className="text-gray-600">
+                        Simply sign up for an account, choose the AI tool you want to use, and follow the intuitive interface. 
+                        Each tool includes helpful guides and examples.
+                      </p>
+                    </div>
+                    <div className="p-4 bg-gray-50 rounded-xl">
+                      <h5 className="font-semibold text-gray-800 mb-2">Is my data secure?</h5>
+                      <p className="text-gray-600">
+                        Yes! We use industry-standard encryption and security measures to protect your data. Read our Privacy Policy 
+                        for detailed information.
+                      </p>
+                    </div>
+                    <div className="p-4 bg-gray-50 rounded-xl">
+                      <h5 className="font-semibold text-gray-800 mb-2">Can I use Smart-Teach-AI for commercial purposes?</h5>
+                      <p className="text-gray-600">
+                        Yes, our platform is designed for educators and educational institutions. Contact us for enterprise solutions 
+                        and volume licensing.
+                      </p>
+                    </div>
+                    <div className="p-4 bg-gray-50 rounded-xl">
+                      <h5 className="font-semibold text-gray-800 mb-2">What file formats are supported?</h5>
+                      <p className="text-gray-600">
+                        We support PDF, DOCX, TXT, and PPTX files. Maximum file size is 50MB per upload. Contact support if you need 
+                        assistance with other formats.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <h4 className="text-xl font-bold text-gray-800 mb-3">Quick Links</h4>
+                  <div className="grid grid-cols-2 gap-3">
+                    <button 
+                      onClick={() => { setShowSupport(false); navigate('/dashboard'); }}
+                      className="p-3 bg-indigo-50 hover:bg-indigo-100 rounded-xl text-indigo-700 font-medium transition-colors"
+                    >
+                      Go to Dashboard
+                    </button>
+                    <button 
+                      onClick={() => { setShowSupport(false); document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' }); }}
+                      className="p-3 bg-purple-50 hover:bg-purple-100 rounded-xl text-purple-700 font-medium transition-colors"
+                    >
+                      Contact Us
+                    </button>
+                  </div>
+                </div>
+
+                <div className="bg-gradient-to-r from-green-50 to-emerald-50 p-6 rounded-2xl border border-green-200">
+                  <h5 className="font-bold text-green-900 mb-2">Still need help?</h5>
+                  <p className="text-gray-700 mb-4">
+                    Our support team is ready to assist you with any questions or technical issues. Don't hesitate to reach out!
+                  </p>
+                  <a 
+                    href="mailto:support@smart-teach-ai.com"
+                    className="inline-block px-6 py-3 bg-green-600 hover:bg-green-700 text-white font-semibold rounded-xl transition-colors"
+                  >
+                    Email Support Team
+                  </a>
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </footer>
   );
 };

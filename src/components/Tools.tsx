@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Presentation, FileQuestion, ScrollText, Search, ShieldCheck, Sparkles, Zap, ArrowRight, ClipboardList } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 
 interface Tool {
   id: string;
@@ -14,6 +16,8 @@ interface Tool {
 
 const ToolsSection: React.FC = () => {
   const [hoveredTool, setHoveredTool] = useState<string | null>(null);
+  const navigate = useNavigate();
+  const { isAuthenticated } = useAuth();
 
   const tools: Tool[] = [
     {
@@ -203,6 +207,13 @@ const ToolsSection: React.FC = () => {
                       backgroundImage: `linear-gradient(to right, ${tool.color.split(' ')[1]}, ${tool.color.split(' ')[3]})` 
                     }}
                     whileTap={{ scale: 0.98 }}
+                    onClick={() => {
+                      if (isAuthenticated) {
+                        navigate(`/tool/${tool.id}`);
+                      } else {
+                        navigate('/auth', { state: { returnTo: `/tool/${tool.id}` } });
+                      }
+                    }}
                   >
                     <span>Explore Tool</span>
                     <ArrowRight size={16} className="ml-2 group-hover:translate-x-1 transition-transform duration-300" />
@@ -237,6 +248,13 @@ const ToolsSection: React.FC = () => {
               className="px-8 py-4 bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 text-white font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 flex items-center mx-auto"
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
+              onClick={() => {
+                if (isAuthenticated) {
+                  navigate('/dashboard');
+                } else {
+                  navigate('/auth');
+                }
+              }}
             >
               <span>Start Your Journey</span>
               <ArrowRight size={20} className="ml-2" />
