@@ -77,12 +77,19 @@ const QuizGenerator: React.FC = () => {
       };
       console.log('Request body:', requestBody);
 
+      const token = localStorage.getItem('auth:token');
+      const headers: HeadersInit = {
+        'Content-Type': 'application/json',
+      };
+      
+      if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+      }
+
       console.log('Making API call to http://localhost:5000/api/quiz/generate');
       const response = await fetch('http://localhost:5000/api/quiz/generate', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers: headers,
         body: JSON.stringify(requestBody)
       });
 

@@ -1,18 +1,17 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
-import Auth from '../pages/Auth';  // adjust path if different
 import {
   Presentation, FileQuestion, ScrollText, Search, ShieldCheck,
-  Menu, X, ChevronRight, User
+  Menu, X, ChevronRight, User, History as HistoryIcon
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import ToolCard from '../components/dashboard/ToolCard';
 import PPTGenerator from '../components/dashboard/PPTGenerator';
 import QuizGenerator from '../components/dashboard/QuizGenerator';
 import AssignmentGenerator from '../components/dashboard/AssignmentGenerator';
 import AutoGrading from '../components/dashboard/AutoGrading';
 import PlagiarismDetection from '../components/dashboard/PlagiarismDetection';
 import TeacherValidation from '../components/dashboard/TeacherValidation';
+import History from '../components/dashboard/History';
 import { useAuth } from '../context/AuthContext';
 
 const Dashboard: React.FC = () => {
@@ -78,6 +77,13 @@ const Dashboard: React.FC = () => {
       icon: ShieldCheck,
       color: 'from-rose-500 to-pink-600'
     },
+    {
+      id: 'history',
+      name: 'Activity History',
+      description: 'View your past activities and generated content',
+      icon: HistoryIcon,
+      color: 'from-indigo-500 to-purple-600'
+    }
 /*    {
   id: 'auth',
   name: 'Login / Signup',
@@ -102,12 +108,14 @@ const Dashboard: React.FC = () => {
         return <PlagiarismDetection />;
       case 'teacher-validation':
         return <TeacherValidation />;
+      case 'history':
+        return <History />;
     /*    case 'auth':
         return <Auth />;*/
       default:
         return (
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6 p-6">
-            {tools.map((tool, index) => (
+            {tools.map((tool) => (
               <div
                 key={tool.id}
                 className="rounded-xl shadow-md bg-white border hover:shadow-xl transition duration-300"

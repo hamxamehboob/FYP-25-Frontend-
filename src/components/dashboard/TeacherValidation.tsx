@@ -141,8 +141,16 @@ const TeacherValidation: React.FC = () => {
       formData.append('feedbackLevel', feedbackLevel);
       formData.append('focusAreas', JSON.stringify(focusAreas));
 
+      const token = localStorage.getItem('auth:token');
+      const headers: HeadersInit = {};
+      
+      if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+      }
+
       const response = await fetch('http://localhost:5000/api/validation/validate', {
         method: 'POST',
+        headers: headers,
         body: formData,
       });
 

@@ -251,11 +251,18 @@ const AutoGrading: React.FC = () => {
     }, 300);
 
     try {
+      const token = localStorage.getItem('auth:token');
+      const headers: HeadersInit = {
+        'Content-Type': 'application/json',
+      };
+      
+      if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+      }
+
       const response = await fetch('http://localhost:5000/api/grading/grade', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers: headers,
         body: JSON.stringify({
           assignmentName,
           totalPoints,

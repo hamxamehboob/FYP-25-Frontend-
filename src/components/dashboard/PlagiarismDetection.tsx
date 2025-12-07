@@ -95,8 +95,16 @@ const PlagiarismDetection: React.FC = () => {
         formData.append('language', 'auto');
         formData.append('country', 'us');
 
+        const token = localStorage.getItem('auth:token');
+        const headers: HeadersInit = {};
+        
+        if (token) {
+          headers['Authorization'] = `Bearer ${token}`;
+        }
+
         const response = await fetch('http://localhost:5000/api/plagiarism/check', {
           method: 'POST',
+          headers: headers,
           body: formData,
         });
 

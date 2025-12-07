@@ -151,7 +151,16 @@ const PPTGenerator: React.FC = () => {
         includeImages: includeImages,
         includeCharts: includeCharts
       });
-      const headers = { 'Content-Type': 'application/json' };
+      
+      const token = localStorage.getItem('auth:token');
+      const headers: HeadersInit = { 
+        'Content-Type': 'application/json'
+      };
+      
+      if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+      }
+      
       const endpoint = '/api/ppt/generate-from-text';
 
       // Simulate progress while API call is in progress
