@@ -207,15 +207,6 @@ const Dashboard: React.FC = () => {
               </li>
             ))}
           </ul>
-
-          <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider px-3 mt-6 mb-2">Account</h3>
-          <ul>
-            <li className="mb-1">
-              <Link to="/" className="flex items-center px-3 py-2 rounded-lg text-sm text-gray-700 hover:bg-gray-100">
-                Back to Home
-              </Link>
-            </li>
-          </ul>
         </nav>
       </motion.div>
 

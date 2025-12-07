@@ -72,6 +72,15 @@ const History: React.FC = () => {
     validation: 'from-rose-500 to-pink-600'
   };
 
+  const activityBorderColors: { [key: string]: string } = {
+    ppt: '#8b5cf6',      // purple-500
+    quiz: '#3b82f6',     // blue-500
+    assignment: '#10b981', // emerald-500
+    grading: '#22c55e',  // green-500
+    plagiarism: '#f59e0b', // amber-500
+    validation: '#f43f5e'  // rose-500
+  };
+
   const activityNames: { [key: string]: string } = {
     ppt: 'PPT Generation',
     quiz: 'Quiz Generation',
@@ -271,11 +280,9 @@ const History: React.FC = () => {
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: idx * 0.05 }}
-                  className={`bg-white rounded-lg shadow-md p-5 hover:shadow-lg transition-shadow cursor-pointer border-l-4 ${
-                    count > 0 ? 'border-l-4' : 'border-gray-200'
-                  }`}
+                  className="bg-white rounded-lg shadow-md p-5 hover:shadow-lg transition-shadow cursor-pointer border-l-4"
                   style={{
-                    borderLeftColor: count > 0 ? activityColors[key].split(' ')[1].replace('to-', '').replace('-500', '').replace('-600', '') : undefined
+                    borderLeftColor: activityBorderColors[key]
                   }}
                   onClick={() => {
                     if (count > 0) {
@@ -345,20 +352,31 @@ const History: React.FC = () => {
       {/* History List */}
       <div className="space-y-4">
         {loading ? (
-          <div className="text-center py-12">
-            <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-purple-600"></div>
-            <p className="mt-4 text-gray-600">Loading history...</p>
+          <div className="flex flex-col items-center justify-center py-20">
+            <div className="relative">
+              <div className="inline-block animate-spin rounded-full h-16 w-16 border-4 border-gray-200 border-t-purple-600"></div>
+              <div className="absolute inset-0 flex items-center justify-center">
+                <Clock className="text-purple-600" size={24} />
+              </div>
+            </div>
+            <p className="mt-6 text-gray-600 font-medium">Loading your history...</p>
           </div>
         ) : filteredHistory.length === 0 ? (
-          <div className="bg-white rounded-lg shadow-md p-12 text-center">
-            <FileText className="mx-auto text-gray-400 mb-4" size={48} />
-            <h3 className="text-xl font-semibold text-gray-800 mb-2">No History Found</h3>
-            <p className="text-gray-600">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="bg-gradient-to-br from-gray-50 to-white rounded-xl shadow-sm border-2 border-dashed border-gray-300 p-16 text-center"
+          >
+            <div className="bg-gray-100 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6">
+              <FileText className="text-gray-400" size={40} />
+            </div>
+            <h3 className="text-2xl font-bold text-gray-800 mb-3">No History Found</h3>
+            <p className="text-gray-600 max-w-md mx-auto">
               {searchTerm
-                ? 'No activities match your search.'
-                : 'Start using the tools to build your activity history.'}
+                ? 'No activities match your search criteria. Try adjusting your filters or search terms.'
+                : 'Start creating content with our AI-powered tools to see your activity history here.'}
             </p>
-          </div>
+          </motion.div>
         ) : (
           filteredHistory.map((item, index) => {
             const Icon = activityIcons[item.activityType];
@@ -369,41 +387,60 @@ const History: React.FC = () => {
                 key={item._id}
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: index * 0.05 }}
-                className="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow"
+                transition={{ delay: index * 0.03 }}
+                className="group relative bg-white rounded-xl shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden border border-gray-100"
               >
-                <div className="p-6">
-                  <div className="flex items-start justify-between">
-                    <div className="flex items-start space-x-4 flex-1">
-                      <div className={`p-3 rounded-lg bg-gradient-to-r ${activityColors[item.activityType]}`}>
+                {/* Colored accent bar */}
+                <div 
+                  className="absolute top-0 left-0 w-1 h-full"
+                  style={{ backgroundColor: activityBorderColors[item.activityType] }}
+                />
+                
+                <div className="p-6 pl-8">
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="flex items-start space-x-4 flex-1 min-w-0">
+                      {/* Icon with gradient background */}
+                      <div className={`relative p-3 rounded-xl bg-gradient-to-br ${activityColors[item.activityType]} shadow-lg group-hover:scale-110 transition-transform duration-300`}>
                         <Icon className="text-white" size={24} />
+                        <div className="absolute inset-0 bg-white opacity-0 group-hover:opacity-20 rounded-xl transition-opacity duration-300" />
                       </div>
 
                       <div className="flex-1 min-w-0">
-                        <div className="flex items-center space-x-2 mb-1">
-                          <span className="text-xs font-medium text-gray-500 uppercase tracking-wide">
+                        {/* Header with badge and timestamp */}
+                        <div className="flex items-center flex-wrap gap-2 mb-2">
+                          <span 
+                            className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold text-white"
+                            style={{ backgroundColor: activityBorderColors[item.activityType] }}
+                          >
                             {activityNames[item.activityType]}
                           </span>
-                          <span className="text-gray-300">•</span>
-                          <div className="flex items-center text-xs text-gray-500">
-                            <Clock size={14} className="mr-1" />
+                          <span className="text-gray-300 hidden sm:inline">•</span>
+                          <div className="flex items-center text-xs text-gray-500 bg-gray-50 px-2 py-1 rounded-md">
+                            <Clock size={12} className="mr-1" />
                             {formatDate(item.createdAt)}
                           </div>
                         </div>
 
-                        <h3 className="text-lg font-semibold text-gray-800 mb-1 truncate">
+                        {/* Title */}
+                        <h3 className="text-xl font-bold text-gray-900 mb-2 group-hover:text-purple-600 transition-colors line-clamp-1">
                           {item.title}
                         </h3>
 
+                        {/* Description */}
                         {item.description && (
-                          <p className="text-sm text-gray-600 mb-3">{item.description}</p>
+                          <p className="text-sm text-gray-600 mb-3 line-clamp-2">{item.description}</p>
                         )}
 
+                        {/* Metadata badges */}
                         {!isExpanded && renderItemDetails(item).length > 0 && (
-                          <div className="flex flex-wrap gap-2">
-                            {renderItemDetails(item).slice(0, 3).map((detail, idx) => (
-                              <span key={idx} className="text-xs bg-gray-100 text-gray-700 px-3 py-1 rounded-full">
-                                {detail.label}: {detail.value}
+                          <div className="flex flex-wrap gap-2 mt-3">
+                            {renderItemDetails(item).slice(0, 4).map((detail, idx) => (
+                              <span 
+                                key={idx} 
+                                className="inline-flex items-center text-xs bg-gradient-to-r from-gray-50 to-gray-100 text-gray-700 px-3 py-1.5 rounded-lg border border-gray-200 font-medium"
+                              >
+                                <span className="text-gray-400 mr-1.5">{detail.label}:</span>
+                                <span className="text-gray-800">{detail.value}</span>
                               </span>
                             ))}
                           </div>
@@ -411,23 +448,24 @@ const History: React.FC = () => {
                       </div>
                     </div>
 
-                    <div className="flex items-center space-x-2 ml-4">
+                    {/* Action buttons */}
+                    <div className="flex items-start gap-1 shrink-0">
                       <button
                         onClick={() => setExpandedItem(isExpanded ? null : item._id)}
-                        className="p-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
-                        title={isExpanded ? 'Collapse' : 'Expand'}
+                        className="p-2.5 text-gray-500 hover:text-purple-600 hover:bg-purple-50 rounded-lg transition-all duration-200"
+                        title={isExpanded ? 'Collapse' : 'Expand details'}
                       >
                         <ChevronDown
                           size={20}
-                          className={`transform transition-transform ${isExpanded ? 'rotate-180' : ''}`}
+                          className={`transform transition-transform duration-300 ${isExpanded ? 'rotate-180' : ''}`}
                         />
                       </button>
                       <button
                         onClick={() => deleteHistoryItem(item._id)}
-                        className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
-                        title="Delete"
+                        className="p-2.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-all duration-200"
+                        title="Delete history item"
                       >
-                        <Trash2 size={20} />
+                        <Trash2 size={18} />
                       </button>
                     </div>
                   </div>
@@ -437,29 +475,45 @@ const History: React.FC = () => {
                       initial={{ opacity: 0, height: 0 }}
                       animate={{ opacity: 1, height: 'auto' }}
                       exit={{ opacity: 0, height: 0 }}
-                      className="mt-4 pt-4 border-t border-gray-200"
+                      transition={{ duration: 0.3 }}
+                      className="mt-6 pt-6 border-t-2 border-gray-100"
                     >
-                      <h4 className="text-sm font-semibold text-gray-700 mb-3">Details</h4>
-                      <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                      <div className="flex items-center gap-2 mb-4">
+                        <div 
+                          className="w-1 h-5 rounded-full"
+                          style={{ backgroundColor: activityBorderColors[item.activityType] }}
+                        />
+                        <h4 className="text-sm font-bold text-gray-800 uppercase tracking-wide">Complete Details</h4>
+                      </div>
+                      
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                         {renderItemDetails(item).map((detail, idx) => (
-                          <div key={idx} className="bg-gray-50 p-3 rounded-lg">
-                            <p className="text-xs text-gray-500 mb-1">{detail.label}</p>
-                            <p className="text-sm font-medium text-gray-800">{detail.value}</p>
+                          <div 
+                            key={idx} 
+                            className="bg-gradient-to-br from-gray-50 to-white p-4 rounded-xl border border-gray-200 hover:border-purple-200 hover:shadow-md transition-all duration-200"
+                          >
+                            <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">{detail.label}</p>
+                            <p className="text-base font-bold text-gray-900">{detail.value}</p>
                           </div>
                         ))}
                       </div>
 
-                      <div className="mt-4">
-                        <p className="text-xs text-gray-500 mb-2">Full Date</p>
-                        <p className="text-sm text-gray-700">
-                          {new Date(item.createdAt).toLocaleString('en-US', {
-                            year: 'numeric',
-                            month: 'long',
-                            day: 'numeric',
-                            hour: '2-digit',
-                            minute: '2-digit'
-                          })}
-                        </p>
+                      <div className="mt-6 bg-gray-50 rounded-xl p-4 border border-gray-200 flex items-center gap-3">
+                        <div className="bg-white p-3 rounded-lg border border-gray-200">
+                          <Clock className="text-purple-600" size={20} />
+                        </div>
+                        <div>
+                          <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Created On</p>
+                          <p className="text-sm font-medium text-gray-900">
+                            {new Date(item.createdAt).toLocaleString('en-US', {
+                              year: 'numeric',
+                              month: 'long',
+                              day: 'numeric',
+                              hour: '2-digit',
+                              minute: '2-digit'
+                            })}
+                          </p>
+                        </div>
                       </div>
                     </motion.div>
                   )}
