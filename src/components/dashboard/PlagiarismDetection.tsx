@@ -133,6 +133,7 @@ const PlagiarismDetection: React.FC = () => {
       console.error('Scan error:', error);
       setError(error instanceof Error ? error.message : 'An error occurred during scanning');
       setIsScanning(false);
+      setActiveTab('results'); // Switch to results tab so user can see the error
       scrollToTop();
     }
   };

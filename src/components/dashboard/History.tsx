@@ -190,8 +190,13 @@ const History: React.FC = () => {
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
     const now = new Date();
-    const diffTime = Math.abs(now.getTime() - date.getTime());
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    
+    // Reset time to midnight for accurate day comparison
+    const dateDay = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+    const nowDay = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    
+    const diffTime = nowDay.getTime() - dateDay.getTime();
+    const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
 
     if (diffDays === 0) {
       return 'Today';
@@ -236,43 +241,68 @@ const History: React.FC = () => {
 
       {/* Statistics Cards */}
       {stats && (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+        <>
+          {/* Total Activities Card - Full Width */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="bg-white rounded-lg shadow-md p-6 border-l-4 border-purple-500"
+            className="bg-gradient-to-r from-purple-500 to-indigo-600 rounded-lg shadow-lg p-6 mb-6 text-white"
           >
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-gray-600 mb-1">Total Activities</p>
-                <p className="text-3xl font-bold text-gray-800">{stats.total}</p>
+                <p className="text-sm text-purple-100 mb-1">Total Activities</p>
+                <p className="text-4xl font-bold">{stats.total}</p>
+                <p className="text-sm text-purple-100 mt-1">All-time generated content</p>
               </div>
-              <TrendingUp className="text-purple-500" size={32} />
+              <TrendingUp className="text-white opacity-80" size={48} />
             </div>
           </motion.div>
 
-          {Object.entries(activityNames).slice(0, 3).map(([ key, name], idx) => {
-            const count = stats.byType[key]?.count || 0;
-            const Icon = activityIcons[key];
-            return (
-              <motion.div
-                key={key}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: idx * 0.1 }}
-                className="bg-white rounded-lg shadow-md p-6"
-              >
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm text-gray-600 mb-1">{name}</p>
-                    <p className="text-2xl font-bold text-gray-800">{count}</p>
+          {/* Activity Type Cards */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
+            {Object.entries(activityNames).map(([key, name], idx) => {
+              const count = stats.byType[key]?.count || 0;
+              const Icon = activityIcons[key];
+              const lastActivity = stats.byType[key]?.lastActivity;
+              
+              return (
+                <motion.div
+                  key={key}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: idx * 0.05 }}
+                  className={`bg-white rounded-lg shadow-md p-5 hover:shadow-lg transition-shadow cursor-pointer border-l-4 ${
+                    count > 0 ? 'border-l-4' : 'border-gray-200'
+                  }`}
+                  style={{
+                    borderLeftColor: count > 0 ? activityColors[key].split(' ')[1].replace('to-', '').replace('-500', '').replace('-600', '') : undefined
+                  }}
+                  onClick={() => {
+                    if (count > 0) {
+                      setFilterType(key);
+                      setPage(1);
+                    }
+                  }}
+                >
+                  <div className="flex items-start justify-between">
+                    <div className="flex-1">
+                      <div className={`p-2 rounded-lg inline-block mb-3 bg-gradient-to-r ${activityColors[key]}`}>
+                        <Icon className="text-white" size={20} />
+                      </div>
+                      <p className="text-xs text-gray-500 uppercase tracking-wide mb-1">{name}</p>
+                      <p className="text-3xl font-bold text-gray-800">{count}</p>
+                      {lastActivity && count > 0 && (
+                        <p className="text-xs text-gray-400 mt-1">
+                          Last: {formatDate(lastActivity)}
+                        </p>
+                      )}
+                    </div>
                   </div>
-                  <Icon className="text-gray-400" size={28} />
-                </div>
-              </motion.div>
-            );
-          })}
-        </div>
+                </motion.div>
+              );
+            })}
+          </div>
+        </>
       )}
 
       {/* Search and Filter */}
