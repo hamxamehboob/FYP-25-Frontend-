@@ -1042,23 +1042,44 @@ const PPTGenerator: React.FC = () => {
                         onClick={async () => {
                           if (generatedPresentation?.id) {
                             try {
+                              console.log('[PPT Download] Starting download for ID:', generatedPresentation.id);
                               const response = await fetch(`http://localhost:5000/api/ppt/presentation/${generatedPresentation.id}/download`);
+                              console.log('[PPT Download] Response status:', response.status);
+                              
                               if (response.ok) {
                                 const blob = await response.blob();
+                                console.log('[PPT Download] Blob size:', blob.size);
+                                
+                                if (blob.size === 0) {
+                                  throw new Error('Downloaded file is empty');
+                                }
+                                
                                 const url = window.URL.createObjectURL(blob);
                                 const a = document.createElement('a');
                                 a.href = url;
                                 a.download = `${presentationTitle.replace(/[^a-z0-9]/gi, '_').toLowerCase() || 'presentation'}.pptx`;
                                 document.body.appendChild(a);
                                 a.click();
-                                window.URL.revokeObjectURL(url);
-                                document.body.removeChild(a);
+                                
+                                // Clean up
+                                setTimeout(() => {
+                                  window.URL.revokeObjectURL(url);
+                                  document.body.removeChild(a);
+                                }, 100);
+                                
+                                console.log('[PPT Download] Download triggered successfully');
                               } else {
-                                console.error('Download failed');
+                                const errorData = await response.json().catch(() => ({}));
+                                console.error('[PPT Download] Download failed:', errorData);
+                                setError(errorData.error || 'Failed to download presentation. Please try again.');
                               }
                             } catch (error) {
-                              console.error('Download error:', error);
+                              console.error('[PPT Download] Download error:', error);
+                              setError(error instanceof Error ? error.message : 'Failed to download presentation. Please try again.');
                             }
+                          } else {
+                            console.error('[PPT Download] No presentation ID available');
+                            setError('Presentation ID not found. Please regenerate the presentation.');
                           }
                         }}
                       >

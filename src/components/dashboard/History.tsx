@@ -225,26 +225,53 @@ const History: React.FC = () => {
       }
     } catch (error) {
       console.error('Error downloading history item:', error);
-      alert('Failed to download content. Please try again.');
+      const errorMessage = error instanceof Error ? error.message : 'Failed to download content. Please try again.';
+      alert(errorMessage);
     }
   };
 
   const downloadPPT = async (item: HistoryItem) => {
     try {
-      if (item.data?.id) {
-        const response = await fetch(`http://localhost:5000/api/ppt/presentation/${item.data.id}/download`);
+      console.log('[History Download] ========== PPT DOWNLOAD DEBUG ==========');
+      console.log('[History Download] Full history item:', JSON.stringify(item, null, 2));
+      console.log('[History Download] Item title:', item.title);
+      console.log('[History Download] Item.data:', item.data);
+      console.log('[History Download] Item.data.id:', item.data?.id);
+      console.log('[History Download] Item.data.presentationId:', item.data?.presentationId);
+      console.log('[History Download] ========== END DEBUG ==========');
+      
+      const presentationId = item.data?.id || item.data?.presentationId;
+      
+      if (presentationId) {
+        console.log('[History Download] Using presentation ID:', presentationId);
+        const response = await fetch(`http://localhost:5000/api/ppt/presentation/${presentationId}/download`);
+        console.log('[History Download] Response status:', response.status);
+        
         if (response.ok) {
           const blob = await response.blob();
+          console.log('[History Download] Blob size:', blob.size);
+          
+          if (blob.size === 0) {
+            throw new Error('Downloaded file is empty');
+          }
+          
           const filename = `${item.title.replace(/[^a-z0-9]/gi, '_').toLowerCase()}_${Date.now()}.pptx`;
           saveAs(blob, filename);
+          console.log('[History Download] Download successful:', filename);
+        } else if (response.status === 404) {
+          console.log('[History Download] Presentation not found');
+          throw new Error('Presentation file not found. It may have been deleted. Please regenerate the presentation.');
         } else {
-          throw new Error('Failed to download PPT');
+          const errorData = await response.json().catch(() => ({}));
+          console.error('[History Download] Server error:', errorData);
+          throw new Error(errorData.error || 'Failed to download PPT');
         }
       } else {
-        throw new Error('PPT ID not found');
+        console.error('[History Download] No presentation ID found in history item');
+        throw new Error('Presentation ID not found in history. Please regenerate the presentation.');
       }
     } catch (error) {
-      console.error('PPT download error:', error);
+      console.error('[History Download] PPT download error:', error);
       throw error;
     }
   };
