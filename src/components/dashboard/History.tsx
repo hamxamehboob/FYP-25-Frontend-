@@ -12,8 +12,11 @@ import {
   Trash2,
   ChevronDown,
   TrendingUp,
-  FileText
+  FileText,
+  Download
 } from 'lucide-react';
+import { Document, Paragraph, TextRun, HeadingLevel, AlignmentType, Packer } from 'docx';
+import { saveAs } from 'file-saver';
 
 interface HistoryItem {
   _id: string;
@@ -196,6 +199,531 @@ const History: React.FC = () => {
     }
   };
 
+  const downloadHistoryItem = async (item: HistoryItem) => {
+    try {
+      switch (item.activityType) {
+        case 'ppt':
+          await downloadPPT(item);
+          break;
+        case 'quiz':
+          await downloadQuiz(item);
+          break;
+        case 'assignment':
+          await downloadAssignment(item);
+          break;
+        case 'grading':
+          await downloadGrading(item);
+          break;
+        case 'plagiarism':
+          await downloadPlagiarism(item);
+          break;
+        case 'validation':
+          await downloadValidation(item);
+          break;
+        default:
+          console.error('Unknown activity type:', item.activityType);
+      }
+    } catch (error) {
+      console.error('Error downloading history item:', error);
+      alert('Failed to download content. Please try again.');
+    }
+  };
+
+  const downloadPPT = async (item: HistoryItem) => {
+    try {
+      if (item.data?.id) {
+        const response = await fetch(`http://localhost:5000/api/ppt/presentation/${item.data.id}/download`);
+        if (response.ok) {
+          const blob = await response.blob();
+          const filename = `${item.title.replace(/[^a-z0-9]/gi, '_').toLowerCase()}_${Date.now()}.pptx`;
+          saveAs(blob, filename);
+        } else {
+          throw new Error('Failed to download PPT');
+        }
+      } else {
+        throw new Error('PPT ID not found');
+      }
+    } catch (error) {
+      console.error('PPT download error:', error);
+      throw error;
+    }
+  };
+
+  const downloadQuiz = async (item: HistoryItem) => {
+    const quiz = item.data;
+    if (!quiz || !quiz.questions) {
+      throw new Error('Quiz data not found');
+    }
+
+    const children: any[] = [];
+
+    // Title
+    children.push(
+      new Paragraph({
+        text: item.title,
+        heading: HeadingLevel.TITLE,
+        alignment: AlignmentType.CENTER,
+        spacing: { after: 200 }
+      })
+    );
+
+    // Metadata
+    const metadata = [];
+    if (item.metadata?.gradeLevel) metadata.push(item.metadata.gradeLevel);
+    if (item.metadata?.difficulty) metadata.push(item.metadata.difficulty);
+    if (quiz.questionType) metadata.push(quiz.questionType);
+    
+    if (metadata.length > 0) {
+      children.push(
+        new Paragraph({
+          children: [
+            new TextRun({
+              text: metadata.join(' | '),
+              size: 20
+            })
+          ],
+          alignment: AlignmentType.CENTER,
+          spacing: { after: 400 }
+        })
+      );
+    }
+
+    // Questions
+    quiz.questions.forEach((q: any, i: number) => {
+      children.push(
+        new Paragraph({
+          text: `Question ${i + 1}`,
+          heading: HeadingLevel.HEADING_2,
+          spacing: { before: 300, after: 150 }
+        })
+      );
+
+      children.push(
+        new Paragraph({
+          text: q.question,
+          spacing: { after: 200 }
+        })
+      );
+
+      // Options for multiple choice
+      if (q.options) {
+        q.options.forEach((opt: any) => {
+          children.push(
+            new Paragraph({
+              text: `${opt.label}) ${opt.text}`,
+              spacing: { after: 100 },
+              indent: { left: 720 }
+            })
+          );
+        });
+      }
+
+      // Answer
+      if (q.correctAnswer) {
+        children.push(
+          new Paragraph({
+            children: [
+              new TextRun({
+                text: `Answer: ${q.correctAnswer}`,
+                bold: true,
+                color: '059669'
+              })
+            ],
+            spacing: { before: 150, after: 100 }
+          })
+        );
+      }
+
+      // Explanation
+      if (q.explanation) {
+        children.push(
+          new Paragraph({
+            children: [
+              new TextRun({
+                text: 'Explanation: ',
+                bold: true
+              }),
+              new TextRun({
+                text: q.explanation,
+                italics: true
+              })
+            ],
+            spacing: { after: 200 }
+          })
+        );
+      }
+    });
+
+    const doc = new Document({
+      sections: [{
+        properties: {},
+        children: children
+      }]
+    });
+
+    const blob = await Packer.toBlob(doc);
+    const filename = `${item.title.replace(/[^a-z0-9]/gi, '_')}_${Date.now()}.docx`;
+    saveAs(blob, filename);
+  };
+
+  const downloadAssignment = async (item: HistoryItem) => {
+    const assignment = item.data;
+    if (!assignment) {
+      throw new Error('Assignment data not found');
+    }
+
+    const children: any[] = [];
+
+    // Title
+    children.push(
+      new Paragraph({
+        text: item.title,
+        heading: HeadingLevel.TITLE,
+        alignment: AlignmentType.CENTER,
+        spacing: { after: 400 }
+      })
+    );
+
+    // Metadata
+    const metadata = [];
+    if (item.metadata?.subject) metadata.push(item.metadata.subject);
+    if (item.metadata?.gradeLevel) metadata.push(item.metadata.gradeLevel);
+    if (item.metadata?.difficulty) metadata.push(item.metadata.difficulty);
+    
+    if (metadata.length > 0) {
+      children.push(
+        new Paragraph({
+          children: [
+            new TextRun({
+              text: metadata.join(' | '),
+              size: 24
+            })
+          ],
+          alignment: AlignmentType.CENTER,
+          spacing: { after: 600 }
+        })
+      );
+    }
+
+    // Overview
+    if (assignment.overview) {
+      children.push(
+        new Paragraph({
+          text: 'Overview',
+          heading: HeadingLevel.HEADING_1,
+          spacing: { before: 400, after: 200 }
+        })
+      );
+      children.push(
+        new Paragraph({
+          text: assignment.overview,
+          spacing: { after: 400 }
+        })
+      );
+    }
+
+    // Instructions
+    if (assignment.instructions) {
+      children.push(
+        new Paragraph({
+          text: 'Instructions',
+          heading: HeadingLevel.HEADING_1,
+          spacing: { before: 400, after: 200 }
+        })
+      );
+      children.push(
+        new Paragraph({
+          text: assignment.instructions,
+          spacing: { after: 400 }
+        })
+      );
+    }
+
+    // Questions
+    if (assignment.questions && assignment.questions.length > 0) {
+      children.push(
+        new Paragraph({
+          text: 'Questions',
+          heading: HeadingLevel.HEADING_1,
+          spacing: { before: 400, after: 200 }
+        })
+      );
+
+      assignment.questions.forEach((q: any) => {
+        children.push(
+          new Paragraph({
+            text: `${q.number}. ${q.question}`,
+            spacing: { before: 200, after: 100 }
+          })
+        );
+        if (q.points) {
+          children.push(
+            new Paragraph({
+              children: [
+                new TextRun({
+                  text: `(${q.points} points)`,
+                  italics: true,
+                  size: 20
+                })
+              ],
+              spacing: { after: 200 }
+            })
+          );
+        }
+      });
+    }
+
+    // Grading Rubric
+    if (assignment.gradingRubric) {
+      children.push(
+        new Paragraph({
+          text: 'Grading Rubric',
+          heading: HeadingLevel.HEADING_1,
+          spacing: { before: 400, after: 200 }
+        })
+      );
+      children.push(
+        new Paragraph({
+          text: assignment.gradingRubric,
+          spacing: { after: 400 }
+        })
+      );
+    }
+
+    // Resources
+    if (assignment.resources) {
+      children.push(
+        new Paragraph({
+          text: 'Resources',
+          heading: HeadingLevel.HEADING_1,
+          spacing: { before: 400, after: 200 }
+        })
+      );
+      children.push(
+        new Paragraph({
+          text: assignment.resources,
+          spacing: { after: 400 }
+        })
+      );
+    }
+
+    // Tips
+    if (assignment.tips) {
+      children.push(
+        new Paragraph({
+          text: 'Tips for Success',
+          heading: HeadingLevel.HEADING_1,
+          spacing: { before: 400, after: 200 }
+        })
+      );
+      children.push(
+        new Paragraph({
+          text: assignment.tips,
+          spacing: { after: 400 }
+        })
+      );
+    }
+
+    const doc = new Document({
+      sections: [{
+        properties: {},
+        children: children
+      }]
+    });
+
+    const blob = await Packer.toBlob(doc);
+    const filename = `${item.title.replace(/[^a-z0-9]/gi, '_')}_${Date.now()}.docx`;
+    saveAs(blob, filename);
+  };
+
+  const downloadGrading = async (item: HistoryItem) => {
+    const grading = item.data;
+    if (!grading) {
+      throw new Error('Grading data not found');
+    }
+
+    const content = `
+AUTO-GRADING REPORT
+===================
+
+Assignment: ${item.title}
+Date: ${new Date(item.createdAt).toLocaleString()}
+
+OVERALL SCORE
+=============
+Score: ${grading.overallScore || grading.score || 0}/${grading.totalPoints || grading.total || 100}
+Letter Grade: ${grading.letterGrade || grading.grade || 'N/A'}
+Percentage: ${grading.percentage || 0}%
+
+CRITERION BREAKDOWN
+===================
+Content Accuracy: ${grading.criterionScores?.contentAccuracy || grading.criteria?.contentAccuracy || 'N/A'}
+Completeness: ${grading.criterionScores?.completeness || grading.criteria?.completeness || 'N/A'}
+Clarity: ${grading.criterionScores?.clarity || grading.criteria?.clarity || 'N/A'}
+Grammar: ${grading.criterionScores?.grammar || grading.criteria?.grammar || 'N/A'}
+
+${grading.questionBreakdown && grading.questionBreakdown.length > 0 ? `
+QUESTION-BY-QUESTION FEEDBACK
+==============================
+${grading.questionBreakdown.map((q: any) => `
+Question ${q.number}: ${q.title || ''}
+Score: ${q.score}/${q.maxScore}
+Feedback: ${q.feedback}
+`).join('\n')}
+` : ''}
+
+OVERALL FEEDBACK
+================
+${grading.overallFeedback || grading.feedback || 'No feedback available'}
+
+STRENGTHS
+=========
+${grading.strengths && grading.strengths.length > 0 ? grading.strengths.map((s: string) => `• ${s}`).join('\n') : 'N/A'}
+
+AREAS FOR IMPROVEMENT
+=====================
+${grading.improvements && grading.improvements.length > 0 ? grading.improvements.map((i: string) => `• ${i}`).join('\n') : 'N/A'}
+
+========================================
+Report generated by Smart Teach AI
+    `.trim();
+
+    const blob = new Blob([content], { type: 'text/plain' });
+    const filename = `grading_${item.title.replace(/[^a-z0-9]/gi, '_')}_${Date.now()}.txt`;
+    saveAs(blob, filename);
+  };
+
+  const downloadPlagiarism = async (item: HistoryItem) => {
+    const result = item.data;
+    if (!result) {
+      throw new Error('Plagiarism data not found');
+    }
+
+    const content = `
+PLAGIARISM & AI CONTENT DETECTION REPORT
+=========================================
+
+File: ${item.title}
+Date: ${new Date(item.createdAt).toLocaleString()}
+
+OVERALL ANALYSIS
+================
+Plagiarism Score: ${result.plagiarismScore || result.result?.plagiarismScore || 0}%
+AI Content Score: ${result.aiScore || result.result?.aiScore || 0}%
+Status: ${item.metadata?.status || 'N/A'}
+
+PLAGIARISM ANALYSIS
+===================
+Confidence: ${result.plagiarismConfidence || result.result?.plagiarismConfidence || 0}%
+Suspicious Sources Found: ${result.sources?.length || 0}
+Details: ${result.plagiarismDetails || result.result?.plagiarismDetails || 'No details available'}
+
+AI CONTENT ANALYSIS
+===================
+Confidence: ${result.aiConfidence || result.result?.aiConfidence || 0}%
+Details: ${result.aiDetails || result.result?.aiDetails || 'No details available'}
+
+${result.aiIndicators || result.result?.aiIndicators ? `
+AI INDICATORS:
+${Object.entries(result.aiIndicators || result.result?.aiIndicators || {})
+  .map(([key, value]) => `• ${key.replace(/([A-Z])/g, ' $1').trim()}: ${value ? 'YES' : 'NO'}`)
+  .join('\n')}
+` : ''}
+
+${result.sources && result.sources.length > 0 ? `
+SUSPICIOUS CONTENT SEGMENTS
+============================
+${result.sources.map((source: any, index: number) => `
+${index + 1}. ${source.url || 'Unknown source'}
+   Text: "${source.text?.substring(0, 200) || 'N/A'}"
+   Reason: ${source.reason || 'N/A'}
+`).join('\n')}
+` : 'No suspicious segments found'}
+
+========================================
+Report generated by Smart Teach AI
+    `.trim();
+
+    const blob = new Blob([content], { type: 'text/plain' });
+    const filename = `plagiarism_${item.title.replace(/[^a-z0-9]/gi, '_')}_${Date.now()}.txt`;
+    saveAs(blob, filename);
+  };
+
+  const downloadValidation = async (item: HistoryItem) => {
+    const validation = item.data;
+    if (!validation) {
+      throw new Error('Validation data not found');
+    }
+
+    const content = `
+TEACHER VALIDATION SYSTEM - REPORT
+===================================
+
+Material: ${item.title}
+Date: ${new Date(item.createdAt).toLocaleString()}
+
+OVERALL ASSESSMENT
+==================
+Overall Score: ${validation.overallScore || 0}/100
+Quality Rating: ${validation.qualityRating || 'N/A'}
+
+DETAILED SCORES
+===============
+Content Accuracy: ${validation.scores?.contentAccuracy || 0}/100
+Pedagogical Approach: ${validation.scores?.pedagogy || 0}/100
+Inclusivity & Diversity: ${validation.scores?.inclusivity || 0}/100
+Student Engagement: ${validation.scores?.engagement || 0}/100
+Assessment Quality: ${validation.scores?.assessment || 0}/100
+
+STANDARDS ALIGNMENT
+===================
+Aligned with Standards: ${validation.standardsAlignment?.aligned ? 'YES' : 'NO'}
+Alignment Score: ${validation.standardsAlignment?.alignmentScore || 0}/100
+${validation.standardsAlignment?.alignedStandards?.length > 0 ? `
+Aligned Standards:
+${validation.standardsAlignment.alignedStandards.map((s: string) => `• ${s}`).join('\n')}
+` : ''}
+${validation.standardsAlignment?.missingStandards?.length > 0 ? `
+Missing Standards:
+${validation.standardsAlignment.missingStandards.map((s: string) => `• ${s}`).join('\n')}
+` : ''}
+
+KEY STRENGTHS
+=============
+${validation.strengths && validation.strengths.length > 0 ? validation.strengths.map((s: string, i: number) => `${i + 1}. ${s}`).join('\n') : 'N/A'}
+
+IMPROVEMENT OPPORTUNITIES
+=========================
+${validation.improvementOpportunities && validation.improvementOpportunities.length > 0 ? validation.improvementOpportunities.map((opp: any, i: number) => `
+${i + 1}. Issue: ${opp.issue || opp}
+   Suggestion: ${opp.suggestion || 'N/A'}
+`).join('\n') : 'N/A'}
+
+RECOMMENDATIONS
+===============
+${validation.recommendations && validation.recommendations.length > 0 ? validation.recommendations.map((r: string, i: number) => `${i + 1}. ${r}`).join('\n') : 'N/A'}
+
+${validation.enhancedContent ? `
+ENHANCED CONTENT SUGGESTIONS
+============================
+${validation.enhancedContent}
+` : ''}
+
+${validation.supplementaryActivities && validation.supplementaryActivities.length > 0 ? `
+SUPPLEMENTARY ACTIVITIES
+========================
+${validation.supplementaryActivities.map((a: string, i: number) => `${i + 1}. ${a}`).join('\n')}
+` : ''}
+
+========================================
+Report generated by Smart Teach AI
+    `.trim();
+
+    const blob = new Blob([content], { type: 'text/plain' });
+    const filename = `validation_${item.title.replace(/[^a-z0-9]/gi, '_')}_${Date.now()}.txt`;
+    saveAs(blob, filename);
+  };
+
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
     const now = new Date();
@@ -242,12 +770,6 @@ const History: React.FC = () => {
 
   return (
     <div className="p-6 max-w-7xl mx-auto">
-      {/* Header */}
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-800 mb-2">Activity History</h1>
-        <p className="text-gray-600">View and manage your past activities</p>
-      </div>
-
       {/* Statistics Cards */}
       {stats && (
         <>
@@ -350,35 +872,35 @@ const History: React.FC = () => {
       </div>
 
       {/* History List */}
-      <div className="space-y-4">
-        {loading ? (
-          <div className="flex flex-col items-center justify-center py-20">
-            <div className="relative">
-              <div className="inline-block animate-spin rounded-full h-16 w-16 border-4 border-gray-200 border-t-purple-600"></div>
-              <div className="absolute inset-0 flex items-center justify-center">
-                <Clock className="text-purple-600" size={24} />
-              </div>
+      {loading ? (
+        <div className="flex flex-col items-center justify-center py-20">
+          <div className="relative">
+            <div className="inline-block animate-spin rounded-full h-16 w-16 border-4 border-gray-200 border-t-purple-600"></div>
+            <div className="absolute inset-0 flex items-center justify-center">
+              <Clock className="text-purple-600" size={24} />
             </div>
-            <p className="mt-6 text-gray-600 font-medium">Loading your history...</p>
           </div>
-        ) : filteredHistory.length === 0 ? (
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="bg-gradient-to-br from-gray-50 to-white rounded-xl shadow-sm border-2 border-dashed border-gray-300 p-16 text-center"
-          >
-            <div className="bg-gray-100 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6">
-              <FileText className="text-gray-400" size={40} />
-            </div>
-            <h3 className="text-2xl font-bold text-gray-800 mb-3">No History Found</h3>
-            <p className="text-gray-600 max-w-md mx-auto">
-              {searchTerm
-                ? 'No activities match your search criteria. Try adjusting your filters or search terms.'
-                : 'Start creating content with our AI-powered tools to see your activity history here.'}
-            </p>
-          </motion.div>
-        ) : (
-          filteredHistory.map((item, index) => {
+          <p className="mt-6 text-gray-600 font-medium">Loading your history...</p>
+        </div>
+      ) : filteredHistory.length === 0 ? (
+        <motion.div
+          initial={{ opacity: 0, scale: 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
+          className="bg-gradient-to-br from-gray-50 to-white rounded-xl shadow-sm border-2 border-dashed border-gray-300 p-16 text-center"
+        >
+          <div className="bg-gray-100 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6">
+            <FileText className="text-gray-400" size={40} />
+          </div>
+          <h3 className="text-2xl font-bold text-gray-800 mb-3">No History Found</h3>
+          <p className="text-gray-600 max-w-md mx-auto">
+            {searchTerm
+              ? 'No activities match your search criteria. Try adjusting your filters or search terms.'
+              : 'Start creating content with our AI-powered tools to see your activity history here.'}
+          </p>
+        </motion.div>
+      ) : (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          {filteredHistory.map((item, index) => {
             const Icon = activityIcons[item.activityType];
             const isExpanded = expandedItem === item._id;
 
@@ -451,6 +973,13 @@ const History: React.FC = () => {
                     {/* Action buttons */}
                     <div className="flex items-start gap-1 shrink-0">
                       <button
+                        onClick={() => downloadHistoryItem(item)}
+                        className="p-2.5 text-gray-500 hover:text-green-600 hover:bg-green-50 rounded-lg transition-all duration-200"
+                        title="Download content"
+                      >
+                        <Download size={18} />
+                      </button>
+                      <button
                         onClick={() => setExpandedItem(isExpanded ? null : item._id)}
                         className="p-2.5 text-gray-500 hover:text-purple-600 hover:bg-purple-50 rounded-lg transition-all duration-200"
                         title={isExpanded ? 'Collapse' : 'Expand details'}
@@ -520,9 +1049,9 @@ const History: React.FC = () => {
                 </div>
               </motion.div>
             );
-          })
-        )}
-      </div>
+          })}
+        </div>
+      )}
 
       {/* Pagination */}
       {totalPages > 1 && (
