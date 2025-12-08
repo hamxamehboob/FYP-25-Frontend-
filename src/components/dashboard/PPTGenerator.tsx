@@ -149,7 +149,8 @@ const PPTGenerator: React.FC = () => {
         slideCount: slideCount,
         contentDepth: contentDepth,
         includeImages: includeImages,
-        includeCharts: includeCharts
+        includeCharts: includeCharts,
+        includeInteractive: includeInteractive
       });
       
       const token = localStorage.getItem('auth:token');
@@ -772,6 +773,25 @@ const PPTGenerator: React.FC = () => {
                     Preview & Generate
                   </h3>
                 </div>
+                
+                {error && (
+                  <motion.div
+                    initial={{ opacity: 0, y: -20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="mb-6 p-4 bg-red-50 border border-red-200 rounded-xl flex items-start"
+                  >
+                    <AlertCircle size={20} className="text-red-500 mr-3 mt-0.5 flex-shrink-0" />
+                    <div className="flex-1">
+                      <span className="text-red-700 font-medium block">{error}</span>
+                      <button
+                        onClick={() => setError(null)}
+                        className="text-red-600 text-sm underline mt-2 hover:text-red-800"
+                      >
+                        Dismiss
+                      </button>
+                    </div>
+                  </motion.div>
+                )}
                 
                 {!isGenerating && !isComplete ? (
                   <>
