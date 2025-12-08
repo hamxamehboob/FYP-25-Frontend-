@@ -211,7 +211,6 @@ Material Details:
 - Title: ${title}
 - File Name: ${fileName}
 - Grade Level: ${gradeLevel}
-- Material Type: ${materialType}
 - Educational Standard: ${educationalStandard}
 - Analysis Date: ${new Date().toLocaleString()}
 
@@ -426,36 +425,6 @@ ${new Date().toLocaleString()}
                         <option>College/University</option>
                       </select>
                     </motion.div>
-                  </div>
-                </div>
-                
-                <div className="mb-8">
-                  <h4 className="font-semibold mb-4 text-gray-800">Material Type</h4>
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                    {[
-                      { icon: Book, label: 'Lesson Plan' },
-                      { icon: FileText, label: 'Curriculum' },
-                      { icon: BarChart2, label: 'Assessment' },
-                      { icon: CheckCircle, label: 'Activity' }
-                    ].map((type, index) => (
-                      <motion.button
-                        key={index}
-                        onClick={() => setMaterialType(type.label)}
-                        className={`p-4 rounded-2xl border-2 transition-all duration-300 flex flex-col items-center ${
-                          materialType === type.label
-                            ? 'border-purple-300 bg-gradient-to-br from-purple-50 to-pink-50 text-purple-700' 
-                            : 'border-gray-300 hover:border-purple-300 hover:bg-gradient-to-br hover:from-purple-50 hover:to-pink-50 hover:text-purple-700'
-                        }`}
-                        whileHover={{ scale: 1.05 }}
-                        whileTap={{ scale: 0.95 }}
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: index * 0.1 }}
-                      >
-                        <type.icon size={28} className="mb-2" />
-                        <span className="font-medium">{type.label}</span>
-                      </motion.button>
-                    ))}
                   </div>
                 </div>
                 
