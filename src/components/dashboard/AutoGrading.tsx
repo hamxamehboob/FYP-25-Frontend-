@@ -1240,9 +1240,9 @@ ${exportData.improvements.map(i => `• ${i}`).join('\n')}
                       </motion.button>
                     </div>
                     
-                    <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-4 max-w-2xl mx-auto">
+                    <div className="mt-8 flex justify-center max-w-2xl mx-auto">
                       <motion.div
-                        className="p-4 bg-white rounded-xl border border-gray-200 shadow-sm"
+                        className="p-4 bg-white rounded-xl border border-gray-200 shadow-sm w-full max-w-md"
                         whileHover={{ scale: 1.02 }}
                         transition={{ type: "spring", stiffness: 300 }}
                       >
@@ -1252,66 +1252,32 @@ ${exportData.improvements.map(i => `• ${i}`).join('\n')}
                         </div>
                         <div className="space-y-2 text-sm text-gray-600">
                           <div className="flex items-center">
-                            <input 
-                              type="checkbox" 
-                              checked={exportFormats.pdf} 
+                            <input
+                              type="checkbox"
+                              checked={exportFormats.pdf}
                               onChange={(e) => setExportFormats({...exportFormats, pdf: e.target.checked})}
-                              className="mr-2 cursor-pointer" 
+                              className="mr-2 cursor-pointer"
                             />
                             <span>PDF Report</span>
                           </div>
                           <div className="flex items-center">
-                            <input 
-                              type="checkbox" 
+                            <input
+                              type="checkbox"
                               checked={exportFormats.excel}
                               onChange={(e) => setExportFormats({...exportFormats, excel: e.target.checked})}
-                              className="mr-2 cursor-pointer" 
+                              className="mr-2 cursor-pointer"
                             />
                             <span>Excel Spreadsheet (.xlsx)</span>
                           </div>
                           <div className="flex items-center">
-                            <input 
-                              type="checkbox" 
+                            <input
+                              type="checkbox"
                               checked={exportFormats.csv}
                               onChange={(e) => setExportFormats({...exportFormats, csv: e.target.checked})}
-                              className="mr-2 cursor-pointer" 
+                              className="mr-2 cursor-pointer"
                             />
                             <span>CSV File</span>
                           </div>
-                        </div>
-                      </motion.div>
-                      
-                      <motion.div
-                        className="p-4 bg-white rounded-xl border border-gray-200 shadow-sm"
-                        whileHover={{ scale: 1.02 }}
-                        transition={{ type: "spring", stiffness: 300 }}
-                      >
-                        <div className="flex items-center mb-3">
-                          <Target size={18} className="text-violet-600 mr-2" />
-                          <h6 className="font-medium">Additional Actions</h6>
-                        </div>
-                        <div className="space-y-2">
-                          <motion.button 
-                            className="w-full text-left text-sm text-gray-600 hover:text-violet-600 transition-colors cursor-pointer"
-                            onClick={handleEmailResults}
-                            whileHover={{ x: 5 }}
-                          >
-                            📧 Email results to student
-                          </motion.button>
-                          <motion.button 
-                            className="w-full text-left text-sm text-gray-600 hover:text-violet-600 transition-colors cursor-pointer"
-                            onClick={handleSaveToGradeBook}
-                            whileHover={{ x: 5 }}
-                          >
-                            💾 Save to grade book
-                          </motion.button>
-                          <motion.button 
-                            className="w-full text-left text-sm text-gray-600 hover:text-violet-600 transition-colors cursor-pointer"
-                            onClick={handleReEvaluation}
-                            whileHover={{ x: 5 }}
-                          >
-                            🔄 Request re-evaluation
-                          </motion.button>
                         </div>
                       </motion.div>
                     </div>
