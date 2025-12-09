@@ -46,14 +46,12 @@ const TeacherValidation: React.FC = () => {
       'application/pdf',
       'application/msword',
       'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-      'application/vnd.ms-powerpoint',
-      'application/vnd.openxmlformats-officedocument.presentationml.presentation',
       'text/plain'
     ];
     const maxSize = 20 * 1024 * 1024; // 20MB
 
     if (!validTypes.includes(file.type)) {
-      setError('Invalid file type. Only PDF, DOC, DOCX, PPT, PPTX, and TXT files are allowed.');
+      setError('Invalid file type. Only PDF, DOCX, and TXT files are allowed.');
       scrollToTop();
       return;
     }
