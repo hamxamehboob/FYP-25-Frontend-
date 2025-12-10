@@ -18,7 +18,7 @@ const Auth: React.FC = () => {
   const from = (location.state as any)?.returnTo || (location.state as any)?.from?.pathname || '/dashboard';
 
   return (
-    <div className="relative min-h-screen flex items-center justify-center bg-gradient-to-tr from-purple-600 to-pink-600 overflow-hidden">
+    <div className="relative min-h-screen flex items-center justify-center bg-gradient-to-tr from-teal-600 to-blue-600 overflow-hidden">
       {/* Back Button */}
       <motion.button
         onClick={() => navigate('/')}
@@ -36,12 +36,12 @@ const Auth: React.FC = () => {
       {/* Background animation using morphing blobs */}
       <div className="absolute w-full h-full -z-10 overflow-hidden">
         <motion.div
-          className="absolute w-96 h-96 bg-purple-400 opacity-40 rounded-full mix-blend-multiply blur-3xl animate-pulse"
+          className="absolute w-96 h-96 bg-teal-400 opacity-40 rounded-full mix-blend-multiply blur-3xl animate-pulse"
           animate={{ x: [0, 100, -100, 0], y: [0, 50, -50, 0] }}
           transition={{ duration: 15, repeat: Infinity }}
         />
         <motion.div
-          className="absolute w-96 h-96 bg-pink-400 opacity-40 rounded-full mix-blend-multiply blur-3xl animate-pulse top-1/2 left-1/2"
+          className="absolute w-96 h-96 bg-blue-400 opacity-40 rounded-full mix-blend-multiply blur-3xl animate-pulse top-1/2 left-1/2"
           animate={{ x: [0, -100, 100, 0], y: [0, -50, 50, 0] }}
           transition={{ duration: 20, repeat: Infinity }}
         />
@@ -109,7 +109,7 @@ const Auth: React.FC = () => {
           <button
             type="submit"
             disabled={loading || !email || !password || (!isLogin && !name)}
-            className="w-full bg-white text-purple-700 font-semibold py-2 rounded-lg shadow-md hover:bg-purple-100 transition disabled:opacity-60 disabled:cursor-not-allowed"
+            className="w-full bg-white text-teal-700 font-semibold py-2 rounded-lg shadow-md hover:bg-teal-100 transition disabled:opacity-60 disabled:cursor-not-allowed"
           >
             {loading ? 'Please wait...' : isLogin ? 'Login' : 'Signup'}
           </button>

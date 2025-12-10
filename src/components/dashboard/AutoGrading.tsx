@@ -459,11 +459,11 @@ ${exportData.improvements.map(i => `• ${i}`).join('\n')}
   };
 
   return (
-    <div ref={containerRef} className="p-6 min-h-screen bg-gradient-to-br from-violet-50 via-purple-50 to-fuchsia-50">
+    <div ref={containerRef} className="p-6 min-h-screen bg-gradient-to-br from-teal-50 via-cyan-50 to-blue-50">
       {/* Floating Background Elements */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
         <motion.div 
-          className="absolute top-20 left-10 w-32 h-32 bg-gradient-to-r from-violet-200 to-purple-200 rounded-full blur-3xl opacity-30"
+          className="absolute top-20 left-10 w-32 h-32 bg-gradient-to-r from-teal-200 to-cyan-200 rounded-full blur-3xl opacity-30"
           animate={{
             scale: [1, 1.2, 1],
             x: [0, 30, 0],
@@ -476,7 +476,7 @@ ${exportData.improvements.map(i => `• ${i}`).join('\n')}
           }}
         />
         <motion.div 
-          className="absolute bottom-20 right-10 w-40 h-40 bg-gradient-to-r from-purple-200 to-fuchsia-200 rounded-full blur-3xl opacity-30"
+          className="absolute bottom-20 right-10 w-40 h-40 bg-gradient-to-r from-cyan-200 to-blue-200 rounded-full blur-3xl opacity-30"
           animate={{
             scale: [1.2, 1, 1.2],
             x: [0, -25, 0],
@@ -497,7 +497,7 @@ ${exportData.improvements.map(i => `• ${i}`).join('\n')}
         transition={{ duration: 0.6 }}
       >
         {/* Enhanced Header */}
-        <div className="bg-gradient-to-r from-violet-500 via-purple-500 to-fuchsia-500 p-6 text-white relative overflow-hidden">
+        <div className="bg-gradient-to-r from-teal-500 via-cyan-500 to-blue-500 p-6 text-white relative overflow-hidden">
           <div className="absolute inset-0 bg-black bg-opacity-10" />
           <div className="relative z-10 flex items-center">
             <motion.div
@@ -523,8 +523,8 @@ ${exportData.improvements.map(i => `• ${i}`).join('\n')}
           <button
             className={`flex items-center px-8 py-4 font-semibold transition-all duration-300 relative ${
               activeTab === 'upload'
-                ? 'text-violet-600'
-                : 'text-gray-500 hover:text-violet-600'
+                ? 'text-teal-600'
+                : 'text-gray-500 hover:text-teal-600'
             }`}
             onClick={() => setActiveTab('upload')}
           >
@@ -532,7 +532,7 @@ ${exportData.improvements.map(i => `• ${i}`).join('\n')}
             Upload Submissions
             {activeTab === 'upload' && (
               <motion.div
-                className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-violet-500 to-purple-500"
+                className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-teal-500 to-cyan-500"
                 layoutId="activeTab"
               />
             )}
@@ -540,8 +540,8 @@ ${exportData.improvements.map(i => `• ${i}`).join('\n')}
           <button
             className={`flex items-center px-8 py-4 font-semibold transition-all duration-300 relative ${
               activeTab === 'rubric'
-                ? 'text-purple-600'
-                : 'text-gray-500 hover:text-purple-600'
+                ? 'text-cyan-600'
+                : 'text-gray-500 hover:text-cyan-600'
             }`}
             onClick={() => setActiveTab('rubric')}
           >
@@ -549,7 +549,7 @@ ${exportData.improvements.map(i => `• ${i}`).join('\n')}
             Grading Rubric
             {activeTab === 'rubric' && (
               <motion.div
-                className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-purple-500 to-fuchsia-500"
+                className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-cyan-500 to-blue-500"
                 layoutId="activeTab"
               />
             )}
@@ -557,8 +557,8 @@ ${exportData.improvements.map(i => `• ${i}`).join('\n')}
           <button
             className={`flex items-center px-8 py-4 font-semibold transition-all duration-300 relative ${
               activeTab === 'results'
-                ? 'text-fuchsia-600'
-                : 'text-gray-500 hover:text-fuchsia-600'
+                ? 'text-blue-600'
+                : 'text-gray-500 hover:text-blue-600'
             }`}
             onClick={() => setActiveTab('results')}
           >
@@ -566,7 +566,7 @@ ${exportData.improvements.map(i => `• ${i}`).join('\n')}
             View Results
             {activeTab === 'results' && (
               <motion.div
-                className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-fuchsia-500 to-pink-500"
+                className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-blue-500 to-indigo-500"
                 layoutId="activeTab"
               />
             )}
@@ -585,8 +585,8 @@ ${exportData.improvements.map(i => `• ${i}`).join('\n')}
                 transition={{ duration: 0.3 }}
               >
                 <div className="flex items-center mb-6">
-                  <Upload size={20} className="text-violet-500 mr-2" />
-                  <h3 className="text-2xl font-bold bg-gradient-to-r from-violet-600 to-purple-600 bg-clip-text text-transparent">
+                  <Upload size={20} className="text-teal-500 mr-2" />
+                  <h3 className="text-2xl font-bold bg-gradient-to-r from-teal-600 to-cyan-600 bg-clip-text text-transparent">
                     Upload Student Submissions
                   </h3>
                 </div>
@@ -616,8 +616,8 @@ ${exportData.improvements.map(i => `• ${i}`).join('\n')}
                 <motion.div 
                   className={`border-4 border-dashed rounded-2xl p-12 text-center transition-all duration-300 cursor-pointer ${
                     isDragging 
-                      ? 'border-violet-500 bg-violet-100 scale-105' 
-                      : 'border-violet-300 bg-gradient-to-br from-violet-50 to-purple-50 hover:from-violet-100 hover:to-purple-100'
+                      ? 'border-teal-500 bg-teal-100 scale-105' 
+                      : 'border-teal-300 bg-gradient-to-br from-teal-50 to-cyan-50 hover:from-teal-100 hover:to-cyan-100'
                   }`}
                   onDrop={(e) => handleDrop(e, 'answer')}
                   onDragOver={(e) => handleDragOver(e, 'answer')}
@@ -631,7 +631,7 @@ ${exportData.improvements.map(i => `• ${i}`).join('\n')}
                     transition={{ duration: 2, repeat: Infinity }}
                   >
                     <Upload size={48} className={`mx-auto mb-4 ${
-                      isDragging ? 'text-violet-600' : 'text-violet-500'
+                      isDragging ? 'text-teal-600' : 'text-teal-500'
                     }`} />
                   </motion.div>
                   <p className="text-gray-700 mb-4 text-lg font-medium">
@@ -645,7 +645,7 @@ ${exportData.improvements.map(i => `• ${i}`).join('\n')}
                     Supported formats: .txt, .docx (max 50MB)
                   </p>
                   <motion.button 
-                    className="px-8 py-3 bg-gradient-to-r from-violet-500 to-purple-500 text-white rounded-xl hover:from-violet-600 hover:to-purple-600 font-semibold shadow-lg hover:shadow-xl transition-all duration-300"
+                    className="px-8 py-3 bg-gradient-to-r from-teal-500 to-cyan-500 text-white rounded-xl hover:from-teal-600 hover:to-cyan-600 font-semibold shadow-lg hover:shadow-xl transition-all duration-300"
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
                     onClick={(e) => {
@@ -660,7 +660,7 @@ ${exportData.improvements.map(i => `• ${i}`).join('\n')}
                 <div className="mt-8">
                   <h4 className="font-semibold mb-4 text-gray-800">Or paste student answers directly</h4>
                   <motion.textarea
-                    className="w-full p-4 border-2 border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent transition-all duration-300 h-32"
+                    className="w-full p-4 border-2 border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all duration-300 h-32"
                     placeholder="Paste student responses here..."
                     value={studentAnswers}
                     onChange={(e) => setStudentAnswers(e.target.value)}
@@ -678,7 +678,7 @@ ${exportData.improvements.map(i => `• ${i}`).join('\n')}
                       <label className="block text-sm font-medium text-gray-700 mb-2">Assignment Name</label>
                       <input 
                         type="text" 
-                        className="w-full p-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent transition-all duration-300"
+                        className="w-full p-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all duration-300"
                         placeholder="e.g., Midterm Exam - Chapter 5"
                         value={assignmentName}
                         onChange={(e) => setAssignmentName(e.target.value)}
@@ -691,7 +691,7 @@ ${exportData.improvements.map(i => `• ${i}`).join('\n')}
                       <label className="block text-sm font-medium text-gray-700 mb-2">Total Points</label>
                       <input 
                         type="number" 
-                        className="w-full p-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent transition-all duration-300"
+                        className="w-full p-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all duration-300"
                         placeholder="100"
                         value={totalPoints}
                         onChange={(e) => setTotalPoints(parseInt(e.target.value) || 100)}
@@ -701,26 +701,26 @@ ${exportData.improvements.map(i => `• ${i}`).join('\n')}
                 </div>
                 
                 <motion.div 
-                  className="mt-8 bg-gradient-to-r from-violet-50 to-purple-50 rounded-2xl p-6 border border-violet-200"
+                  className="mt-8 bg-gradient-to-r from-teal-50 to-cyan-50 rounded-2xl p-6 border border-teal-200"
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.3 }}
                 >
                   <div className="flex items-start">
-                    <Sparkles size={24} className="text-violet-600 mr-4 flex-shrink-0 mt-1" />
+                    <Sparkles size={24} className="text-teal-600 mr-4 flex-shrink-0 mt-1" />
                     <div>
-                      <h5 className="font-semibold text-violet-800 mb-2">AI Grading Features</h5>
-                      <ul className="text-violet-700 space-y-2">
+                      <h5 className="font-semibold text-teal-800 mb-2">AI Grading Features</h5>
+                      <ul className="text-teal-700 space-y-2">
                         <li className="flex items-center">
-                          <div className="w-2 h-2 bg-violet-500 rounded-full mr-3" />
+                          <div className="w-2 h-2 bg-teal-500 rounded-full mr-3" />
                           Intelligent answer evaluation and scoring
                         </li>
                         <li className="flex items-center">
-                          <div className="w-2 h-2 bg-purple-500 rounded-full mr-3" />
+                          <div className="w-2 h-2 bg-cyan-500 rounded-full mr-3" />
                           Detailed feedback generation for each response
                         </li>
                         <li className="flex items-center">
-                          <div className="w-2 h-2 bg-fuchsia-500 rounded-full mr-3" />
+                          <div className="w-2 h-2 bg-blue-500 rounded-full mr-3" />
                           Rubric-based assessment with customizable criteria
                         </li>
                       </ul>
@@ -730,7 +730,7 @@ ${exportData.improvements.map(i => `• ${i}`).join('\n')}
                 
                 <div className="mt-8 flex justify-end">
                   <motion.button
-                    className="px-8 py-3 bg-gradient-to-r from-violet-600 to-purple-600 text-white rounded-xl hover:from-violet-700 hover:to-purple-700 font-semibold shadow-lg flex items-center"
+                    className="px-8 py-3 bg-gradient-to-r from-teal-600 to-cyan-600 text-white rounded-xl hover:from-teal-700 hover:to-cyan-700 font-semibold shadow-lg flex items-center"
                     onClick={handleNextToRubric}
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
@@ -751,8 +751,8 @@ ${exportData.improvements.map(i => `• ${i}`).join('\n')}
                 transition={{ duration: 0.3 }}
               >
                 <div className="flex items-center mb-6">
-                  <Target size={20} className="text-purple-500 mr-2" />
-                  <h3 className="text-2xl font-bold bg-gradient-to-r from-purple-600 to-fuchsia-600 bg-clip-text text-transparent">
+                  <Target size={20} className="text-cyan-500 mr-2" />
+                  <h3 className="text-2xl font-bold bg-gradient-to-r from-cyan-600 to-blue-600 bg-clip-text text-transparent">
                     Configure Grading Rubric
                   </h3>
                 </div>
@@ -770,8 +770,8 @@ ${exportData.improvements.map(i => `• ${i}`).join('\n')}
                 <motion.div 
                   className={`border-4 border-dashed rounded-2xl p-12 text-center transition-all duration-300 cursor-pointer mb-8 ${
                     isDraggingRubric 
-                      ? 'border-purple-500 bg-purple-100 scale-105' 
-                      : 'border-purple-300 bg-gradient-to-br from-purple-50 to-fuchsia-50 hover:from-purple-100 hover:to-fuchsia-100'
+                      ? 'border-cyan-500 bg-cyan-100 scale-105' 
+                      : 'border-cyan-300 bg-gradient-to-br from-cyan-50 to-blue-50 hover:from-cyan-100 hover:to-blue-100'
                   }`}
                   onDrop={(e) => handleDrop(e, 'rubric')}
                   onDragOver={(e) => handleDragOver(e, 'rubric')}
@@ -785,7 +785,7 @@ ${exportData.improvements.map(i => `• ${i}`).join('\n')}
                     transition={{ duration: 2, repeat: Infinity }}
                   >
                     <Upload size={48} className={`mx-auto mb-4 ${
-                      isDraggingRubric ? 'text-purple-600' : 'text-purple-500'
+                      isDraggingRubric ? 'text-cyan-600' : 'text-cyan-500'
                     }`} />
                   </motion.div>
                   <p className="text-gray-700 mb-4 text-lg font-medium">

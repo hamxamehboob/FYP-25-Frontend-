@@ -258,7 +258,7 @@ const PPTGenerator: React.FC = () => {
       <motion.button
         className={`flex items-center px-8 py-4 flex-1 text-sm font-semibold transition-all duration-300 ${
           isActive 
-            ? `bg-white text-purple-600 border-b-4 border-purple-500` 
+            ? `bg-white text-teal-600 border-b-4 border-teal-500` 
             : 'bg-gray-50 bg-opacity-50 text-gray-600 hover:bg-gray-100 hover:text-gray-900'
         }`}
         onClick={onClick}
@@ -272,11 +272,11 @@ const PPTGenerator: React.FC = () => {
   };
 
   return (
-    <div className="p-6 min-h-screen bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50">
+    <div className="p-6 min-h-screen bg-gradient-to-br from-teal-50 via-cyan-50 to-blue-50">
       {/* Floating Background Elements */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
         <motion.div 
-          className="absolute top-20 left-10 w-32 h-32 bg-gradient-to-r from-indigo-200 to-purple-200 rounded-full blur-3xl opacity-30"
+          className="absolute top-20 left-10 w-32 h-32 bg-gradient-to-r from-teal-200 to-cyan-200 rounded-full blur-3xl opacity-30"
           animate={{
             scale: [1, 1.2, 1],
             x: [0, 30, 0],
@@ -289,7 +289,7 @@ const PPTGenerator: React.FC = () => {
           }}
         />
         <motion.div 
-          className="absolute bottom-20 right-10 w-40 h-40 bg-gradient-to-r from-purple-200 to-pink-200 rounded-full blur-3xl opacity-30"
+          className="absolute bottom-20 right-10 w-40 h-40 bg-gradient-to-r from-cyan-200 to-blue-200 rounded-full blur-3xl opacity-30"
           animate={{
             scale: [1.2, 1, 1.2],
             x: [0, -25, 0],
@@ -310,7 +310,7 @@ const PPTGenerator: React.FC = () => {
         transition={{ duration: 0.6 }}
       >
         {/* Enhanced Header */}
-        <div className="bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 p-6 text-white relative overflow-hidden">
+        <div className="bg-gradient-to-r from-teal-500 via-cyan-500 to-blue-500 p-6 text-white relative overflow-hidden">
           <div className="absolute inset-0 bg-black bg-opacity-10" />
           <div className="relative z-10 flex items-center">
             <motion.div
@@ -338,21 +338,21 @@ const PPTGenerator: React.FC = () => {
             icon={Upload} 
             label="Upload Content" 
             onClick={() => { scrollToTop(); setActiveTab('upload'); }}
-            gradient="from-indigo-500 to-purple-500"
+            gradient="from-teal-500 to-cyan-500"
           />
           <TabButton 
             isActive={activeTab === 'templates'} 
             icon={Layers} 
             label="Choose Template" 
             onClick={() => { scrollToTop(); setActiveTab('templates'); }}
-            gradient="from-purple-500 to-pink-500"
+            gradient="from-cyan-500 to-blue-500"
           />
           <TabButton 
             isActive={activeTab === 'preview'} 
             icon={Monitor} 
             label="Preview & Generate" 
             onClick={() => { scrollToTop(); setActiveTab('preview'); }}
-            gradient="from-pink-500 to-rose-500"
+            gradient="from-blue-500 to-indigo-500"
           />
         </div>
         
@@ -368,8 +368,8 @@ const PPTGenerator: React.FC = () => {
                 transition={{ duration: 0.3 }}
               >
                 <div className="flex items-center mb-6">
-                  <Zap size={20} className="text-indigo-500 mr-2" />
-                  <h3 className="text-2xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">
+                  <Zap size={20} className="text-teal-500 mr-2" />
+                  <h3 className="text-2xl font-bold bg-gradient-to-r from-teal-600 to-cyan-600 bg-clip-text text-transparent">
                     Upload Your Content
                   </h3>
                 </div>
@@ -390,7 +390,7 @@ const PPTGenerator: React.FC = () => {
                 )}
                 
                 <motion.div
-                  className="border-4 border-dashed border-indigo-300 rounded-2xl p-12 text-center bg-gradient-to-br from-indigo-50 to-purple-50 hover:from-indigo-100 hover:to-purple-100 transition-all duration-300 cursor-pointer"
+                  className="border-4 border-dashed border-teal-300 rounded-2xl p-12 text-center bg-gradient-to-br from-teal-50 to-cyan-50 hover:from-teal-100 hover:to-cyan-100 transition-all duration-300 cursor-pointer"
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
                   onClick={() => fileInputRef.current?.click()}
@@ -406,7 +406,7 @@ const PPTGenerator: React.FC = () => {
                     animate={{ y: [0, -10, 0] }}
                     transition={{ duration: 2, repeat: Infinity }}
                   >
-                    <Upload size={48} className="mx-auto text-indigo-500 mb-4" />
+                    <Upload size={48} className="mx-auto text-teal-500 mb-4" />
                   </motion.div>
                   <p className="text-gray-700 mb-4 text-lg font-medium">
                     {uploadedFile ? `Selected: ${uploadedFile.name}` : 'Drag and drop your files here, or click to browse'}
@@ -416,7 +416,7 @@ const PPTGenerator: React.FC = () => {
                   </p>
                   <motion.button
                     type="button"
-                    className="px-8 py-3 bg-gradient-to-r from-indigo-500 to-purple-500 text-white rounded-xl hover:from-indigo-600 hover:to-purple-600 font-semibold shadow-lg hover:shadow-xl transition-all duration-300"
+                    className="px-8 py-3 bg-gradient-to-r from-teal-500 to-cyan-500 text-white rounded-xl hover:from-teal-600 hover:to-cyan-600 font-semibold shadow-lg hover:shadow-xl transition-all duration-300"
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
                     onClick={(e) => {
@@ -434,7 +434,7 @@ const PPTGenerator: React.FC = () => {
                   </h4>
                   <div className="relative">
                     <motion.textarea
-                      className="w-full p-4 border-2 border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-300 h-32"
+                      className="w-full p-4 border-2 border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all duration-300 h-32"
                       placeholder="Paste your lesson content, notes, or outline here..."
                       value={textContent}
                       onChange={(e) => setTextContent(e.target.value)}
@@ -464,7 +464,7 @@ const PPTGenerator: React.FC = () => {
                       <label className="block text-sm font-medium text-gray-700 mb-2">Presentation Title</label>
                       <input
                         type="text"
-                        className="w-full p-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-300"
+                        className="w-full p-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all duration-300"
                         placeholder="e.g., Introduction to Photosynthesis"
                         value={presentationTitle}
                         onChange={(e) => setPresentationTitle(e.target.value)}
@@ -476,7 +476,7 @@ const PPTGenerator: React.FC = () => {
                     >
                       <label className="block text-sm font-medium text-gray-700 mb-2">Target Audience</label>
                       <select
-                        className="w-full p-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-300"
+                        className="w-full p-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all duration-300"
                         value={targetAudience}
                         onChange={(e) => setTargetAudience(e.target.value)}
                       >
@@ -491,30 +491,30 @@ const PPTGenerator: React.FC = () => {
                 </div>
                 
                 <motion.div 
-                  className="mt-8 bg-gradient-to-r from-indigo-50 to-purple-50 rounded-2xl p-6 border border-indigo-200"
+                  className="mt-8 bg-gradient-to-r from-teal-50 to-cyan-50 rounded-2xl p-6 border border-teal-200"
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.3 }}
                 >
                   <div className="flex items-start">
-                    <Sparkles size={24} className="text-indigo-600 mr-4 flex-shrink-0 mt-1" />
+                    <Sparkles size={24} className="text-teal-600 mr-4 flex-shrink-0 mt-1" />
                     <div>
-                      <h5 className="font-semibold text-indigo-800 mb-2">AI Enhancement Features</h5>
-                      <ul className="text-indigo-700 space-y-2">
+                      <h5 className="font-semibold text-teal-800 mb-2">AI Enhancement Features</h5>
+                      <ul className="text-teal-700 space-y-2">
                         <li className="flex items-center">
-                          <div className="w-2 h-2 bg-indigo-500 rounded-full mr-3" />
+                          <div className="w-2 h-2 bg-teal-500 rounded-full mr-3" />
                           Automatic slide structure and layout optimization
                         </li>
                         <li className="flex items-center">
-                          <div className="w-2 h-2 bg-purple-500 rounded-full mr-3" />
+                          <div className="w-2 h-2 bg-cyan-500 rounded-full mr-3" />
                           Smart content summarization and key point extraction
                         </li>
                         <li className="flex items-center">
-                          <div className="w-2 h-2 bg-pink-500 rounded-full mr-3" />
+                          <div className="w-2 h-2 bg-blue-500 rounded-full mr-3" />
                           Visual element suggestions and image recommendations
                         </li>
                         <li className="flex items-center">
-                          <div className="w-2 h-2 bg-rose-500 rounded-full mr-3" />
+                          <div className="w-2 h-2 bg-sky-500 rounded-full mr-3" />
                           Interactive elements and engagement features
                         </li>
                       </ul>
@@ -525,7 +525,7 @@ const PPTGenerator: React.FC = () => {
 
                 <div className="mt-8 flex justify-end">
                   <motion.button
-                    className="px-8 py-3 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-xl hover:from-indigo-700 hover:to-purple-700 font-semibold shadow-lg flex items-center"
+                    className="px-8 py-3 bg-gradient-to-r from-teal-600 to-cyan-600 text-white rounded-xl hover:from-teal-700 hover:to-cyan-700 font-semibold shadow-lg flex items-center"
                     onClick={() => {
                       if (!textContent.trim()) {
                         setError('Please upload a file or enter text content before proceeding.');
@@ -558,8 +558,8 @@ const PPTGenerator: React.FC = () => {
                 transition={{ duration: 0.3 }}
               >
                 <div className="flex items-center mb-6">
-                  <Palette size={20} className="text-purple-500 mr-2" />
-                  <h3 className="text-2xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
+                  <Palette size={20} className="text-cyan-500 mr-2" />
+                  <h3 className="text-2xl font-bold bg-gradient-to-r from-cyan-600 to-blue-600 bg-clip-text text-transparent">
                     Choose Your Template
                   </h3>
                 </div>
@@ -570,16 +570,16 @@ const PPTGenerator: React.FC = () => {
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
                   {[
                     { name: 'Modern Academic', color: 'from-blue-500 to-cyan-500', selected: true },
-                    { name: 'Creative Colorful', color: 'from-purple-500 to-pink-500', selected: false },
+                    { name: 'Creative Colorful', color: 'from-teal-500 to-emerald-500', selected: false },
                     { name: 'Professional Clean', color: 'from-gray-600 to-gray-800', selected: false },
                     { name: 'Science & Tech', color: 'from-green-500 to-teal-500', selected: false },
-                                        { name: 'Minimalist', color: 'from-indigo-500 to-purple-500', selected: false },
+                                        { name: 'Minimalist', color: 'from-cyan-500 to-blue-500', selected: false },
                     { name: 'Educational Fun', color: 'from-orange-500 to-red-500', selected: false }
                   ].map((template, index) => (
                     <motion.div
                       key={index}
                       className={`relative rounded-2xl overflow-hidden cursor-pointer border-4 transition-all duration-300 ${
-                        selectedTemplate === template.name ? 'border-purple-500 shadow-lg' : 'border-gray-200 hover:border-purple-300'
+                        selectedTemplate === template.name ? 'border-teal-500 shadow-lg' : 'border-gray-200 hover:border-teal-300'
                       }`}
                       whileHover={{ scale: 1.05, y: -5 }}
                       whileTap={{ scale: 0.95 }}
@@ -597,7 +597,7 @@ const PPTGenerator: React.FC = () => {
                               animate={{ scale: 1 }}
                               className="bg-white rounded-full p-1"
                             >
-                              <CheckCircle2 size={16} className="text-purple-500" />
+                              <CheckCircle2 size={16} className="text-teal-500" />
                             </motion.div>
                           )}
                         </div>
@@ -624,13 +624,13 @@ const PPTGenerator: React.FC = () => {
                       transition={{ type: "spring", stiffness: 300 }}
                     >
                       <h5 className="font-medium mb-4 flex items-center">
-                        <Layers size={16} className="mr-2 text-purple-500" />
+                        <Layers size={16} className="mr-2 text-teal-500" />
                         Number of Slides
                       </h5>
                       <select 
                         value={slideCount}
                         onChange={(e) => setSlideCount(Number(e.target.value))}
-                        className="w-full p-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all duration-300"
+                        className="w-full p-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all duration-300"
                       >
                         <option value={5}>5 slides</option>
                         <option value={10}>10 slides</option>
@@ -645,13 +645,13 @@ const PPTGenerator: React.FC = () => {
                       transition={{ type: "spring", stiffness: 300 }}
                     >
                       <h5 className="font-medium mb-4 flex items-center">
-                        <Settings size={16} className="mr-2 text-purple-500" />
+                        <Settings size={16} className="mr-2 text-teal-500" />
                         Content Depth
                       </h5>
                       <select 
                         value={contentDepth}
                         onChange={(e) => setContentDepth(e.target.value)}
-                        className="w-full p-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all duration-300"
+                        className="w-full p-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all duration-300"
                       >
                         <option value="overview">Overview - Key points only</option>
                         <option value="standard">Standard - Balanced detail</option>
@@ -665,7 +665,7 @@ const PPTGenerator: React.FC = () => {
                   <h4 className="font-semibold mb-4 text-gray-800">Advanced Features</h4>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <motion.div
-                      className="flex items-center p-4 bg-white rounded-xl border border-gray-200 hover:border-purple-300 transition-all duration-300"
+                      className="flex items-center p-4 bg-white rounded-xl border border-gray-200 hover:border-teal-300 transition-all duration-300"
                       whileHover={{ scale: 1.02 }}
                       initial={{ opacity: 0, y: 20 }}
                       animate={{ opacity: 1, y: 0 }}
@@ -675,14 +675,14 @@ const PPTGenerator: React.FC = () => {
                         id="animations" 
                         checked={includeAnimations}
                         onChange={(e) => setIncludeAnimations(e.target.checked)}
-                        className="mr-3 w-5 h-5 text-purple-500" 
+                        className="mr-3 w-5 h-5 text-teal-500" 
                       />
-                      <Zap size={16} className="text-purple-500 mr-2" />
+                      <Zap size={16} className="text-teal-500 mr-2" />
                       <label htmlFor="animations" className="font-medium text-gray-700 cursor-pointer">Add slide animations and transitions</label>
                     </motion.div>
                     
                     <motion.div
-                      className="flex items-center p-4 bg-white rounded-xl border border-gray-200 hover:border-purple-300 transition-all duration-300"
+                      className="flex items-center p-4 bg-white rounded-xl border border-gray-200 hover:border-teal-300 transition-all duration-300"
                       whileHover={{ scale: 1.02 }}
                       initial={{ opacity: 0, y: 20 }}
                       animate={{ opacity: 1, y: 0 }}
@@ -693,14 +693,14 @@ const PPTGenerator: React.FC = () => {
                         id="charts" 
                         checked={includeCharts}
                         onChange={(e) => setIncludeCharts(e.target.checked)}
-                        className="mr-3 w-5 h-5 text-purple-500" 
+                        className="mr-3 w-5 h-5 text-teal-500" 
                       />
-                      <FileText size={16} className="text-purple-500 mr-2" />
+                      <FileText size={16} className="text-teal-500 mr-2" />
                       <label htmlFor="charts" className="font-medium text-gray-700 cursor-pointer">Auto-generate charts from data</label>
                     </motion.div>
                     
                     <motion.div
-                      className="flex items-center p-4 bg-white rounded-xl border border-gray-200 hover:border-purple-300 transition-all duration-300"
+                      className="flex items-center p-4 bg-white rounded-xl border border-gray-200 hover:border-teal-300 transition-all duration-300"
                       whileHover={{ scale: 1.02 }}
                       initial={{ opacity: 0, y: 20 }}
                       animate={{ opacity: 1, y: 0 }}
@@ -711,14 +711,14 @@ const PPTGenerator: React.FC = () => {
                         id="images" 
                         checked={includeImages}
                         onChange={(e) => setIncludeImages(e.target.checked)}
-                        className="mr-3 w-5 h-5 text-purple-500" 
+                        className="mr-3 w-5 h-5 text-teal-500" 
                       />
-                      <Eye size={16} className="text-purple-500 mr-2" />
+                      <Eye size={16} className="text-teal-500 mr-2" />
                       <label htmlFor="images" className="font-medium text-gray-700 cursor-pointer">AI-suggested relevant images</label>
                     </motion.div>
                     
                     <motion.div
-                      className="flex items-center p-4 bg-white rounded-xl border border-gray-200 hover:border-purple-300 transition-all duration-300"
+                      className="flex items-center p-4 bg-white rounded-xl border border-gray-200 hover:border-teal-300 transition-all duration-300"
                       whileHover={{ scale: 1.02 }}
                       initial={{ opacity: 0, y: 20 }}
                       animate={{ opacity: 1, y: 0 }}
@@ -729,9 +729,9 @@ const PPTGenerator: React.FC = () => {
                         id="interactive" 
                         checked={includeInteractive}
                         onChange={(e) => setIncludeInteractive(e.target.checked)}
-                        className="mr-3 w-5 h-5 text-purple-500" 
+                        className="mr-3 w-5 h-5 text-teal-500" 
                       />
-                      <Sparkles size={16} className="text-purple-500 mr-2" />
+                      <Sparkles size={16} className="text-teal-500 mr-2" />
                       <label htmlFor="interactive" className="font-medium text-gray-700 cursor-pointer">Interactive elements and quizzes</label>
                     </motion.div>
                   </div>
@@ -747,7 +747,7 @@ const PPTGenerator: React.FC = () => {
                     Back
                   </motion.button>
                   <motion.button 
-                    className="px-8 py-3 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-xl hover:from-purple-700 hover:to-pink-700 font-semibold shadow-lg flex items-center"
+                    className="px-8 py-3 bg-gradient-to-r from-teal-600 to-cyan-600 text-white rounded-xl hover:from-teal-700 hover:to-cyan-700 font-semibold shadow-lg flex items-center"
                     onClick={() => { scrollToTop(); setActiveTab('preview'); }}
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
@@ -768,8 +768,8 @@ const PPTGenerator: React.FC = () => {
                 transition={{ duration: 0.3 }}
               >
                 <div className="flex items-center mb-6">
-                  <Monitor size={20} className="text-pink-500 mr-2" />
-                  <h3 className="text-2xl font-bold bg-gradient-to-r from-pink-600 to-rose-600 bg-clip-text text-transparent">
+                  <Monitor size={20} className="text-blue-500 mr-2" />
+                  <h3 className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
                     Preview & Generate
                   </h3>
                 </div>

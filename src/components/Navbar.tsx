@@ -63,7 +63,7 @@ const Navbar: React.FC = () => {
           >
             <Logo className="h-10 w-auto transition-transform duration-300" dark={isScrolled} />
             <motion.div
-              className="absolute -inset-1 bg-gradient-to-r from-indigo-500 to-purple-500 rounded-full opacity-0 group-hover:opacity-20 blur-md"
+              className="absolute -inset-1 bg-gradient-to-r from-cyan-500 to-teal-500 rounded-full opacity-0 group-hover:opacity-20 blur-md"
               whileHover={{ scale: 1.2 }}
               transition={{ duration: 0.3 }}
             />
@@ -126,10 +126,10 @@ const Navbar: React.FC = () => {
                               navigate('/auth', { state: { returnTo: `/tool/${tool.id}` } });
                             }
                           }}
-                          className="w-full text-left block px-4 py-3 text-sm font-medium text-gray-700 hover:text-indigo-600 hover:bg-gradient-to-r hover:from-indigo-50 hover:to-purple-50 rounded-xl transition-all duration-300 group"
+                          className="w-full text-left block px-4 py-3 text-sm font-medium text-gray-700 hover:text-cyan-600 hover:bg-gradient-to-r hover:from-cyan-50 hover:to-teal-50 rounded-xl transition-all duration-300 group"
                         >
                           <div className="flex items-center">
-                            <div className="w-2 h-2 rounded-full bg-gradient-to-r from-indigo-500 to-purple-500 mr-3 opacity-60 group-hover:opacity-100 transition-opacity" />
+                            <div className="w-2 h-2 rounded-full bg-gradient-to-r from-cyan-500 to-teal-500 mr-3 opacity-60 group-hover:opacity-100 transition-opacity" />
                             {tool.name}
                           </div>
                         </button>
@@ -149,10 +149,10 @@ const Navbar: React.FC = () => {
               <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
                 <Link
                   to="/dashboard"
-                  className="relative px-6 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden group"
+                  className="relative px-6 py-2.5 rounded-xl bg-gradient-to-r from-cyan-600 via-teal-600 to-blue-600 text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden group"
                 >
                   <span className="relative z-10">Dashboard</span>
-                  <div className="absolute inset-0 bg-gradient-to-r from-indigo-700 via-purple-700 to-pink-700 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                  <div className="absolute inset-0 bg-gradient-to-r from-cyan-700 via-teal-700 to-blue-700 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                 </Link>
               </motion.div>
               <button
@@ -169,10 +169,10 @@ const Navbar: React.FC = () => {
             <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
               <Link
                 to="/auth"
-                className="relative px-6 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden group"
+                className="relative px-6 py-2.5 rounded-xl bg-gradient-to-r from-cyan-600 via-teal-600 to-blue-600 text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden group"
               >
                 <span className="relative z-10">Login / Signup</span>
-                <div className="absolute inset-0 bg-gradient-to-r from-indigo-700 via-purple-700 to-pink-700 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                <div className="absolute inset-0 bg-gradient-to-r from-cyan-700 via-teal-700 to-blue-700 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
               </Link>
             </motion.div>
           )}
@@ -258,7 +258,7 @@ const Navbar: React.FC = () => {
                 >
                   <Link 
                     to="/dashboard"
-                    className="block w-full px-6 py-3 rounded-xl bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 text-white font-semibold text-center shadow-lg transition-all duration-300 hover:shadow-xl"
+                    className="block w-full px-6 py-3 rounded-xl bg-gradient-to-r from-cyan-600 via-teal-600 to-blue-600 text-white font-semibold text-center shadow-lg transition-all duration-300 hover:shadow-xl"
                     onClick={() => setIsOpen(false)}
                   >
                     Dashboard
@@ -278,7 +278,7 @@ const Navbar: React.FC = () => {
                 >
                   <Link 
                     to="/auth"
-                    className="block w-full px-6 py-3 rounded-xl bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 text-white font-semibold text-center shadow-lg transition-all duration-300 hover:shadow-xl"
+                    className="block w-full px-6 py-3 rounded-xl bg-gradient-to-r from-cyan-600 via-teal-600 to-blue-600 text-white font-semibold text-center shadow-lg transition-all duration-300 hover:shadow-xl"
                     onClick={() => setIsOpen(false)}
                   >
                     Login / Signup

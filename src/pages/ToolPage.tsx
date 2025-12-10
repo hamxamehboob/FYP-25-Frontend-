@@ -38,12 +38,12 @@ const ToolPage: React.FC = () => {
       
       <div className="container mx-auto px-4 py-8">
         <div className="mb-6">
-          <Link to="/" className="inline-flex items-center text-indigo-600 hover:text-indigo-800">
+          <Link to="/" className="inline-flex items-center text-cyan-600 hover:text-cyan-800">
             <ArrowLeft size={16} className="mr-2" />
             
           </Link>
           
-          <h1 className="mt-4 text-3xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
+          <h1 className="mt-4 text-3xl font-bold bg-gradient-to-r from-teal-600 to-blue-600 bg-clip-text text-transparent">
             {toolId && toolNames[toolId] ? toolNames[toolId] : 'Tool'}
           </h1>
         </div>
@@ -54,7 +54,7 @@ const ToolPage: React.FC = () => {
           ) : (
             <div className="text-center py-12">
               <p className="text-lg text-gray-600">Tool not found</p>
-              <Link to="/" className="mt-4 inline-block px-6 py-2 bg-indigo-600 text-white rounded-md">
+              <Link to="/" className="mt-4 inline-block px-6 py-2 bg-cyan-600 text-white rounded-md">
                 Return Home
               </Link>
             </div>

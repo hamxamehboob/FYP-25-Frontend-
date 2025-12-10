@@ -40,7 +40,7 @@ const Dashboard: React.FC = () => {
       name: 'AI-Powered PPT Generator',
       description: 'Create engaging presentations with AI assistance',
       icon: Presentation,
-      color: 'from-purple-500 to-indigo-600'
+      color: 'from-teal-500 to-cyan-600'
     },
     {
       id: 'quiz-generator',
@@ -82,14 +82,14 @@ const Dashboard: React.FC = () => {
       name: 'Activity History',
       description: 'View your past activities and generated content',
       icon: HistoryIcon,
-      color: 'from-indigo-500 to-purple-600'
+      color: 'from-cyan-500 to-teal-600'
     }
 /*    {
   id: 'auth',
   name: 'Login / Signup',
   description: 'Access your account or register as a new user',
   icon: User,
-  color: 'from-fuchsia-500 to-purple-600'
+  color: 'from-emerald-500 to-teal-600'
 },*/
 
   ];
@@ -168,7 +168,7 @@ const Dashboard: React.FC = () => {
       >
         <div className="p-6">
           <Link to="/">
-            <h1 className="text-2xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
+            <h1 className="text-2xl font-bold bg-gradient-to-r from-teal-600 to-blue-600 bg-clip-text text-transparent">
               Smart-Teach-AI
             </h1>
           </Link>
@@ -176,8 +176,8 @@ const Dashboard: React.FC = () => {
         </div>
 
         <div className="px-3">
-          <div className="flex items-center p-3 mb-6 bg-gradient-to-r from-violet-100 to-indigo-100 rounded-lg">
-            <div className="w-8 h-8 rounded-full bg-gradient-to-r from-violet-500 to-indigo-500 flex items-center justify-center text-white">
+          <div className="flex items-center p-3 mb-6 bg-gradient-to-r from-emerald-100 to-cyan-100 rounded-lg">
+            <div className="w-8 h-8 rounded-full bg-gradient-to-r from-emerald-500 to-cyan-500 flex items-center justify-center text-white">
               <User size={16} />
             </div>
             <div className="ml-3">
@@ -196,7 +196,7 @@ const Dashboard: React.FC = () => {
                   onClick={() => setActiveToolId(tool.id)}
                   className={`w-full flex items-center px-3 py-2 rounded-lg text-sm transition-colors ${
                     activeToolId === tool.id
-                      ? 'bg-gradient-to-r from-violet-500 to-indigo-500 text-white'
+                      ? 'bg-gradient-to-r from-emerald-500 to-cyan-500 text-white'
                       : 'text-gray-700 hover:bg-gray-100'
                   }`}
                 >

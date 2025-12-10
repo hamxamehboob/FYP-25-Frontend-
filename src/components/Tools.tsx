@@ -25,8 +25,8 @@ const ToolsSection: React.FC = () => {
       title: 'PPT Generator',
       description: 'Create stunning presentations with AI assistance in minutes',
       icon: <Presentation size={32} className="text-white" />,
-      color: 'from-indigo-500 to-purple-600',
-      gradient: 'from-indigo-500/10 to-purple-500/10',
+      color: 'from-cyan-500 to-teal-600',
+      gradient: 'from-cyan-500/10 to-teal-500/10',
       features: ['Auto Layout', 'Smart Content', 'Custom Themes']
     },
     {
@@ -84,7 +84,7 @@ const ToolsSection: React.FC = () => {
       {/* Floating Background Elements */}
       <div className="absolute inset-0 overflow-hidden">
         <motion.div 
-          className="absolute top-20 left-10 w-32 h-32 bg-gradient-to-r from-indigo-200 to-purple-200 rounded-full blur-3xl opacity-40"
+          className="absolute top-20 left-10 w-32 h-32 bg-gradient-to-r from-cyan-200 to-teal-200 rounded-full blur-3xl opacity-40"
           animate={{ 
             scale: [1, 1.2, 1],
             x: [0, 50, 0],
@@ -97,7 +97,7 @@ const ToolsSection: React.FC = () => {
           }}
         />
         <motion.div 
-          className="absolute bottom-20 right-10 w-40 h-40 bg-gradient-to-r from-pink-200 to-rose-200 rounded-full blur-3xl opacity-40"
+          className="absolute bottom-20 right-10 w-40 h-40 bg-gradient-to-r from-blue-200 to-sky-200 rounded-full blur-3xl opacity-40"
           animate={{ 
             scale: [1.2, 1, 1.2],
             x: [0, -40, 0],
@@ -122,17 +122,17 @@ const ToolsSection: React.FC = () => {
         >
           <div className="flex items-center justify-center mb-4">
             <Sparkles size={24} className="text-yellow-500 mr-2" />
-            <span className="text-sm font-semibold text-indigo-600 uppercase tracking-wider">AI-Powered Tools</span>
+            <span className="text-sm font-semibold text-cyan-600 uppercase tracking-wider">AI-Powered Tools</span>
           </div>
           
           <h2 className="text-4xl md:text-5xl font-bold mb-6 text-slate-800">
             Transform Your{' '}
-            <span className="bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-cyan-600 via-teal-600 to-blue-600 bg-clip-text text-transparent">
               Teaching Experience
             </span>
           </h2>
           
-          <div className="h-1 w-24 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 mx-auto mb-6 rounded-full" />
+          <div className="h-1 w-24 bg-gradient-to-r from-cyan-500 via-teal-500 to-blue-500 mx-auto mb-6 rounded-full" />
           
           <p className="text-xl text-slate-600 leading-relaxed">
             Discover our suite of intelligent tools designed to automate routine tasks, 
@@ -175,7 +175,7 @@ const ToolsSection: React.FC = () => {
                   </motion.div>
 
                   {/* Content */}
-                  <h3 className="text-2xl font-bold text-slate-800 mb-3 group-hover:text-indigo-600 transition-colors duration-300">
+                  <h3 className="text-2xl font-bold text-slate-800 mb-3 group-hover:text-cyan-600 transition-colors duration-300">
                     {tool.title}
                   </h3>
                   
@@ -237,15 +237,15 @@ const ToolsSection: React.FC = () => {
           transition={{ duration: 0.8, delay: 0.3 }}
           viewport={{ once: true }}
         >
-          <div className="bg-gradient-to-r from-indigo-600/10 via-purple-600/10 to-pink-600/10 rounded-3xl p-8 border border-indigo-200/50 backdrop-blur-sm">
-            <h3 className="text-2xl font-bold mb-4 bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">
+          <div className="bg-gradient-to-r from-cyan-600/10 via-teal-600/10 to-blue-600/10 rounded-3xl p-8 border border-cyan-200/50 backdrop-blur-sm">
+            <h3 className="text-2xl font-bold mb-4 bg-gradient-to-r from-cyan-600 to-teal-600 bg-clip-text text-transparent">
               Ready to Get Started?
             </h3>
             <p className="text-slate-600 mb-6 max-w-2xl mx-auto">
               Join thousands of educators who are already transforming their teaching experience with Smart-Teach-AI.
             </p>
             <motion.button
-              className="px-8 py-4 bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 text-white font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 flex items-center mx-auto"
+              className="px-8 py-4 bg-gradient-to-r from-cyan-600 via-teal-600 to-blue-600 text-white font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 flex items-center mx-auto"
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
               onClick={() => {

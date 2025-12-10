@@ -166,7 +166,7 @@ const ToolCard = ({ tool, isActive, onMouseEnter, onMouseLeave, onClick }: ToolC
           
           {/* Enhanced Floating Decorative Elements */}
           <motion.div 
-            className={`absolute top-0 ${isRight ? '-left-6' : '-right-6'} h-10 w-10 rounded-2xl bg-gradient-to-r from-purple-400 to-pink-400 shadow-lg`}
+            className={`absolute top-0 ${isRight ? '-left-6' : '-right-6'} h-10 w-10 rounded-2xl bg-gradient-to-r from-teal-400 to-blue-400 shadow-lg`}
             animate={{
               y: [0, -10, 0],
               rotate: [0, 10, 0]
@@ -178,7 +178,7 @@ const ToolCard = ({ tool, isActive, onMouseEnter, onMouseLeave, onClick }: ToolC
             }}
           />
           <motion.div 
-            className={`absolute bottom-6 ${isRight ? '-right-4' : '-left-4'} h-8 w-8 rounded-xl bg-gradient-to-r from-indigo-400 to-blue-400 shadow-lg`}
+            className={`absolute bottom-6 ${isRight ? '-right-4' : '-left-4'} h-8 w-8 rounded-xl bg-gradient-to-r from-cyan-400 to-sky-400 shadow-lg`}
             animate={{
               y: [0, 10, 0],
               rotate: [0, -10, 0]
@@ -205,7 +205,7 @@ const ToolCard = ({ tool, isActive, onMouseEnter, onMouseLeave, onClick }: ToolC
           {/* Enhanced Title with Icon */}
           <div className="flex items-center mb-4">
             <Sparkles size={20} className="text-yellow-500 mr-2" />
-            <span className="text-sm font-semibold text-indigo-600 uppercase tracking-wider">AI-Powered</span>
+            <span className="text-sm font-semibold text-cyan-600 uppercase tracking-wider">AI-Powered</span>
           </div>
           
           <h3 className="text-3xl md:text-4xl font-bold mb-4 text-slate-800 leading-tight">

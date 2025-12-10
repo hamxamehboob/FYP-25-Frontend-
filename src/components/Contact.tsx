@@ -51,38 +51,38 @@ const ContactSection = () => {
       title: 'Email Us',
       content: 'support@smart-teach-ai.com',
       subContent: 'We reply within 24 hours',
-      gradient: 'from-indigo-500 to-purple-600'
+      gradient: 'from-cyan-500 to-blue-600'
     },
     {
       icon: <Phone size={24} className="text-white" />,
       title: 'Call Us',
       content: '+92-315-2105167',
       subContent: 'Mon-Fri, 9AM-6PM EST',
-      gradient: 'from-purple-500 to-pink-600'
+      gradient: 'from-blue-500 to-indigo-600'
     },
     {
       icon: <MapPin size={24} className="text-white" />,
       title: 'Visit Us',
       content: '123 Education Ave',
       subContent: 'San Francisco, CA 94102',
-      gradient: 'from-pink-500 to-rose-600'
+      gradient: 'from-indigo-500 to-violet-600'
     },
     {
       icon: <Globe size={24} className="text-white" />,
       title: 'Global Support',
       content: '24/7 Online Help',
       subContent: 'Available worldwide',
-      gradient: 'from-rose-500 to-indigo-600'
+      gradient: 'from-violet-500 to-cyan-600'
     }
   ];
   
   return (
     <section id="contact" className="py-20 lg:py-32 relative overflow-hidden">
       {/* Enhanced Background */}
-      <div className="absolute inset-0 bg-gradient-to-br from-indigo-50 via-white to-purple-50 z-0" />
+      <div className="absolute inset-0 bg-gradient-to-br from-cyan-50 via-white to-blue-50 z-0" />
       <div className="absolute inset-0 opacity-30">
-        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-purple-300 rounded-full mix-blend-multiply filter blur-xl animate-pulse" />
-        <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-indigo-300 rounded-full mix-blend-multiply filter blur-xl animate-pulse animation-delay-2000" />
+        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-cyan-300 rounded-full mix-blend-multiply filter blur-xl animate-pulse" />
+        <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-blue-300 rounded-full mix-blend-multiply filter blur-xl animate-pulse animation-delay-2000" />
       </div>
       
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
@@ -95,18 +95,18 @@ const ContactSection = () => {
             viewport={{ once: true }}
           >
             {/* Section Badge */}
-            <div className="inline-flex items-center px-4 py-2 rounded-full bg-gradient-to-r from-indigo-100 to-purple-100 border border-indigo-200 mb-6">
-              <MessageSquare size={16} className="text-indigo-600 mr-2" />
-              <span className="text-sm font-medium text-indigo-800">Get In Touch</span>
+            <div className="inline-flex items-center px-4 py-2 rounded-full bg-gradient-to-r from-cyan-100 to-blue-100 border border-cyan-200 mb-6">
+              <MessageSquare size={16} className="text-cyan-600 mr-2" />
+              <span className="text-sm font-medium text-cyan-800">Get In Touch</span>
             </div>
 
             <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-8 text-slate-800 leading-tight">
               Let's Start a{' '}
-              <span className="bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600">
+              <span className="bg-clip-text text-transparent bg-gradient-to-r from-cyan-600 via-blue-600 to-indigo-600">
                 Conversation
               </span>
             </h2>
-            <div className="h-1 w-24 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-600 mx-auto mb-8 rounded-full"></div>
+            <div className="h-1 w-24 bg-gradient-to-r from-cyan-500 via-blue-500 to-indigo-600 mx-auto mb-8 rounded-full"></div>
             <p className="text-xl text-slate-600 leading-relaxed">
               Have questions about Smart-Teach-AI? We're here to help! Reach out to our team for support, 
               feedback, or partnership opportunities. Let's transform education together.
@@ -145,7 +145,7 @@ const ContactSection = () => {
           <div className="flex flex-col lg:flex-row bg-white rounded-3xl shadow-2xl overflow-hidden">
             
             {/* Enhanced Info Panel */}
-            <div className="w-full lg:w-2/5 bg-gradient-to-br from-indigo-600 via-purple-700 to-pink-700 p-8 lg:p-12 text-white relative overflow-hidden">
+            <div className="w-full lg:w-2/5 bg-gradient-to-br from-cyan-600 via-blue-700 to-indigo-700 p-8 lg:p-12 text-white relative overflow-hidden">
               {/* Background Pattern */}
               <div className="absolute inset-0 opacity-10">
                 <div className="absolute top-0 right-0 w-64 h-64 bg-white rounded-full transform translate-x-32 -translate-y-32" />
@@ -155,7 +155,7 @@ const ContactSection = () => {
               <div className="relative z-10 h-full flex flex-col">
                 <div className="mb-8">
                   <h3 className="text-3xl font-bold mb-4">Contact Information</h3>
-                  <p className="text-indigo-100 text-lg">
+                  <p className="text-cyan-100 text-lg">
                     Ready to revolutionize your teaching experience? We're just a message away.
                   </p>
                 </div>
@@ -171,8 +171,8 @@ const ContactSection = () => {
                     </div>
                     <div>
                       <h4 className="font-semibold text-lg">Email Support</h4>
-                      <p className="text-indigo-100 mt-1">support@smart-teach-ai.com</p>
-                      <p className="text-indigo-200 text-sm mt-1">Response within 24 hours</p>
+                      <p className="text-cyan-100 mt-1">support@smart-teach-ai.com</p>
+                      <p className="text-cyan-200 text-sm mt-1">Response within 24 hours</p>
                     </div>
                   </motion.div>
                   
@@ -186,8 +186,8 @@ const ContactSection = () => {
                     </div>
                     <div>
                       <h4 className="font-semibold text-lg">Phone Support</h4>
-                      <p className="text-indigo-100 mt-1">+92-315-2105167</p>
-                      <p className="text-indigo-200 text-sm mt-1">Available during business hours</p>
+                      <p className="text-cyan-100 mt-1">+92-315-2105167</p>
+                      <p className="text-cyan-200 text-sm mt-1">Available during business hours</p>
                     </div>
                   </motion.div>
                   
@@ -201,8 +201,8 @@ const ContactSection = () => {
                     </div>
                     <div>
                       <h4 className="font-semibold text-lg">Support Hours</h4>
-                      <p className="text-indigo-100 mt-1">Monday - Friday</p>
-                      <p className="text-indigo-200 text-sm mt-1">9:00 AM - 6:00 PM EST</p>
+                      <p className="text-cyan-100 mt-1">Monday - Friday</p>
+                      <p className="text-cyan-200 text-sm mt-1">9:00 AM - 6:00 PM EST</p>
                     </div>
                   </motion.div>
                 </div>
@@ -210,7 +210,7 @@ const ContactSection = () => {
                 {/* Enhanced CTA */}
                 <div className="mt-12 p-6 bg-white/10 rounded-2xl backdrop-blur-sm border border-white/20">
                   <h4 className="font-bold text-lg mb-2">Quick Response Guarantee</h4>
-                  <p className="text-indigo-100 text-sm leading-relaxed">
+                  <p className="text-cyan-100 text-sm leading-relaxed">
                     We prioritize educator support and aim to respond to all inquiries within 24 hours during business days. 
                     For urgent matters, please call our support line.
                   </p>
@@ -258,7 +258,7 @@ const ContactSection = () => {
                             value={formState.name}
                             onChange={handleChange}
                             required
-                            className="w-full pl-12 pr-4 py-4 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-300 bg-gray-50 focus:bg-white"
+                            className="w-full pl-12 pr-4 py-4 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 transition-all duration-300 bg-gray-50 focus:bg-white"
                             placeholder="Enter your full name"
                           />
                         </div>
@@ -279,7 +279,7 @@ const ContactSection = () => {
                             value={formState.email}
                             onChange={handleChange}
                             required
-                            className="w-full pl-12 pr-4 py-4 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-300 bg-gray-50 focus:bg-white"
+                            className="w-full pl-12 pr-4 py-4 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 transition-all duration-300 bg-gray-50 focus:bg-white"
                             placeholder="your@email.com"
                           />
                         </div>
@@ -301,7 +301,7 @@ const ContactSection = () => {
                             name="phone"
                             value={formState.phone}
                             onChange={handleChange}
-                            className="w-full pl-12 pr-4 py-4 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-300 bg-gray-50 focus:bg-white"
+                            className="w-full pl-12 pr-4 py-4 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 transition-all duration-300 bg-gray-50 focus:bg-white"
                             placeholder="+92-315-2105167"
                           />
                         </div>
@@ -317,7 +317,7 @@ const ContactSection = () => {
                           value={formState.subject}
                           onChange={handleChange}
                           required
-                          className="w-full px-4 py-4 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-300 bg-gray-50 focus:bg-white"
+                          className="w-full px-4 py-4 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 transition-all duration-300 bg-gray-50 focus:bg-white"
                         >
                           <option value="">Select a subject</option>
                           <option value="general">General Inquiry</option>
@@ -344,7 +344,7 @@ const ContactSection = () => {
                           onChange={handleChange}
                           required
                           rows={6}
-                          className="w-full pl-12 pr-4 py-4 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-300 bg-gray-50 focus:bg-white resize-none"
+                          className="w-full pl-12 pr-4 py-4 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 transition-all duration-300 bg-gray-50 focus:bg-white resize-none"
                           placeholder="Tell us how we can help you..."
                         />
                       </div>
@@ -354,7 +354,7 @@ const ContactSection = () => {
                       <motion.button
                         type="submit"
                         disabled={isSubmitting}
-                        className={`w-full flex items-center justify-center px-8 py-4 border border-transparent text-lg font-semibold rounded-xl shadow-lg text-white bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 hover:from-indigo-700 hover:via-purple-700 hover:to-pink-700 focus:outline-none focus:ring-4 focus:ring-indigo-500/50 transition-all duration-300 ${
+                        className={`w-full flex items-center justify-center px-8 py-4 border border-transparent text-lg font-semibold rounded-xl shadow-lg text-white bg-gradient-to-r from-cyan-600 via-blue-600 to-indigo-600 hover:from-cyan-700 hover:via-blue-700 hover:to-indigo-700 focus:outline-none focus:ring-4 focus:ring-cyan-500/50 transition-all duration-300 ${
                           isSubmitting ? 'opacity-70 cursor-not-allowed' : 'hover:shadow-xl hover:scale-[1.02]'
                         }`}
                         whileHover={{ scale: isSubmitting ? 1 : 1.02 }}
@@ -383,7 +383,7 @@ const ContactSection = () => {
                         <button 
                           type="button"
                           onClick={() => setShowPrivacy(true)}
-                          className="text-indigo-600 hover:text-indigo-800 font-medium underline"
+                          className="text-cyan-600 hover:text-cyan-800 font-medium underline"
                         >
                           Privacy Policy
                         </button>
@@ -391,7 +391,7 @@ const ContactSection = () => {
                         <button 
                           type="button"
                           onClick={() => setShowTerms(true)}
-                          className="text-indigo-600 hover:text-indigo-800 font-medium underline"
+                          className="text-cyan-600 hover:text-cyan-800 font-medium underline"
                         >
                           Terms of Service
                         </button>.
@@ -422,7 +422,7 @@ const ContactSection = () => {
               exit={{ scale: 0.9, opacity: 0 }}
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="bg-gradient-to-r from-indigo-600 to-purple-600 p-6 text-white sticky top-0 z-10">
+              <div className="bg-gradient-to-r from-cyan-600 to-blue-600 p-6 text-white sticky top-0 z-10">
                 <div className="flex items-center justify-between">
                   <h3 className="text-2xl font-bold">Privacy Policy</h3>
                   <button
@@ -485,7 +485,7 @@ const ContactSection = () => {
                   <h4 className="text-xl font-bold text-gray-800 mb-3">Contact Us</h4>
                   <p className="text-gray-700 leading-relaxed">
                     For any privacy-related questions or concerns, please contact us at{' '}
-                    <a href="mailto:privacy@smart-teach-ai.com" className="text-indigo-600 hover:text-indigo-800 font-medium">
+                    <a href="mailto:privacy@smart-teach-ai.com" className="text-cyan-600 hover:text-cyan-800 font-medium">
                       privacy@smart-teach-ai.com
                     </a>
                   </p>
@@ -513,7 +513,7 @@ const ContactSection = () => {
               exit={{ scale: 0.9, opacity: 0 }}
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="bg-gradient-to-r from-purple-600 to-pink-600 p-6 text-white sticky top-0 z-10">
+              <div className="bg-gradient-to-r from-blue-600 to-indigo-600 p-6 text-white sticky top-0 z-10">
                 <div className="flex items-center justify-between">
                   <h3 className="text-2xl font-bold">Terms of Service</h3>
                   <button
@@ -589,7 +589,7 @@ const ContactSection = () => {
                   <h4 className="text-xl font-bold text-gray-800 mb-3">Contact Information</h4>
                   <p className="text-gray-700 leading-relaxed">
                     For questions about these Terms, please contact us at{' '}
-                    <a href="mailto:legal@smart-teach-ai.com" className="text-purple-600 hover:text-purple-800 font-medium">
+                    <a href="mailto:legal@smart-teach-ai.com" className="text-blue-600 hover:text-blue-800 font-medium">
                       legal@smart-teach-ai.com
                     </a>
                   </p>

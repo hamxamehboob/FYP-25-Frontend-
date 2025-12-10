@@ -326,11 +326,11 @@ ${new Date().toLocaleString()}
   };
 
   return (
-    <div className="p-6 min-h-screen bg-gradient-to-br from-amber-50 via-orange-50 to-red-50">
+    <div className="p-6 min-h-screen bg-gradient-to-br from-cyan-50 via-sky-50 to-blue-50">
       {/* Floating Background Elements */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
         <motion.div
-          className="absolute top-20 left-10 w-32 h-32 bg-gradient-to-r from-amber-200 to-orange-200 rounded-full blur-3xl opacity-30"
+          className="absolute top-20 left-10 w-32 h-32 bg-gradient-to-r from-cyan-200 to-sky-200 rounded-full blur-3xl opacity-30"
           animate={{
             scale: [1, 1.2, 1],
             x: [0, 50, 0],
@@ -343,7 +343,7 @@ ${new Date().toLocaleString()}
           }}
         />
         <motion.div
-          className="absolute bottom-20 right-10 w-40 h-40 bg-gradient-to-r from-red-200 to-pink-200 rounded-full blur-3xl opacity-30"
+          className="absolute bottom-20 right-10 w-40 h-40 bg-gradient-to-r from-blue-200 to-indigo-200 rounded-full blur-3xl opacity-30"
           animate={{
             scale: [1.2, 1, 1.2],
             x: [0, -40, 0],
@@ -364,7 +364,7 @@ ${new Date().toLocaleString()}
         transition={{ duration: 0.6 }}
       >
         {/* Enhanced Header */}
-        <div className="bg-gradient-to-r from-amber-500 via-orange-500 to-red-500 p-6 text-white relative overflow-hidden">
+        <div className="bg-gradient-to-r from-cyan-500 via-sky-500 to-blue-500 p-6 text-white relative overflow-hidden">
           <div className="absolute inset-0 bg-black/10" />
           <div className="relative z-10 flex items-center">
             <motion.div
@@ -392,21 +392,21 @@ ${new Date().toLocaleString()}
             icon={Upload}
             label="Upload Documents"
             onClick={() => setActiveTab('upload')}
-            gradient="from-amber-500 to-orange-500"
+            gradient="from-cyan-500 to-sky-500"
           />
           <TabButton
             isActive={activeTab === 'scan'}
             icon={Search}
             label="Scan Content"
             onClick={() => setActiveTab('scan')}
-            gradient="from-orange-500 to-red-500"
+            gradient="from-sky-500 to-blue-500"
           />
           <TabButton
             isActive={activeTab === 'results'}
             icon={AlertTriangle}
             label="Detection Results"
             onClick={() => setActiveTab('results')}
-            gradient="from-red-500 to-pink-500"
+            gradient="from-blue-500 to-indigo-500"
           />
         </div>
 
@@ -422,8 +422,8 @@ ${new Date().toLocaleString()}
                 transition={{ duration: 0.3 }}
               >
                 <div className="flex items-center mb-6">
-                  <Zap size={20} className="text-amber-500 mr-2" />
-                  <h3 className="text-2xl font-bold bg-gradient-to-r from-amber-600 to-orange-600 bg-clip-text text-transparent">
+                  <Zap size={20} className="text-cyan-500 mr-2" />
+                  <h3 className="text-2xl font-bold bg-gradient-to-r from-cyan-600 to-sky-600 bg-clip-text text-transparent">
                     Upload Documents for Analysis
                   </h3>
                 </div>
@@ -455,7 +455,7 @@ ${new Date().toLocaleString()}
                         type="text"
                         value={assignmentTitle}
                         onChange={(e) => setAssignmentTitle(e.target.value)}
-                        className="w-full p-4 border-2 border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all duration-300"
+                        className="w-full p-4 border-2 border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-transparent transition-all duration-300"
                         placeholder="e.g., Research Paper"
                       />
                     </motion.div>
@@ -468,7 +468,7 @@ ${new Date().toLocaleString()}
                         type="text"
                         value={courseName}
                         onChange={(e) => setCourseName(e.target.value)}
-                        className="w-full p-4 border-2 border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all duration-300"
+                        className="w-full p-4 border-2 border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-transparent transition-all duration-300"
                         placeholder="e.g., English 101"
                       />
                     </motion.div>
@@ -476,7 +476,7 @@ ${new Date().toLocaleString()}
                 </div>
 
                 <motion.div
-                  className="border-3 border-dashed border-amber-300 rounded-2xl p-12 text-center bg-gradient-to-br from-amber-50 to-orange-50 hover:from-amber-100 hover:to-orange-100 transition-all duration-300"
+                  className="border-3 border-dashed border-cyan-300 rounded-2xl p-12 text-center bg-gradient-to-br from-cyan-50 to-sky-50 hover:from-cyan-100 hover:to-sky-100 transition-all duration-300"
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
                 >
@@ -484,7 +484,7 @@ ${new Date().toLocaleString()}
                     animate={{ y: [0, -10, 0] }}
                     transition={{ duration: 2, repeat: Infinity }}
                   >
-                    <Upload size={48} className="mx-auto text-amber-500 mb-4" />
+                    <Upload size={48} className="mx-auto text-cyan-500 mb-4" />
                   </motion.div>
                   <p className="text-gray-700 mb-4 text-lg font-medium">
                     Drag and drop files here, or click to browse
@@ -502,7 +502,7 @@ ${new Date().toLocaleString()}
                   />
                   <motion.button
                     onClick={() => fileInputRef.current?.click()}
-                    className="px-8 py-3 bg-gradient-to-r from-amber-500 to-orange-500 text-white rounded-xl hover:from-amber-600 hover:to-orange-600 font-semibold shadow-lg hover:shadow-xl transition-all duration-300"
+                    className="px-8 py-3 bg-gradient-to-r from-cyan-500 to-sky-500 text-white rounded-xl hover:from-cyan-600 hover:to-sky-600 font-semibold shadow-lg hover:shadow-xl transition-all duration-300"
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
                   >
@@ -512,22 +512,22 @@ ${new Date().toLocaleString()}
 
                 {uploadedFiles.length > 0 && (
                   <motion.div
-                    className="mt-8 bg-gradient-to-r from-amber-50 to-orange-50 rounded-2xl p-6 border border-amber-200"
+                    className="mt-8 bg-gradient-to-r from-cyan-50 to-sky-50 rounded-2xl p-6 border border-cyan-200"
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                   >
-                    <h5 className="font-semibold text-amber-800 mb-4">Uploaded Files ({uploadedFiles.length})</h5>
+                    <h5 className="font-semibold text-cyan-800 mb-4">Uploaded Files ({uploadedFiles.length})</h5>
                     <div className="space-y-3">
                       {uploadedFiles.map((file, index) => (
                         <motion.div
                           key={index}
-                          className="flex items-center justify-between bg-white p-4 rounded-xl border border-amber-200"
+                          className="flex items-center justify-between bg-white p-4 rounded-xl border border-cyan-200"
                           initial={{ opacity: 0, x: -20 }}
                           animate={{ opacity: 1, x: 0 }}
                           transition={{ delay: index * 0.1 }}
                         >
                           <div className="flex items-center">
-                            <FileText size={20} className="text-amber-500 mr-3" />
+                            <FileText size={20} className="text-cyan-500 mr-3" />
                             <div>
                               <p className="font-medium text-gray-900">{file.name}</p>
                               <p className="text-sm text-gray-500">{(file.size / 1024 / 1024).toFixed(2)} MB</p>
@@ -549,30 +549,30 @@ ${new Date().toLocaleString()}
 
 
                 <motion.div
-                  className="mt-8 bg-gradient-to-r from-amber-50 to-orange-50 rounded-2xl p-6 border border-amber-200"
+                  className="mt-8 bg-gradient-to-r from-cyan-50 to-sky-50 rounded-2xl p-6 border border-cyan-200"
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.3 }}
                 >
                   <div className="flex items-start">
-                    <AlertCircle size={24} className="text-amber-600 mr-4 flex-shrink-0 mt-1" />
+                    <AlertCircle size={24} className="text-cyan-600 mr-4 flex-shrink-0 mt-1" />
                     <div>
-                      <h5 className="font-semibold text-amber-800 mb-2">Advanced Detection Capabilities</h5>
-                      <ul className="text-amber-700 space-y-2">
+                      <h5 className="font-semibold text-cyan-800 mb-2">Advanced Detection Capabilities</h5>
+                      <ul className="text-cyan-700 space-y-2">
                         <li className="flex items-center">
-                          <div className="w-2 h-2 bg-amber-500 rounded-full mr-3" />
+                          <div className="w-2 h-2 bg-cyan-500 rounded-full mr-3" />
                           Plagiarism from online sources, journals, and books
                         </li>
                         <li className="flex items-center">
-                          <div className="w-2 h-2 bg-orange-500 rounded-full mr-3" />
+                          <div className="w-2 h-2 bg-sky-500 rounded-full mr-3" />
                           Content generated by AI tools (ChatGPT, Bard, etc.)
                         </li>
                         <li className="flex items-center">
-                          <div className="w-2 h-2 bg-red-500 rounded-full mr-3" />
+                          <div className="w-2 h-2 bg-blue-500 rounded-full mr-3" />
                           Paraphrased content without proper attribution
                         </li>
                         <li className="flex items-center">
-                          <div className="w-2 h-2 bg-pink-500 rounded-full mr-3" />
+                          <div className="w-2 h-2 bg-indigo-500 rounded-full mr-3" />
                           Cross-checking against other student submissions
                         </li>
                       </ul>
@@ -582,7 +582,7 @@ ${new Date().toLocaleString()}
 
                 <div className="mt-8 flex justify-end">
                   <motion.button
-                    className="px-8 py-3 bg-gradient-to-r from-amber-600 to-orange-600 text-white rounded-xl hover:from-amber-700 hover:to-orange-700 font-semibold shadow-lg flex items-center"
+                    className="px-8 py-3 bg-gradient-to-r from-cyan-600 to-sky-600 text-white rounded-xl hover:from-cyan-700 hover:to-sky-700 font-semibold shadow-lg flex items-center"
                     onClick={validateAndProceedToScan}
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
@@ -603,8 +603,8 @@ ${new Date().toLocaleString()}
                 transition={{ duration: 0.3 }}
               >
                 <div className="flex items-center mb-6">
-                  <Search size={20} className="text-orange-500 mr-2" />
-                  <h3 className="text-2xl font-bold bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent">
+                  <Search size={20} className="text-sky-500 mr-2" />
+                  <h3 className="text-2xl font-bold bg-gradient-to-r from-sky-600 to-blue-600 bg-clip-text text-transparent">
                     Scan for Plagiarism & AI Content
                   </h3>
                 </div>
@@ -618,14 +618,14 @@ ${new Date().toLocaleString()}
                     <div className="mb-8">
                       <h4 className="font-semibold mb-4 text-gray-800">Detection Settings</h4>
                       <motion.div
-                        className="bg-gradient-to-r from-gray-50 to-orange-50 p-6 rounded-2xl border border-gray-200"
+                        className="bg-gradient-to-r from-gray-50 to-sky-50 p-6 rounded-2xl border border-gray-200"
                         whileHover={{ scale: 1.01 }}
                         transition={{ type: "spring", stiffness: 300 }}
                       >
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                           <div>
                             <label className="block text-sm font-medium text-gray-700 mb-2">Detection Sensitivity</label>
-                            <select className="w-full p-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-transparent transition-all duration-300">
+                            <select className="w-full p-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-sky-500 focus:border-transparent transition-all duration-300">
                               <option>High - Catch all potential issues</option>
                               <option selected>Standard - Balanced approach</option>
                               <option>Low - Only flag obvious cases</option>
@@ -635,7 +635,7 @@ ${new Date().toLocaleString()}
                             <label className="block text-sm font-medium text-gray-700 mb-2">Similarity Threshold (%)</label>
                             <input
                               type="number"
-                              className="w-full p-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-transparent transition-all duration-300"
+                              className="w-full p-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-sky-500 focus:border-transparent transition-all duration-300"
                               defaultValue="20"
                             />
                           </div>
@@ -654,14 +654,14 @@ ${new Date().toLocaleString()}
                         ].map((option, index) => (
                           <motion.div
                             key={option.id}
-                            className="flex items-center p-4 bg-white rounded-xl border border-gray-200 hover:border-orange-300 transition-all duration-300"
+                            className="flex items-center p-4 bg-white rounded-xl border border-gray-200 hover:border-sky-300 transition-all duration-300"
                             whileHover={{ scale: 1.02 }}
                             initial={{ opacity: 0, y: 20 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ delay: index * 0.1 }}
                           >
-                            <input type="checkbox" id={option.id} checked className="mr-3 w-5 h-5 text-orange-500" />
-                            <option.icon size={16} className="text-orange-500 mr-2" />
+                            <input type="checkbox" id={option.id} checked className="mr-3 w-5 h-5 text-sky-500" />
+                            <option.icon size={16} className="text-sky-500 mr-2" />
                             <label htmlFor={option.id} className="font-medium text-gray-700">{option.label}</label>
                           </motion.div>
                         ))}
@@ -676,7 +676,7 @@ ${new Date().toLocaleString()}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: 0.3 }}
                       >
-                        <div className="bg-gradient-to-r from-gray-50 to-orange-50 px-6 py-4 border-b border-gray-200">
+                        <div className="bg-gradient-to-r from-gray-50 to-sky-50 px-6 py-4 border-b border-gray-200">
                           <div className="grid grid-cols-4 gap-4 font-semibold text-gray-700 text-sm">
                             <div>Document Title</div>
                             <div>Student</div>
@@ -688,7 +688,7 @@ ${new Date().toLocaleString()}
                           {uploadedFiles.map((file, index) => (
                             <motion.div
                               key={index}
-                              className="px-6 py-4 hover:bg-orange-50 transition-colors duration-200"
+                              className="px-6 py-4 hover:bg-sky-50 transition-colors duration-200"
                               initial={{ opacity: 0, x: -20 }}
                               animate={{ opacity: 1, x: 0 }}
                               transition={{ delay: 0.4 + (index * 0.1) }}
@@ -719,7 +719,7 @@ ${new Date().toLocaleString()}
                         Back
                       </motion.button>
                       <motion.button
-                        className="px-8 py-3 bg-gradient-to-r from-orange-600 to-red-600 text-white rounded-xl hover:from-orange-700 hover:to-red-700 font-semibold shadow-lg flex items-center"
+                        className="px-8 py-3 bg-gradient-to-r from-sky-600 to-blue-600 text-white rounded-xl hover:from-sky-700 hover:to-blue-700 font-semibold shadow-lg flex items-center"
                         onClick={handleScan}
                         whileHover={{ scale: 1.05 }}
                         whileTap={{ scale: 0.95 }}
@@ -738,7 +738,7 @@ ${new Date().toLocaleString()}
                     transition={{ duration: 0.5 }}
                   >
                     <motion.div
-                      className="mx-auto w-24 h-24 rounded-full border-4 border-orange-100 border-t-orange-600 mb-8"
+                      className="mx-auto w-24 h-24 rounded-full border-4 border-sky-100 border-t-sky-600 mb-8"
                       animate={{ rotate: 360 }}
                       transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
                     />
@@ -748,7 +748,7 @@ ${new Date().toLocaleString()}
                     <div className="max-w-md mx-auto">
                       <div className="h-3 w-full bg-gray-200 rounded-full overflow-hidden">
                         <motion.div
-                          className="h-full bg-gradient-to-r from-orange-500 to-red-500 rounded-full"
+                          className="h-full bg-gradient-to-r from-sky-500 to-blue-500 rounded-full"
                           initial={{ width: 0 }}
                           animate={{ width: `${progress}%` }}
                           transition={{ duration: 0.3 }}

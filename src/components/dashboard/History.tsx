@@ -67,21 +67,21 @@ const History: React.FC = () => {
   };
 
   const activityColors: { [key: string]: string } = {
-    ppt: 'from-purple-500 to-indigo-600',
-    quiz: 'from-blue-500 to-cyan-600',
-    assignment: 'from-emerald-500 to-teal-600',
-    grading: 'from-green-500 to-emerald-600',
-    plagiarism: 'from-amber-500 to-orange-600',
-    validation: 'from-rose-500 to-pink-600'
+    ppt: 'from-cyan-500 to-blue-600',
+    quiz: 'from-blue-500 to-indigo-600',
+    assignment: 'from-teal-500 to-emerald-600',
+    grading: 'from-emerald-500 to-green-600',
+    plagiarism: 'from-sky-500 to-blue-600',
+    validation: 'from-cyan-500 to-teal-600'
   };
 
   const activityBorderColors: { [key: string]: string } = {
-    ppt: '#8b5cf6',      // purple-500
+    ppt: '#06b6d4',      // cyan-500
     quiz: '#3b82f6',     // blue-500
-    assignment: '#10b981', // emerald-500
-    grading: '#22c55e',  // green-500
-    plagiarism: '#f59e0b', // amber-500
-    validation: '#f43f5e'  // rose-500
+    assignment: '#14b8a6', // teal-500
+    grading: '#10b981',  // emerald-500
+    plagiarism: '#0ea5e9', // sky-500
+    validation: '#06b6d4'  // cyan-500
   };
 
   const activityNames: { [key: string]: string } = {

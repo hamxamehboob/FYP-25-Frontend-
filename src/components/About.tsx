@@ -4,46 +4,46 @@ import { Lightbulb, Clock, Smartphone, Award, Users, Target, Zap, Shield } from 
 const AboutSection = () => {
   const features = [
     {
-      icon: <Lightbulb size={28} className="text-indigo-600" />,
+      icon: <Lightbulb size={28} className="text-cyan-600" />,
       title: 'AI-Powered Efficiency',
       description: 'Advanced AI models automate routine tasks allowing teachers to focus on what matters most - teaching.',
-      gradient: 'from-indigo-500 to-purple-600'
+      gradient: 'from-cyan-500 to-teal-600'
     },
     {
-      icon: <Clock size={28} className="text-purple-600" />,
+      icon: <Clock size={28} className="text-teal-600" />,
       title: 'Save Valuable Time',
       description: 'Reduce hours spent on creating materials, grading, and administrative work with smart automation.',
-      gradient: 'from-purple-500 to-pink-600'
+      gradient: 'from-teal-500 to-blue-600'
     },
     {
-      icon: <Smartphone size={28} className="text-pink-600" />,
+      icon: <Smartphone size={28} className="text-blue-600" />,
       title: 'Access Anywhere',
       description: 'Available on both web and mobile platforms for seamless integration into your teaching workflow.',
-      gradient: 'from-pink-500 to-rose-600'
+      gradient: 'from-blue-500 to-sky-600'
     },
     {
-      icon: <Award size={28} className="text-indigo-600" />,
+      icon: <Award size={28} className="text-cyan-600" />,
       title: 'Enhance Education Quality',
       description: 'Tools designed to not just save time, but to improve the overall educational experience for all.',
-      gradient: 'from-rose-500 to-indigo-600'
+      gradient: 'from-sky-500 to-cyan-600'
     },
   ];
 
   const stats = [
-    { icon: Users, number: '10,000+', label: 'Active Teachers', color: 'text-indigo-600' },
-    { icon: Target, number: '500K+', label: 'Tasks Automated', color: 'text-purple-600' },
-    { icon: Zap, number: '85%', label: 'Time Reduction', color: 'text-pink-600' },
-    { icon: Shield, number: '99.9%', label: 'Uptime', color: 'text-indigo-600' }
+    { icon: Users, number: '10,000+', label: 'Active Teachers', color: 'text-cyan-600' },
+    { icon: Target, number: '500K+', label: 'Tasks Automated', color: 'text-teal-600' },
+    { icon: Zap, number: '85%', label: 'Time Reduction', color: 'text-blue-600' },
+    { icon: Shield, number: '99.9%', label: 'Uptime', color: 'text-cyan-600' }
   ];
 
   return (
     <section id="about" className="py-20 lg:py-32 relative overflow-hidden">
       {/* Enhanced Background */}
-      <div className="absolute inset-0 bg-gradient-to-br from-white via-indigo-50/50 to-purple-50/30 z-0" />
+      <div className="absolute inset-0 bg-gradient-to-br from-white via-cyan-50/50 to-teal-50/30 z-0" />
       <div className="absolute inset-0 opacity-40">
-        <div className="absolute top-0 left-0 w-72 h-72 bg-purple-300 rounded-full mix-blend-multiply filter blur-xl animate-pulse" />
-        <div className="absolute top-0 right-0 w-72 h-72 bg-indigo-300 rounded-full mix-blend-multiply filter blur-xl animate-pulse animation-delay-2000" />
-        <div className="absolute bottom-0 left-1/2 w-72 h-72 bg-pink-300 rounded-full mix-blend-multiply filter blur-xl animate-pulse animation-delay-4000" />
+        <div className="absolute top-0 left-0 w-72 h-72 bg-teal-300 rounded-full mix-blend-multiply filter blur-xl animate-pulse" />
+        <div className="absolute top-0 right-0 w-72 h-72 bg-cyan-300 rounded-full mix-blend-multiply filter blur-xl animate-pulse animation-delay-2000" />
+        <div className="absolute bottom-0 left-1/2 w-72 h-72 bg-blue-300 rounded-full mix-blend-multiply filter blur-xl animate-pulse animation-delay-4000" />
       </div>
       
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
@@ -63,20 +63,20 @@ const AboutSection = () => {
               whileInView={{ opacity: 1, scale: 1 }}
               transition={{ delay: 0.2 }}
               viewport={{ once: true }}
-              className="inline-flex items-center px-4 py-2 rounded-full bg-gradient-to-r from-indigo-100 to-purple-100 border border-indigo-200 mb-6"
+              className="inline-flex items-center px-4 py-2 rounded-full bg-gradient-to-r from-cyan-100 to-teal-100 border border-cyan-200 mb-6"
             >
-              <Award size={16} className="text-indigo-600 mr-2" />
-              <span className="text-sm font-medium text-indigo-800">About Our Platform</span>
+              <Award size={16} className="text-cyan-600 mr-2" />
+              <span className="text-sm font-medium text-cyan-800">About Our Platform</span>
             </motion.div>
 
             <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-8 text-slate-800 leading-tight">
               About{' '}
-              <span className="bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600">
+              <span className="bg-clip-text text-transparent bg-gradient-to-r from-cyan-600 via-teal-600 to-blue-600">
                 Smart-Teach-AI
               </span>
             </h2>
             
-            <div className="h-1 w-24 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-600 mb-8 rounded-full"></div>
+            <div className="h-1 w-24 bg-gradient-to-r from-cyan-500 via-teal-500 to-blue-600 mb-8 rounded-full"></div>
             
             <div className="space-y-6 text-lg text-slate-700 leading-relaxed">
               <p>
@@ -119,7 +119,7 @@ const AboutSection = () => {
                   whileHover={{ scale: 1.05 }}
                 >
                   <div className="flex justify-center mb-3">
-                    <div className="p-3 rounded-xl bg-gradient-to-r from-indigo-100 to-purple-100 group-hover:from-indigo-200 group-hover:to-purple-200 transition-colors">
+                    <div className="p-3 rounded-xl bg-gradient-to-r from-cyan-100 to-teal-100 group-hover:from-cyan-200 group-hover:to-teal-200 transition-colors">
                       <stat.icon size={24} className={stat.color} />
                     </div>
                   </div>
@@ -141,7 +141,7 @@ const AboutSection = () => {
             <div className="relative">
               {/* Main Image Container */}
               <div className="relative bg-white rounded-3xl shadow-2xl overflow-hidden transform rotate-2 hover:rotate-0 transition-transform duration-500">
-                <div className="absolute top-0 left-0 right-0 h-3 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-600"></div>
+                <div className="absolute top-0 left-0 right-0 h-3 bg-gradient-to-r from-cyan-500 via-teal-500 to-blue-600"></div>
                 <div className="p-2">
                   <img 
                     src="https://images.pexels.com/photos/4260477/pexels-photo-4260477.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2" 
@@ -153,7 +153,7 @@ const AboutSection = () => {
               
               {/* Enhanced Floating Elements */}
               <motion.div 
-                className="absolute -bottom-8 -left-8 bg-gradient-to-r from-indigo-600 to-purple-600 text-white px-8 py-6 rounded-2xl shadow-2xl max-w-xs"
+                className="absolute -bottom-8 -left-8 bg-gradient-to-r from-cyan-600 to-teal-600 text-white px-8 py-6 rounded-2xl shadow-2xl max-w-xs"
                 animate={{ y: [0, -10, 0] }}
                 transition={{ duration: 4, repeat: Infinity, repeatType: "reverse" }}
               >
@@ -165,7 +165,7 @@ const AboutSection = () => {
               </motion.div>
               
               <motion.div 
-                className="absolute -top-6 -right-6 bg-gradient-to-r from-pink-500 to-rose-500 text-white p-6 rounded-2xl shadow-xl"
+                className="absolute -top-6 -right-6 bg-gradient-to-r from-blue-500 to-sky-500 text-white p-6 rounded-2xl shadow-xl"
                 animate={{ rotate: [0, 5, 0] }}
                 transition={{ duration: 6, repeat: Infinity, repeatType: "reverse" }}
               >
@@ -173,8 +173,8 @@ const AboutSection = () => {
               </motion.div>
 
               {/* Background Decorative Elements */}
-              <div className="absolute -top-12 -left-12 w-24 h-24 rounded-full bg-purple-200 opacity-60 blur-xl"></div>
-              <div className="absolute -bottom-12 -right-12 w-32 h-32 rounded-full bg-indigo-200 opacity-60 blur-xl"></div>
+              <div className="absolute -top-12 -left-12 w-24 h-24 rounded-full bg-teal-200 opacity-60 blur-xl"></div>
+              <div className="absolute -bottom-12 -right-12 w-32 h-32 rounded-full bg-cyan-200 opacity-60 blur-xl"></div>
             </div>
 
             {/* Enhanced Features Grid */}
@@ -204,7 +204,7 @@ const AboutSection = () => {
                   <div className={`absolute inset-0 bg-gradient-to-r ${feature.gradient} opacity-0 group-hover:opacity-5 rounded-2xl transition-opacity duration-300`} />
                   <div className="relative z-10">
                     <div className="flex items-center mb-4">
-                      <div className="p-3 rounded-xl bg-gradient-to-r from-indigo-100 to-purple-100 group-hover:from-indigo-200 group-hover:to-purple-200 transition-colors">
+                      <div className="p-3 rounded-xl bg-gradient-to-r from-cyan-100 to-teal-100 group-hover:from-cyan-200 group-hover:to-teal-200 transition-colors">
                         {feature.icon}
                       </div>
                     </div>

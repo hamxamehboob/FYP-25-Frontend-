@@ -42,7 +42,7 @@ const Footer = () => {
       {/* Animated Background Elements */}
       <div className="absolute inset-0 overflow-hidden">
         <motion.div 
-          className="absolute -top-40 -left-40 w-80 h-80 bg-gradient-to-r from-indigo-500/20 to-purple-500/20 rounded-full blur-3xl"
+          className="absolute -top-40 -left-40 w-80 h-80 bg-gradient-to-r from-cyan-500/20 to-teal-500/20 rounded-full blur-3xl"
           animate={{ 
             scale: [1, 1.2, 1],
             rotate: [0, 180, 360]
@@ -54,7 +54,7 @@ const Footer = () => {
           }}
         />
         <motion.div 
-          className="absolute -bottom-40 -right-40 w-80 h-80 bg-gradient-to-r from-pink-500/20 to-rose-500/20 rounded-full blur-3xl"
+          className="absolute -bottom-40 -right-40 w-80 h-80 bg-gradient-to-r from-blue-500/20 to-sky-500/20 rounded-full blur-3xl"
           animate={{ 
             scale: [1.2, 1, 1.2],
             rotate: [360, 180, 0]
@@ -70,7 +70,7 @@ const Footer = () => {
         {[...Array(6)].map((_, i) => (
           <motion.div
             key={i}
-            className="absolute w-2 h-2 bg-gradient-to-r from-indigo-400 to-purple-400 rounded-full"
+            className="absolute w-2 h-2 bg-gradient-to-r from-cyan-400 to-teal-400 rounded-full"
             style={{
               left: `${Math.random() * 100}%`,
               top: `${Math.random() * 100}%`,
@@ -107,7 +107,7 @@ const Footer = () => {
                 <div className="relative">
                   <Logo className="h-14 w-auto group-hover:scale-110 transition-transform duration-300" dark />
                   <motion.div
-                    className="absolute -inset-2 bg-gradient-to-r from-indigo-500 to-purple-500 rounded-full opacity-0 group-hover:opacity-20 blur-lg"
+                    className="absolute -inset-2 bg-gradient-to-r from-cyan-500 to-teal-500 rounded-full opacity-0 group-hover:opacity-20 blur-lg"
                     whileHover={{ scale: 1.2 }}
                     transition={{ duration: 0.3 }}
                   />
@@ -122,7 +122,7 @@ const Footer = () => {
             {/* Enhanced Stats */}
             <div className="grid grid-cols-2 gap-6 mb-8">
               <motion.div 
-                className="text-center p-4 rounded-2xl bg-gradient-to-r from-indigo-500/10 to-purple-500/10 border border-indigo-500/20"
+                className="text-center p-4 rounded-2xl bg-gradient-to-r from-cyan-500/10 to-teal-500/10 border border-cyan-500/20"
                 whileHover={{ scale: 1.05, y: -5 }}
                 transition={{ type: "spring", stiffness: 300 }}
               >
@@ -130,7 +130,7 @@ const Footer = () => {
                 <div className="text-sm text-slate-400">Teachers</div>
               </motion.div>
               <motion.div 
-                className="text-center p-4 rounded-2xl bg-gradient-to-r from-purple-500/10 to-pink-500/10 border border-purple-500/20"
+                className="text-center p-4 rounded-2xl bg-gradient-to-r from-teal-500/10 to-blue-500/10 border border-teal-500/20"
                 whileHover={{ scale: 1.05, y: -5 }}
                 transition={{ type: "spring", stiffness: 300 }}
               >
@@ -151,7 +151,7 @@ const Footer = () => {
             <h3 className="text-xl font-bold mb-6 text-white relative">
               Quick Links
               <motion.div 
-                className="absolute bottom-0 left-0 h-0.5 bg-gradient-to-r from-indigo-500 to-purple-500 rounded-full"
+                className="absolute bottom-0 left-0 h-0.5 bg-gradient-to-r from-cyan-500 to-teal-500 rounded-full"
                 initial={{ width: 0 }}
                 whileInView={{ width: "3rem" }}
                 transition={{ duration: 0.8, delay: 0.4 }}
@@ -171,7 +171,7 @@ const Footer = () => {
                   >
                     <span className="relative">
                       {link.label}
-                      <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-gradient-to-r from-indigo-400 to-purple-400 group-hover:w-full transition-all duration-300" />
+                      <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-gradient-to-r from-cyan-400 to-teal-400 group-hover:w-full transition-all duration-300" />
                     </span>
                     <ArrowRight size={14} className="ml-2 opacity-0 group-hover:opacity-100 group-hover:translate-x-1 transition-all duration-300" />
                   </a>
@@ -190,7 +190,7 @@ const Footer = () => {
             <h3 className="text-xl font-bold mb-6 text-white relative">
               AI Tools
               <motion.div 
-                className="absolute bottom-0 left-0 h-0.5 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full"
+                className="absolute bottom-0 left-0 h-0.5 bg-gradient-to-r from-teal-500 to-blue-500 rounded-full"
                 initial={{ width: 0 }}
                 whileInView={{ width: "3rem" }}
                 transition={{ duration: 0.8, delay: 0.6 }}
@@ -212,7 +212,7 @@ const Footer = () => {
                     <Zap size={14} className="mr-2 text-yellow-400 opacity-60 group-hover:opacity-100 transition-opacity" />
                     <span className="relative">
                       {tool.label}
-                      <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-gradient-to-r from-purple-400 to-pink-400 group-hover:w-full transition-all duration-300" />
+                      <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-gradient-to-r from-teal-400 to-blue-400 group-hover:w-full transition-all duration-300" />
                     </span>
                   </a>
                 </motion.li>
@@ -229,9 +229,9 @@ const Footer = () => {
           transition={{ duration: 0.6, delay: 0.6 }}
           viewport={{ once: true }}
         >
-          <div className="bg-gradient-to-r from-indigo-600/20 via-purple-600/20 to-pink-600/20 rounded-3xl p-8 border border-indigo-500/30 backdrop-blur-sm">
+          <div className="bg-gradient-to-r from-cyan-600/20 via-teal-600/20 to-blue-600/20 rounded-3xl p-8 border border-cyan-500/30 backdrop-blur-sm">
             <div className="max-w-2xl mx-auto text-center">
-              <h3 className="text-2xl font-bold mb-3 bg-gradient-to-r from-indigo-400 to-purple-400 bg-clip-text text-transparent">
+              <h3 className="text-2xl font-bold mb-3 bg-gradient-to-r from-cyan-400 to-teal-400 bg-clip-text text-transparent">
                 Stay in the Loop
               </h3>
               <p className="text-slate-300 mb-6">
@@ -244,7 +244,7 @@ const Footer = () => {
                   className="flex-1 px-4 py-3 rounded-xl bg-white/10 border border-white/20 text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-300 backdrop-blur-sm"
                 />
                 <motion.button 
-                  className="px-6 py-3 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-semibold rounded-xl transition-all duration-300 flex items-center justify-center shadow-lg"
+                  className="px-6 py-3 bg-gradient-to-r from-cyan-600 to-teal-600 hover:from-cyan-700 hover:to-teal-700 text-white font-semibold rounded-xl transition-all duration-300 flex items-center justify-center shadow-lg"
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
                 >
@@ -308,7 +308,7 @@ const Footer = () => {
       
       {/* Animated Bottom Border */}
       <motion.div 
-        className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500"
+        className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-cyan-500 via-teal-500 to-blue-500"
         initial={{ scaleX: 0 }}
         whileInView={{ scaleX: 1 }}
         transition={{ duration: 1.5, delay: 1 }}
@@ -333,7 +333,7 @@ const Footer = () => {
               exit={{ scale: 0.9, opacity: 0 }}
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="bg-gradient-to-r from-indigo-600 to-purple-600 p-6 text-white sticky top-0 z-10">
+              <div className="bg-gradient-to-r from-cyan-600 to-teal-600 p-6 text-white sticky top-0 z-10">
                 <div className="flex items-center justify-between">
                   <h3 className="text-2xl font-bold">Privacy Policy</h3>
                   <button
@@ -424,7 +424,7 @@ const Footer = () => {
               exit={{ scale: 0.9, opacity: 0 }}
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="bg-gradient-to-r from-purple-600 to-pink-600 p-6 text-white sticky top-0 z-10">
+              <div className="bg-gradient-to-r from-teal-600 to-blue-600 p-6 text-white sticky top-0 z-10">
                 <div className="flex items-center justify-between">
                   <h3 className="text-2xl font-bold">Terms of Service</h3>
                   <button
