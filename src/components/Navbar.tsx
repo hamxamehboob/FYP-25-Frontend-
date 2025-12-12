@@ -141,6 +141,7 @@ const Navbar: React.FC = () => {
             </AnimatePresence>
           </div>
           
+          <NavLink href="/#faq" text="FAQ" isScrolled={isScrolled} />
           <NavLink href="/#contact" text="Contact" isScrolled={isScrolled} />
           
           {/* Auth Buttons */}
@@ -248,6 +249,7 @@ const Navbar: React.FC = () => {
                 </div>
               </div>
               
+              <MobileNavLink href="/#faq" text="FAQ" onClick={() => setIsOpen(false)} />
               <MobileNavLink href="/#contact" text="Contact" onClick={() => setIsOpen(false)} />
               
               {isAuthenticated ? (
