@@ -691,10 +691,14 @@ ${exportData.improvements.map(i => `• ${i}`).join('\n')}
                       <label className="block text-sm font-medium text-gray-700 mb-2">Total Points</label>
                       <input 
                         type="number" 
+                        min="1"
                         className="w-full p-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all duration-300"
                         placeholder="100"
                         value={totalPoints}
-                        onChange={(e) => setTotalPoints(parseInt(e.target.value) || 100)}
+                        onChange={(e) => {
+                          const value = parseInt(e.target.value);
+                          setTotalPoints(value > 0 ? value : 1);
+                        }}
                       />
                     </motion.div>
                   </div>

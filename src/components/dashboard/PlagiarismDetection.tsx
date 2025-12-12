@@ -635,6 +635,8 @@ ${new Date().toLocaleString()}
                             <label className="block text-sm font-medium text-gray-700 mb-2">Similarity Threshold (%)</label>
                             <input
                               type="number"
+                              min="1"
+                              max="100"
                               className="w-full p-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-sky-500 focus:border-transparent transition-all duration-300"
                               defaultValue="20"
                             />

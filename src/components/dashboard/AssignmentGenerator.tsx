@@ -521,11 +521,14 @@ const AssignmentGenerator: React.FC = () => {
                           </label>
                           <input
                             type="number"
-                            min="0"
+                            min="1"
                             value={timeLimit}
-                            onChange={(e) => setTimeLimit(e.target.value)}
+                            onChange={(e) => {
+                              const value = parseInt(e.target.value);
+                              setTimeLimit(value > 0 ? e.target.value : '1');
+                            }}
                             className="w-full p-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
-                            placeholder="Optional"
+                            placeholder="Optional (minimum 1 minute)"
                           />
                         </div>
                       </div>
