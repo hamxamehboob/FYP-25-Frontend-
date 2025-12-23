@@ -2,7 +2,10 @@ import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Upload, Layers, Monitor, FileText, Download, Eye, Sparkles, Zap, Presentation, Palette, Settings, CheckCircle2, RefreshCw, Info, AlertCircle } from 'lucide-react';
 
+import { useCredits } from '../../context/CreditContext';
+
 const PPTGenerator: React.FC = () => {
+   const { refreshCredits } = useCredits();
    const [activeTab, setActiveTab] = useState('upload');
    const [isGenerating, setIsGenerating] = useState(false);
    const [isComplete, setIsComplete] = useState(false);
@@ -187,6 +190,9 @@ const PPTGenerator: React.FC = () => {
       setProgress(100);
       setIsGenerating(false);
       setIsComplete(true);
+      
+      // Refresh credits to reflect deduction
+      refreshCredits();
 
     } catch (err) {
       console.error('Generation error:', err);

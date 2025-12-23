@@ -4,11 +4,14 @@ import { Link, useNavigate } from 'react-router-dom';
 import { ChevronDown, Menu, X, Sparkles } from 'lucide-react';
 import Logo from '../components/logo';
 import { useAuth } from '../context/AuthContext';
+import CreditsDisplay from './CreditsDisplay';
+import PurchaseCreditsModal from './PurchaseCreditsModal';
 
 const Navbar: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [toolsOpen, setToolsOpen] = useState(false);
+  const [showPurchaseModal, setShowPurchaseModal] = useState(false);
   const { isAuthenticated, logout } = useAuth();
   const navigate = useNavigate();
 
@@ -147,6 +150,7 @@ const Navbar: React.FC = () => {
           {/* Auth Buttons */}
           {isAuthenticated ? (
             <div className="flex items-center gap-3">
+              <CreditsDisplay onClick={() => setShowPurchaseModal(true)} />
               <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
                 <Link
                   to="/dashboard"
@@ -291,6 +295,12 @@ const Navbar: React.FC = () => {
           </motion.div>
         )}
       </AnimatePresence>
+      
+      {/* Purchase Credits Modal */}
+      <PurchaseCreditsModal 
+        isOpen={showPurchaseModal} 
+        onClose={() => setShowPurchaseModal(false)} 
+      />
     </motion.nav>
   );
 };

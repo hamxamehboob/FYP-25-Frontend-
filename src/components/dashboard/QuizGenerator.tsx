@@ -4,6 +4,7 @@ import { FileQuestion, PenLine, ChevronsUpDown, Plus, List, Settings, Sparkles, 
 import PptxGenJS from 'pptxgenjs';
 import { Document, Paragraph, TextRun, HeadingLevel, AlignmentType, Packer } from 'docx';
 import { saveAs } from 'file-saver';
+import { useCredits } from '../../context/CreditContext';
 
 interface QuizQuestion {
   question: string;
@@ -24,6 +25,7 @@ interface GeneratedQuiz {
 }
 
 const QuizGenerator: React.FC = () => {
+  const { refreshCredits } = useCredits();
   const [subject, setSubject] = useState('');
   const [gradeLevel, setGradeLevel] = useState('high');
   const [questionType, setQuestionType] = useState('multiple-choice');
@@ -128,6 +130,9 @@ const QuizGenerator: React.FC = () => {
       setGeneratedQuiz(data.quiz);
       setIsGenerating(false);
       setIsComplete(true);
+      
+      // Refresh credits
+      refreshCredits();
       
       // Auto-hide success toast after 5 seconds
       setTimeout(() => setIsComplete(false), 5000);

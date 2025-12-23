@@ -13,11 +13,16 @@ import PlagiarismDetection from '../components/dashboard/PlagiarismDetection';
 import TeacherValidation from '../components/dashboard/TeacherValidation';
 import History from '../components/dashboard/History';
 import { useAuth } from '../context/AuthContext';
+import { useCredits } from '../context/CreditContext';
+import { Coins } from 'lucide-react';
+import PurchaseCreditsModal from '../components/PurchaseCreditsModal';
 
 const Dashboard: React.FC = () => {
   const [activeToolId, setActiveToolId] = useState<string | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [showPurchaseModal, setShowPurchaseModal] = useState(false);
   const { user } = useAuth();
+  const { credits } = useCredits();
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
   // Scroll to top when component mounts or switching between tools
@@ -187,6 +192,25 @@ const Dashboard: React.FC = () => {
           </div>
         </div>
 
+        {/* Credits Display */}
+        <div className="px-3 mb-4">
+          <button
+            onClick={() => setShowPurchaseModal(true)}
+            className="w-full p-3 bg-gradient-to-r from-amber-50 to-yellow-50 border-2 border-amber-300 rounded-lg hover:from-amber-100 hover:to-yellow-100 transition-all duration-300"
+          >
+            <div className="flex items-center justify-between">
+              <div className="flex items-center">
+                <Coins size={20} className="text-amber-600 mr-2" />
+                <span className="text-sm font-semibold text-amber-700">Credits</span>
+              </div>
+              <span className="text-lg font-bold text-amber-700">{credits}</span>
+            </div>
+            <div className="mt-1 text-xs text-amber-600 text-left">
+              Click to purchase more
+            </div>
+          </button>
+        </div>
+
         <nav className="px-3">
           <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider px-3 mb-2">Tools</h3>
           <ul>
@@ -232,6 +256,12 @@ const Dashboard: React.FC = () => {
           {renderActiveTool()}
         </div>
       </motion.div>
+      
+      {/* Purchase Credits Modal */}
+      <PurchaseCreditsModal 
+        isOpen={showPurchaseModal} 
+        onClose={() => setShowPurchaseModal(false)} 
+      />
     </div>
   );
 };
