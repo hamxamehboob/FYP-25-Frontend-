@@ -1,0 +1,9 @@
+version: "3.8"
+
+services:
+  frontend:
+    build: .
+    container_name: smart_teach_frontend
+    restart: always
+    ports:
+      - "127.0.0.1:5173:80"
