@@ -88,8 +88,8 @@ const QuizGenerator: React.FC = () => {
         headers['Authorization'] = `Bearer ${token}`;
       }
 
-      console.log('Making API call to http://localhost:5000/api/quiz/generate');
-      const response = await fetch('http://localhost:5000/api/quiz/generate', {
+
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/api/quiz/generate`, {
         method: 'POST',
         headers: headers,
         body: JSON.stringify(requestBody)

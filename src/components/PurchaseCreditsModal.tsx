@@ -42,7 +42,7 @@ const CheckoutForm: React.FC<{ selectedPackage: Package; onSuccess: () => void; 
       const token = localStorage.getItem('auth:token');
       
       // Create payment intent
-      const response = await fetch('http://localhost:5000/api/payment/create-payment-intent', {
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/api/payment/create-payment-intent`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -77,7 +77,7 @@ const CheckoutForm: React.FC<{ selectedPackage: Package; onSuccess: () => void; 
 
       if (paymentIntent.status === 'succeeded') {
         // Call backend to confirm payment and add credits
-        const confirmResponse = await fetch('http://localhost:5000/api/payment/confirm-payment', {
+        const confirmResponse = await fetch(`${import.meta.env.VITE_API_URL}/api/payment/confirm-payment`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -163,7 +163,7 @@ const PurchaseCreditsModal: React.FC<PurchaseCreditsModalProps> = ({ isOpen, onC
 
   const fetchPackages = async () => {
     try {
-      const response = await fetch('http://localhost:5000/api/payment/packages');
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/api/payment/packages`);
       const data = await response.json();
       setPackages(data.packages);
       

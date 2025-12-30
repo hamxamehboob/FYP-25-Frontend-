@@ -55,7 +55,7 @@ const History: React.FC = () => {
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
 
-  const API_BASE_URL = 'http://localhost:5000/api';
+  const API_BASE_URL = `${import.meta.env.VITE_API_URL}/api`;
 
   const activityIcons: { [key: string]: any } = {
     ppt: Presentation,
@@ -244,7 +244,7 @@ const History: React.FC = () => {
       
       if (presentationId) {
         console.log('[History Download] Using presentation ID:', presentationId);
-        const response = await fetch(`http://localhost:5000/api/ppt/presentation/${presentationId}/download`);
+        const response = await fetch(`${import.meta.env.VITE_API_URL}/api/ppt/presentation/${presentationId}/download`);
         console.log('[History Download] Response status:', response.status);
         
         if (response.ok) {

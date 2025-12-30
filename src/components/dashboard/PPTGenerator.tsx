@@ -99,7 +99,7 @@ const PPTGenerator: React.FC = () => {
       const formData = new FormData();
       formData.append('file', file);
       
-      const response = await fetch('http://localhost:5000/api/files/extract-text', {
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/api/files/extract-text`, {
         method: 'POST',
         body: formData
       });
@@ -172,7 +172,7 @@ const PPTGenerator: React.FC = () => {
         setProgress(prev => Math.min(prev + 5, 90));
       }, 500);
 
-      const response = await fetch(`http://localhost:5000${endpoint}`, {
+      const response = await fetch(`${import.meta.env.VITE_API_URL}${endpoint}`, {
         method: 'POST',
         headers: headers,
         body: requestBody
@@ -1049,7 +1049,7 @@ const PPTGenerator: React.FC = () => {
                           if (generatedPresentation?.id) {
                             try {
                               console.log('[PPT Download] Starting download for ID:', generatedPresentation.id);
-                              const response = await fetch(`http://localhost:5000/api/ppt/presentation/${generatedPresentation.id}/download`);
+                              const response = await fetch(`${import.meta.env.VITE_API_URL}/api/ppt/presentation/${generatedPresentation.id}/download`);
                               console.log('[PPT Download] Response status:', response.status);
                               
                               if (response.ok) {
