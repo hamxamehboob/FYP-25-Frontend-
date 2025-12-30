@@ -102,7 +102,7 @@ const PlagiarismDetection: React.FC = () => {
           headers['Authorization'] = `Bearer ${token}`;
         }
 
-        const response = await fetch('http://localhost:5000/api/plagiarism/check', {
+        const response = await fetch(`${import.meta.env.VITE_API_URL}/api/plagiarism/check`, {
           method: 'POST',
           headers: headers,
           body: formData,

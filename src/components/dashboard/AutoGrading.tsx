@@ -107,7 +107,7 @@ const AutoGrading: React.FC = () => {
         const formData = new FormData();
         formData.append('file', file);
         
-        const response = await fetch('http://localhost:5000/api/files/extract-text', {
+        const response = await fetch(`${import.meta.env.VITE_API_URL}/api/files/extract-text`, {
           method: 'POST',
           body: formData
         });
@@ -260,7 +260,7 @@ const AutoGrading: React.FC = () => {
         headers['Authorization'] = `Bearer ${token}`;
       }
 
-      const response = await fetch('http://localhost:5000/api/grading/grade', {
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/api/grading/grade`, {
         method: 'POST',
         headers: headers,
         body: JSON.stringify({

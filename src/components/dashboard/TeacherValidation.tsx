@@ -146,7 +146,7 @@ const TeacherValidation: React.FC = () => {
         headers['Authorization'] = `Bearer ${token}`;
       }
 
-      const response = await fetch('http://localhost:5000/api/validation/validate', {
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/api/validation/validate`, {
         method: 'POST',
         headers: headers,
         body: formData,
