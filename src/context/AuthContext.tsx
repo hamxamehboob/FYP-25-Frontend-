@@ -9,7 +9,8 @@ type User = {
 type AuthContextType = {
   user: User | null;
   isAuthenticated: boolean;
-  login: (email: string, password: string, name?: string) => Promise<void>;
+  login: (email: string, password: string, name?: string) => Promise<any>;
+  verify: (email: string, otp: string) => Promise<void>;
   logout: () => void;
   loading: boolean;
 };
@@ -78,8 +79,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const body = name ? { name, email, password } : { email, password };
       const url = `${API_BASE_URL}${endpoint}`;
 
-      console.log('AuthContext: Attempting login/signup', { endpoint, url, body: { ...body, password: '***' } });
-
       const response = await fetch(url, {
         method: 'POST',
         headers: {
@@ -88,21 +87,51 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         body: JSON.stringify(body),
       });
 
-      console.log('AuthContext: Fetch response status:', response.status, response.statusText);
-
       const data = await response.json();
-      console.log('AuthContext: Response data:', data);
 
       if (!response.ok) {
+        // Handle special case for needsVerification which comes with 403
+        if (response.status === 403 && data.needsVerification) {
+          return data;
+        }
         throw new Error(data.message || 'Authentication failed');
       }
 
-      // Store token and user data
+      // If this was a successful signup (that didn't require OTP) or login
+      if (data.token) {
+        localStorage.setItem('auth:token', data.token);
+        localStorage.setItem('auth:user', JSON.stringify(data.user));
+        setUser(data.user);
+      }
+      return data;
+    } catch (error) {
+      console.error('AuthContext: Login/signup error:', error);
+      throw error;
+    }
+  };
+
+  const verify = async (email: string, otp: string) => {
+    try {
+      const response = await fetch(`${API_BASE_URL}/auth/verify-signup`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ email, otp }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || 'Verification failed');
+      }
+
+      // After successful verification, we get a token
       localStorage.setItem('auth:token', data.token);
       localStorage.setItem('auth:user', JSON.stringify(data.user));
       setUser(data.user);
     } catch (error) {
-      console.error('AuthContext: Login/signup error:', error);
+      console.error('AuthContext: Verification error:', error);
       throw error;
     }
   };
@@ -114,7 +143,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const value = useMemo(
-    () => ({ user, isAuthenticated: !!user, login, logout, loading }),
+    () => ({ user, isAuthenticated: !!user, login, verify, logout, loading }),
     [user, loading]
   );
 

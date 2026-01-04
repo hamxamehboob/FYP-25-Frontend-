@@ -8,13 +8,15 @@ import { ArrowLeft } from 'lucide-react';
 const Auth: React.FC = () => {
   const [isLogin, setIsLogin] = useState(true);
   const [isForgotPassword, setIsForgotPassword] = useState(false);
+  const [isVerifying, setIsVerifying] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [otp, setOtp] = useState('');
   const [name, setName] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
-  const { login } = useAuth();
+  const { login, verify } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const from = (location.state as any)?.returnTo || (location.state as any)?.from?.pathname || '/dashboard';
@@ -26,6 +28,12 @@ const Auth: React.FC = () => {
     setSuccessMessage('');
 
     try {
+      if (isVerifying) {
+        await verify(email, otp);
+        navigate(from, { replace: true });
+        return;
+      }
+
       if (isForgotPassword) {
         let response;
         try {
@@ -52,8 +60,17 @@ const Auth: React.FC = () => {
         if (!response.ok) throw new Error(data.message || 'Failed to send reset link');
         setSuccessMessage(data.message);
       } else {
-        await login(email, password, isLogin ? undefined : name);
-        navigate(from, { replace: true });
+        const result = await login(email, password, isLogin ? undefined : name);
+        if (result && result.needsVerification) {
+          setIsVerifying(true);
+          setSuccessMessage(result.message);
+        } else if (!isLogin) {
+          // If signup was successful and code was sent
+          setIsVerifying(true);
+          setSuccessMessage(result.message);
+        } else {
+          navigate(from, { replace: true });
+        }
       }
     } catch (err: any) {
       setError(err.message || 'Authentication failed');
@@ -66,7 +83,11 @@ const Auth: React.FC = () => {
     <div className="relative min-h-screen flex items-center justify-center bg-gradient-to-tr from-teal-600 to-blue-600 overflow-hidden">
       {/* Back Button */}
       <motion.button
-        onClick={() => navigate('/')}
+        onClick={() => {
+          if (isVerifying) setIsVerifying(false);
+          else if (isForgotPassword) setIsForgotPassword(false);
+          else navigate('/');
+        }}
         className="absolute top-6 left-6 flex items-center gap-2 text-white/90 hover:text-white bg-white/10 hover:bg-white/20 backdrop-blur-sm px-4 py-2 rounded-xl border border-white/20 transition-all duration-300 shadow-lg z-10"
         whileHover={{ scale: 1.05, x: -5 }}
         whileTap={{ scale: 0.95 }}
@@ -75,7 +96,7 @@ const Auth: React.FC = () => {
         transition={{ duration: 0.5, delay: 0.2 }}
       >
         <ArrowLeft size={20} />
-        <span className="font-medium">Back to Home</span>
+        <span className="font-medium">Back</span>
       </motion.button>
 
       {/* Background animation using morphing blobs */}
@@ -99,8 +120,14 @@ const Auth: React.FC = () => {
         transition={{ duration: 0.5 }}
       >
         <h2 className="text-2xl font-bold text-white text-center mb-4">
-          {isForgotPassword ? 'Reset Your Password' : isLogin ? 'Login to Your Account' : 'Create a New Account'}
+          {isVerifying ? 'Verify Your Email' : isForgotPassword ? 'Reset Your Password' : isLogin ? 'Login to Your Account' : 'Create a New Account'}
         </h2>
+
+        {isVerifying && (
+          <p className="text-white/80 text-center text-sm mb-6">
+            We've sent a 6-digit verification code to <span className="font-bold text-white">{email}</span>. Please enter it below.
+          </p>
+        )}
 
         {isForgotPassword && (
           <p className="text-white/80 text-center text-sm mb-6">
@@ -109,45 +136,64 @@ const Auth: React.FC = () => {
         )}
 
         <form className="space-y-4" onSubmit={handleAuth}>
-          {!isLogin && !isForgotPassword && (
-            <input
-              type="text"
-              placeholder="Full Name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              className="w-full px-4 py-2 rounded-lg bg-white bg-opacity-20 text-white placeholder-white/70 outline-none focus:ring-2 focus:ring-white"
-            />
-          )}
-
-          <input
-            type="email"
-            placeholder="Email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            className="w-full px-4 py-2 rounded-lg bg-white bg-opacity-20 text-white placeholder-white/70 outline-none focus:ring-2 focus:ring-white"
-          />
-
-          {!isForgotPassword && (
-            <div className="space-y-1">
+          {isVerifying ? (
+            <div className="space-y-4">
               <input
-                type="password"
-                placeholder="Password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="w-full px-4 py-2 rounded-lg bg-white bg-opacity-20 text-white placeholder-white/70 outline-none focus:ring-2 focus:ring-white"
+                type="text"
+                placeholder="6-digit code"
+                maxLength={6}
+                value={otp}
+                onChange={(e) => setOtp(e.target.value.replace(/[^0-9]/g, ''))}
+                className="w-full px-4 py-4 text-center text-2xl font-bold tracking-[0.5em] rounded-lg bg-white bg-opacity-20 text-white placeholder-white/30 outline-none focus:ring-2 focus:ring-white transition-all"
               />
-              {isLogin && (
-                <div className="flex justify-end">
-                  <button
-                    type="button"
-                    onClick={() => setIsForgotPassword(true)}
-                    className="text-xs text-white/80 hover:text-white underline"
-                  >
-                    Forgot Password?
-                  </button>
+              <p className="text-xs text-white/60 text-center">
+                Didn't receive the code? <button type="button" onClick={() => handleAuth} className="underline hover:text-white">Resend</button>
+              </p>
+            </div>
+          ) : (
+            <>
+              {!isLogin && !isForgotPassword && (
+                <input
+                  type="text"
+                  placeholder="Full Name"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  className="w-full px-4 py-2 rounded-lg bg-white bg-opacity-20 text-white placeholder-white/70 outline-none focus:ring-2 focus:ring-white"
+                />
+              )}
+
+              <input
+                type="email"
+                placeholder="Email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="w-full px-4 py-2 rounded-lg bg-white bg-opacity-20 text-white placeholder-white/70 outline-none focus:ring-2 focus:ring-white"
+                disabled={isVerifying}
+              />
+
+              {!isForgotPassword && (
+                <div className="space-y-1">
+                  <input
+                    type="password"
+                    placeholder="Password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="w-full px-4 py-2 rounded-lg bg-white bg-opacity-20 text-white placeholder-white/70 outline-none focus:ring-2 focus:ring-white"
+                  />
+                  {isLogin && (
+                    <div className="flex justify-end">
+                      <button
+                        type="button"
+                        onClick={() => setIsForgotPassword(true)}
+                        className="text-xs text-white/80 hover:text-white underline"
+                      >
+                        Forgot Password?
+                      </button>
+                    </div>
+                  )}
                 </div>
               )}
-            </div>
+            </>
           )}
 
           {error && (
@@ -164,15 +210,22 @@ const Auth: React.FC = () => {
 
           <button
             type="submit"
-            disabled={loading || !email || (!isForgotPassword && !password) || (!isLogin && !isForgotPassword && !name)}
+            disabled={loading || !email || (!isForgotPassword && !isVerifying && !password) || (isVerifying && otp.length < 6) || (!isLogin && !isForgotPassword && !isVerifying && !name)}
             className="w-full bg-white text-teal-700 font-semibold py-2 rounded-lg shadow-md hover:bg-teal-100 transition disabled:opacity-60 disabled:cursor-not-allowed"
           >
-            {loading ? 'Please wait...' : isForgotPassword ? 'Send Reset Link' : isLogin ? 'Login' : 'Signup'}
+            {loading ? 'Please wait...' : isVerifying ? 'Verify Code' : isForgotPassword ? 'Send Reset Link' : isLogin ? 'Login' : 'Signup'}
           </button>
         </form>
 
         <div className="text-white text-sm text-center mt-4 space-y-2">
-          {isForgotPassword ? (
+          {isVerifying ? (
+             <button
+             onClick={() => setIsVerifying(false)}
+             className="underline font-medium"
+           >
+             Change Email / Back
+           </button>
+          ) : isForgotPassword ? (
             <button
               onClick={() => setIsForgotPassword(false)}
               className="underline font-medium"
