@@ -109,7 +109,14 @@ const PlagiarismDetection: React.FC = () => {
         });
 
         if (!response.ok) {
-          throw new Error(`Failed to scan ${file.name}: ${response.statusText}`);
+          const errorData = await response.json();
+          if (errorData.insufficientCredits) {
+            setError('Insufficient credits. Please recharge your account to continue using this tool.');
+            setIsScanning(false);
+            setProgress(0);
+            return;
+          }
+          throw new Error(`Failed to scan ${file.name}: ${errorData.error || response.statusText}`);
         }
 
         const result = await response.json();

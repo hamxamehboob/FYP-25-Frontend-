@@ -275,9 +275,21 @@ const AutoGrading: React.FC = () => {
 
       // Check if response is OK
       if (!response.ok) {
-        const errorText = await response.text();
+        let errorText;
+        try {
+          const errorData = await response.json();
+          if (errorData.insufficientCredits) {
+            setError('Insufficient credits. Please recharge your account to continue using this tool.');
+            setIsGrading(false);
+            setProgress(0);
+            return;
+          }
+          errorText = errorData.error || errorData.message || response.statusText;
+        } catch (e) {
+          errorText = await response.text();
+        }
         console.error('Server error:', errorText);
-        throw new Error(`Server error (${response.status}): ${response.statusText}`);
+        throw new Error(errorText || `Server error (${response.status})`);
       }
 
       // Check if response is JSON
@@ -290,6 +302,13 @@ const AutoGrading: React.FC = () => {
 
       const data = await response.json();
       
+      if (data.insufficientCredits) {
+        setError('Insufficient credits. Please recharge your account to continue using this tool.');
+        setIsGrading(false);
+        setProgress(0);
+        return;
+      }
+
       clearInterval(progressInterval);
       setProgress(100);
 

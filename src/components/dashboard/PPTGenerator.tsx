@@ -182,7 +182,19 @@ const PPTGenerator: React.FC = () => {
 
       if (!response.ok) {
         const errorData = await response.json();
-        throw new Error(errorData.error || 'Failed to generate presentation');
+        
+        if (errorData.insufficientCredits) {
+          setError('Insufficient credits. Please recharge your account to continue using this tool.');
+          setIsGenerating(false);
+          setProgress(0);
+          return;
+        }
+
+        let errorMessage = errorData.error || 'Failed to generate presentation';
+        if (errorData.details) errorMessage += `: ${errorData.details}`;
+        if (errorData.suggestion) errorMessage += `\n\nSuggestion: ${errorData.suggestion}`;
+        
+        throw new Error(errorMessage);
       }
 
       const data = await response.json();

@@ -108,8 +108,17 @@ const QuizGenerator: React.FC = () => {
           errorText = await response.text();
           console.error('Error response text:', errorText);
           const errorData = JSON.parse(errorText);
+          
+          if (errorData.insufficientCredits) {
+            setError('Insufficient credits. Please recharge your account to continue using this tool.');
+            setIsGenerating(false);
+            setProgress(0);
+            return;
+          }
+          
           throw new Error(errorData.error || 'Failed to generate quiz');
         } catch (parseError) {
+          if (parseError instanceof Error && parseError.message.includes('Insufficient credits')) throw parseError;
           console.error('Failed to parse error response:', parseError);
           throw new Error(`HTTP ${response.status}: ${errorText || 'Unknown error'}`);
         }

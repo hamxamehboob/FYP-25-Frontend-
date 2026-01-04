@@ -156,6 +156,14 @@ const TeacherValidation: React.FC = () => {
 
       if (!response.ok) {
         const errorData = await response.json();
+        
+        if (errorData.insufficientCredits) {
+          setError('Insufficient credits. Please recharge your account to continue using this tool.');
+          setIsAnalyzing(false);
+          setProgress(0);
+          return;
+        }
+        
         throw new Error(errorData.error || 'Validation failed');
       }
 
