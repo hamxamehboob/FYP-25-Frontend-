@@ -1,5 +1,5 @@
-import React, { useEffect, useRef } from "react";
-import { motion } from "framer-motion";
+import React, { useEffect, useRef, useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
@@ -8,10 +8,13 @@ import {
   Users,
   Award,
   TrendingUp,
+  X,
 } from "lucide-react";
+import demoVideo from "../demo-video/demo_video.mkv";
 
 const Hero: React.FC = () => {
   const containerRef = useRef<HTMLDivElement>(null);
+  const [showVideo, setShowVideo] = useState(false);
 
   useEffect(() => {
     if (!containerRef.current) return;
@@ -146,7 +149,10 @@ const Hero: React.FC = () => {
                 <div className="absolute inset-0 bg-gradient-to-r from-teal-600 to-blue-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
               </Link>
 
-              <button className="group px-8 py-4 rounded-full border-2 border-slate-300 text-slate-700 font-semibold hover:bg-slate-50 hover:border-slate-400 flex items-center justify-center transform hover:translate-y-[-2px] transition-all duration-300 bg-white/80 backdrop-blur-sm">
+              <button 
+                onClick={() => setShowVideo(true)}
+                className="group px-8 py-4 rounded-full border-2 border-slate-300 text-slate-700 font-semibold hover:bg-slate-50 hover:border-slate-400 flex items-center justify-center transform hover:translate-y-[-2px] transition-all duration-300 bg-white/80 backdrop-blur-sm"
+              >
                 <Play
                   size={18}
                   className="mr-2 group-hover:scale-110 transition-transform"
@@ -436,6 +442,41 @@ const Hero: React.FC = () => {
           />
         </svg>
       </div>
+      {/* Video Modal */}
+      <AnimatePresence>
+        {showVideo && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/90 backdrop-blur-sm"
+            onClick={() => setShowVideo(false)}
+          >
+            <motion.div
+              initial={{ scale: 0.9, opacity: 0, y: 20 }}
+              animate={{ scale: 1, opacity: 1, y: 0 }}
+              exit={{ scale: 0.9, opacity: 0, y: 20 }}
+              className="relative w-full max-w-5xl aspect-video bg-black rounded-2xl overflow-hidden shadow-2xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <button
+                onClick={() => setShowVideo(false)}
+                className="absolute top-4 right-4 z-10 p-2 rounded-full bg-black/50 text-white hover:bg-black/70 transition-colors"
+              >
+                <X size={24} />
+              </button>
+              <video
+                src={demoVideo}
+                className="w-full h-full"
+                controls
+                autoPlay
+              >
+                Your browser does not support the video tag.
+              </video>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </section>
   );
 };
